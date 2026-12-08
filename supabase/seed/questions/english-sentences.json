@@ -1,0 +1,21 @@
+{
+  "key": "official-english-sentences",
+  "subject": "english",
+  "inputType": "english",
+  "title": "英語 基本例文",
+  "description": "文法事項を含む基本例文。大文字・句読点・アポストロフィまで正確に入力します。",
+  "questions": [
+    { "display": "How are you doing today?", "hint": "今日の調子はどうですか。", "explanation": "あいさつの定番表現。" },
+    { "display": "I have been studying English for three years.", "hint": "私は3年間英語を勉強しています。", "explanation": "現在完了進行形（have been + -ing）。" },
+    { "display": "Could you tell me the way to the station?", "hint": "駅への道を教えていただけますか。", "explanation": "Could you 〜? は丁寧な依頼。" },
+    { "display": "It is important to get enough sleep.", "hint": "十分な睡眠をとることは大切だ。", "explanation": "形式主語 it + to 不定詞。" },
+    { "display": "If it rains tomorrow, I will stay home.", "hint": "明日雨が降れば、家にいるつもりだ。", "explanation": "時・条件の副詞節では未来のことも現在形で表す。" },
+    { "display": "The book which I bought yesterday is interesting.", "hint": "昨日私が買った本はおもしろい。", "explanation": "関係代名詞 which（目的格）。" },
+    { "display": "She is the tallest student in our class.", "hint": "彼女は私たちのクラスで一番背が高い生徒だ。", "explanation": "最上級 the + -est + in 〜。" },
+    { "display": "I wish I could speak French.", "hint": "フランス語を話せたらいいのに。", "explanation": "仮定法過去（I wish + 過去形）。" },
+    { "display": "Thank you for helping me with my homework.", "hint": "宿題を手伝ってくれてありがとう。", "explanation": "help 人 with 物 =「人の〜を手伝う」。" },
+    { "display": "Practice makes perfect.", "hint": "習うより慣れよ。", "explanation": "ことわざ。" },
+    { "display": "What do you want to be in the future?", "hint": "将来、何になりたいですか。", "explanation": "want to be 〜 =「〜になりたい」。" },
+    { "display": "We're looking forward to seeing you.", "hint": "お会いできるのを楽しみにしています。", "explanation": "look forward to + -ing。to は前置詞。" }
+  ]
+}

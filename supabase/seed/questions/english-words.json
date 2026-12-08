@@ -1,0 +1,31 @@
+{
+  "key": "official-english-words",
+  "subject": "english",
+  "inputType": "english",
+  "title": "英単語 基本",
+  "description": "高校の教科書頻出の英単語。綴りを指で覚えます（大文字小文字は区別します）。",
+  "questions": [
+    { "display": "environment", "hint": "環境", "explanation": "We must protect the environment." },
+    { "display": "important", "hint": "重要な", "explanation": "It is important to listen to others." },
+    { "display": "experience", "hint": "経験（する）", "explanation": "I learned a lot from the experience." },
+    { "display": "knowledge", "hint": "知識", "explanation": "Knowledge is power." },
+    { "display": "necessary", "hint": "必要な", "explanation": "Water is necessary for life." },
+    { "display": "opportunity", "hint": "機会", "explanation": "This is a good opportunity to study abroad." },
+    { "display": "communicate", "hint": "意思を伝え合う", "explanation": "We communicate with each other by email." },
+    { "display": "develop", "hint": "発達させる・開発する", "explanation": "The company developed a new app." },
+    { "display": "society", "hint": "社会", "explanation": "We live in an information society." },
+    { "display": "culture", "hint": "文化", "explanation": "Japanese culture is popular around the world." },
+    { "display": "technology", "hint": "科学技術", "explanation": "Technology changes the way we live." },
+    { "display": "responsibility", "hint": "責任", "explanation": "It is our responsibility to recycle." },
+    { "display": "government", "hint": "政府", "explanation": "The government announced a new plan." },
+    { "display": "economy", "hint": "経済", "explanation": "Tourism supports the local economy." },
+    { "display": "population", "hint": "人口", "explanation": "The population of Japan is decreasing." },
+    { "display": "ancient", "hint": "古代の", "explanation": "We visited an ancient temple." },
+    { "display": "influence", "hint": "影響（を与える）", "explanation": "Friends have a great influence on us." },
+    { "display": "variety", "hint": "多様性・種類", "explanation": "The shop sells a variety of goods." },
+    { "display": "improve", "hint": "改善する・上達させる", "explanation": "I want to improve my English." },
+    { "display": "consider", "hint": "よく考える・〜とみなす", "explanation": "Please consider my idea." },
+    { "display": "available", "hint": "利用できる・手に入る", "explanation": "Free Wi-Fi is available here." },
+    { "display": "achieve", "hint": "達成する", "explanation": "She achieved her goal." }
+  ]
+}

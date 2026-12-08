@@ -1,0 +1,29 @@
+{
+  "key": "official-info-python",
+  "subject": "info",
+  "inputType": "code",
+  "title": "Python 基本構文",
+  "description": "情報Iで使う Python の基本構文。記号・大文字小文字・インデント（Tab またはスペース4つ）まで正確に入力します。",
+  "questions": [
+    { "display": "print(\"Hello, World!\")", "hint": "画面に「Hello, World!」と表示する", "explanation": "print() は引数を画面に出力する関数。" },
+    { "display": "x = 10", "hint": "変数 x に 10 を代入する", "explanation": "= は「等しい」ではなく「代入」。" },
+    { "display": "total = a + b", "hint": "a と b の和を total に代入する", "explanation": "算術演算子: + - * / // % **" },
+    { "display": "name = input(\"Name: \")", "hint": "キーボードから入力された文字列を name に代入する", "explanation": "input() の戻り値は文字列。数値にするには int() を使う。" },
+    { "display": "scores = [80, 65, 90]", "hint": "3つの点数を要素にもつリストを作る", "explanation": "リストの要素は 0 番目から数える（scores[0] は 80）。" },
+    { "display": "len(scores)", "hint": "リスト scores の要素数を求める", "explanation": "文字列の長さも len() で求められる。" },
+    { "display": "scores.append(75)", "hint": "リスト scores の末尾に 75 を追加する", "explanation": "メソッドは「オブジェクト.メソッド名()」の形で呼び出す。" },
+    { "display": "average = sum(scores) / len(scores)", "hint": "点数の平均を求める", "explanation": "sum() は合計、len() は個数。" },
+    { "display": "x % 2 == 0", "hint": "x が偶数かどうかを判定する式", "explanation": "% は割り算の余り、== は等しいかどうかの比較。" },
+    { "display": "import random", "hint": "乱数を扱うモジュールを読み込む", "explanation": "モジュールを使う前に import する。" },
+    { "display": "n = random.randint(1, 6)", "hint": "1 以上 6 以下の整数の乱数を n に代入する（さいころ）", "explanation": "randint(a, b) は両端の a と b も含む。" },
+    { "display": "if x > 0:\n    print(\"positive\")", "hint": "x が正のときだけ表示する（分岐）", "explanation": "条件の後に「:」を付け、実行する処理はインデントする。" },
+    { "display": "if score >= 60:\n    print(\"pass\")\nelse:\n    print(\"fail\")", "hint": "60点以上なら pass、そうでなければ fail と表示する", "explanation": "else: は if の条件が成り立たないときの処理。" },
+    { "display": "for i in range(5):\n    print(i)", "hint": "0 から 4 までを順に表示する（反復）", "explanation": "range(5) は 0, 1, 2, 3, 4 を生成する。" },
+    { "display": "while n < 10:\n    n = n + 1", "hint": "n が 10 未満の間、n を 1 ずつ増やす", "explanation": "条件がずっと成り立つと無限ループになるので注意。" },
+    { "display": "def add(a, b):\n    return a + b", "hint": "2つの数の和を返す関数 add を定義する", "explanation": "def で関数を定義し、return で値を返す。" },
+    { "display": "data = {\"apple\": 120, \"banana\": 80}", "hint": "果物の名前と値段を対応づける辞書を作る", "explanation": "辞書は キー: 値 の組を { } で囲む。" },
+    { "display": "for key, value in data.items():\n    print(key, value)", "hint": "辞書のキーと値をすべて表示する", "explanation": "items() はキーと値の組を順に取り出す。" },
+    { "display": "text = \"abc\".upper()", "hint": "文字列を大文字に変換する", "explanation": "結果は \"ABC\"。小文字にするのは lower()。" },
+    { "display": "print(f\"{name} is {age} years old\")", "hint": "f文字列で変数の値を埋め込んで表示する", "explanation": "f\"...\" の中の {変数名} が値に置き換わる。" }
+  ]
+}

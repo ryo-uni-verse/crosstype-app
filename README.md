@@ -8,7 +8,7 @@
 | Phase | 内容 | 状態 |
 |---|---|---|
 | 1 | 基盤・DB スキーマ・認証・共通レイアウト・クラス管理 | ✅ |
-| 2 | タイピングエンジン・ローマ字判定・初期問題データ | 未着手 |
+| 2 | タイピングエンジン・ローマ字判定・初期問題データ | ✅ |
 | 3 | 5 つのプレイモード・ゲーミフィケーション | 未着手 |
 | 4 | 評価テスト・エクスポート | 未着手 |
 | 5 | 分析ダッシュボード・ランキング・問題集管理 | 未着手 |
@@ -29,6 +29,9 @@
    {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/home
    ```
    既定テンプレート（PKCE の `?code=`）のままでも動作する（その場合は登録したブラウザで開く必要がある）。
+
+5. 初期問題データ（6 教科・10 問題集・212 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
+   何度実行しても同じ内容になる（問題集は upsert、問題は入れ直し）。
 
 ### 2. 環境変数
 
@@ -72,6 +75,37 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 | `npm run typecheck` | ルート型の生成と TypeScript の型検査 |
 | `npm run lint` | ESLint |
 | `npm test` | 単体テスト（Vitest） |
+| `npm run seed:build` | `supabase/seed/questions/*.json` から `supabase/seed.sql` を再生成 |
+
+## 問題データの追加・修正
+
+公式問題集は `supabase/seed/questions/<key>.json` で管理する。
+
+```json
+{
+  "key": "info-terms",
+  "subject": "info",
+  "inputType": "romaji",
+  "title": "情報I 用語",
+  "description": "…",
+  "questions": [
+    { "display": "ビット", "reading": "びっと", "hint": "情報量の最小単位", "explanation": "…" }
+  ]
+}
+```
+
+- `inputType` は `romaji`（`reading` に読みをひらがな・カタカナで書く）/ `english` / `code`。
+- 古文は歴史的仮名遣いのまま `reading` に書く（けふ → kefu と入力）。現代仮名遣いの読みは `explanation` に書く。
+- 編集後に `npm run seed:build` を実行し、`npm test` で全問題が入力可能か検証してから `supabase/seed.sql` を実行する。
+
+## タイピング画面の操作
+
+- スペースキーまたは「スタート」で開始、Esc で途中終了して結果を表示。
+- ローマ字は複数の打ち方を受け付ける（shi / si、chi / ti、ん の n / nn、っ の子音重ね / ltu など）。
+  最後に使った打ち方を学習し、以降のガイド表示に反映する（設定の「ローマ字表示の学習をリセット」で初期化）。
+- コードのインデントは Tab でもスペース 4 回でも入力できる。「自動インデント」を ON にすると改行時にインデントを自動入力する。
+- IME がオンのとき・Caps Lock がオンのときは警告を表示する。
+- キーボードガイド・指の色分け・効果音・配列（JIS / US）は画面上部で切り替えられ、ブラウザに保存される。
 
 ## 構成メモ
 

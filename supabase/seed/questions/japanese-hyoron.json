@@ -1,0 +1,31 @@
+{
+  "key": "official-japanese-hyoron",
+  "subject": "japanese",
+  "inputType": "romaji",
+  "title": "評論語彙",
+  "description": "評論文の読解に欠かせない抽象語。漢字の読みと意味を指で覚えます。",
+  "questions": [
+    { "display": "概念", "reading": "がいねん", "hint": "物事の本質をとらえた、一般的な意味内容", "explanation": "個々の事物から共通する性質を取り出してまとめた考え。" },
+    { "display": "抽象", "reading": "ちゅうしょう", "hint": "個々の事物から共通の性質を抜き出してとらえること", "explanation": "対義語は「具体」。" },
+    { "display": "具体", "reading": "ぐたい", "hint": "実際の形や内容を備えていること", "explanation": "対義語は「抽象」。" },
+    { "display": "普遍", "reading": "ふへん", "hint": "すべてのものに共通して当てはまること", "explanation": "対義語は「特殊」。" },
+    { "display": "相対", "reading": "そうたい", "hint": "他との関係・比較の上で成り立つこと", "explanation": "対義語は「絶対」。" },
+    { "display": "主観", "reading": "しゅかん", "hint": "自分ひとりの見方・考え方", "explanation": "対義語は「客観」。" },
+    { "display": "客観", "reading": "きゃっかん", "hint": "誰が見てもそうだと認められる見方", "explanation": "対義語は「主観」。" },
+    { "display": "矛盾", "reading": "むじゅん", "hint": "二つの事柄のつじつまが合わないこと", "explanation": "『韓非子』の「矛と盾」の故事から。" },
+    { "display": "逆説", "reading": "ぎゃくせつ", "hint": "一見真理に反するようで、実は真理を含む説", "explanation": "パラドックス。例「急がば回れ」。" },
+    { "display": "象徴", "reading": "しょうちょう", "hint": "抽象的なものを具体的なもので表すこと", "explanation": "シンボル。例「鳩は平和の象徴」。" },
+    { "display": "恣意的", "reading": "しいてき", "hint": "勝手気ままで、必然性がないさま", "explanation": "言語学では、記号と意味の結びつきに必然性がないことを「恣意性」という。" },
+    { "display": "合理", "reading": "ごうり", "hint": "道理や論理にかなっていること", "explanation": "「合理的」「合理主義」の形で多く使われる。" },
+    { "display": "形而上", "reading": "けいじじょう", "hint": "形を超えた、抽象的・精神的なもの", "explanation": "対義語は「形而下」。" },
+    { "display": "敷衍", "reading": "ふえん", "hint": "意味をおし広げて、詳しく説明すること", "explanation": "「前述の主張を敷衍すると〜」のように用いる。" },
+    { "display": "止揚", "reading": "しよう", "hint": "対立するものを、より高い次元で統一すること", "explanation": "ヘーゲル哲学の用語（アウフヘーベン）。" },
+    { "display": "還元", "reading": "かんげん", "hint": "物事を元の状態や単純な要素に戻すこと", "explanation": "「利益を社会に還元する」のようにも使う。" },
+    { "display": "自明", "reading": "じめい", "hint": "証明するまでもなく明らかなこと", "explanation": "評論では「自明とされてきた前提を疑う」という論じ方が多い。" },
+    { "display": "両義性", "reading": "りょうぎせい", "hint": "一つの事柄が二つの意味をあわせ持つこと", "explanation": "アンビバレンス（相反する感情の共存）と関連して論じられる。" },
+    { "display": "近代", "reading": "きんだい", "hint": "日本では明治維新以降の時代", "explanation": "評論では、合理主義や個人主義を特徴とする時代として論じられる。" },
+    { "display": "共同体", "reading": "きょうどうたい", "hint": "血縁や地縁で結びついた人々の集まり", "explanation": "コミュニティ。近代化による共同体の解体がよく論じられる。" },
+    { "display": "疎外", "reading": "そがい", "hint": "人間が本来の姿から離れ、よそよそしくなること", "explanation": "マルクスの「労働の疎外」が有名。" },
+    { "display": "言説", "reading": "げんせつ", "hint": "ある時代・社会で語られる、ものの言い方や考え方", "explanation": "ディスクール。" }
+  ]
+}
