@@ -337,7 +337,7 @@ export type Database = {
         Returns: Json;
       };
       get_leaderboard: {
-        Args: { p_mode: PlayMode; p_subject?: SubjectCode; p_period?: string; p_limit?: number };
+        Args: { p_mode?: PlayMode; p_subject?: SubjectCode; p_period?: string; p_limit?: number; p_class_id?: string };
         Returns: {
           rank: number;
           is_me: boolean;
@@ -347,8 +347,56 @@ export type Database = {
           effective_wpm: number;
           wpm: number;
           accuracy: number;
+          mode: PlayMode;
           achieved_at: string;
         }[];
+      };
+      get_daily_progress: {
+        Args: { p_user_id?: string; p_days?: number };
+        Returns: {
+          day: string;
+          plays: number;
+          correct_keys: number;
+          misses: number;
+          duration_sec: number;
+          best_effective_wpm: number | null;
+        }[];
+      };
+      get_subject_mastery: {
+        Args: { p_user_id?: string };
+        Returns: {
+          subject: SubjectCode;
+          total_questions: number;
+          practiced_questions: number;
+          attempts: number;
+          wrong_attempts: number;
+        }[];
+      };
+      get_class_overview: {
+        Args: { p_class_id: string };
+        Returns: {
+          user_id: string;
+          display_name: string;
+          level: number;
+          xp: number;
+          streak_days: number;
+          joined_at: string;
+          last_played_at: string | null;
+          plays_7d: number;
+          keys_7d: number;
+          best_effective_wpm: number | null;
+          recent_accuracy: number | null;
+          eval_attempt_id: string | null;
+          eval_status: AttemptStatus | null;
+          eval_rank: EvalRank | null;
+          eval_effective_wpm: number | null;
+          eval_started_at: string | null;
+          eval_leave_count: number | null;
+        }[];
+      };
+      save_question_set: {
+        Args: { p_set_id: string; p_questions: Json };
+        Returns: number;
       };
       compute_effective_wpm: { Args: { p_wpm: number; p_accuracy: number }; Returns: number };
       compute_eval_rank: { Args: { p_effective_wpm: number; p_accuracy: number }; Returns: EvalRank };

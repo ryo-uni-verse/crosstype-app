@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser, type CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { ClassOverviewTable } from "@/components/analytics/class-overview";
+import { getClassOverview } from "@/lib/data/class-overview";
 import { deleteClass, removeMember } from "./actions";
 import { ConfirmButton, CreateClassForm, JoinClassForm } from "./forms";
 
@@ -37,7 +39,7 @@ async function TeacherView({ user }: { user: CurrentUser }) {
   const supabase = await createClient();
   const { data: classes, error } = await supabase
     .from("classes")
-    .select("id, name, join_code, created_at, class_members(user_id, joined_at, profiles(display_name))")
+    .select("id, name, join_code, created_at, class_members(user_id)")
     .eq("teacher_id", user.id)
     .order("created_at", { ascending: true });
 
@@ -71,31 +73,15 @@ async function TeacherView({ user }: { user: CurrentUser }) {
             </div>
           </div>
 
-          <details className="mt-4 rounded-lg border border-slate-200">
-            <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold text-slate-700">
-              生徒一覧（{c.class_members.length} 人）
-            </summary>
-            {c.class_members.length === 0 ? (
-              <p className="border-t border-slate-200 px-4 py-3 text-sm text-slate-500">まだ参加者はいません。</p>
-            ) : (
-              <ul className="divide-y divide-slate-200 border-t border-slate-200">
-                {c.class_members.map((m) => (
-                  <li key={m.user_id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-                    <span>
-                      <span className="font-medium text-slate-800">{m.profiles?.display_name ?? "（不明）"}</span>
-                      <span className="ml-2 text-xs text-slate-500">参加 {formatDate(m.joined_at)}</span>
-                    </span>
-                    <ConfirmButton
-                      action={removeMember.bind(null, c.id, m.user_id)}
-                      confirmMessage={`${m.profiles?.display_name ?? "この生徒"} さんをクラスから外しますか？`}
-                    >
-                      外す
-                    </ConfirmButton>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </details>
+          <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
+            <p className="border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
+              生徒の概況（{c.class_members.length} 人）
+              <span className="ml-2 text-xs font-normal text-slate-500">名前を押すとその生徒のダッシュボードを開きます</span>
+            </p>
+            <Suspense fallback={<Skeleton className="m-3 h-20" />}>
+              <ClassOverview classId={c.id} />
+            </Suspense>
+          </div>
 
           <div className="mt-4 flex justify-end">
             <ConfirmButton
@@ -109,6 +95,12 @@ async function TeacherView({ user }: { user: CurrentUser }) {
       ))}
     </div>
   );
+}
+
+async function ClassOverview({ classId }: { classId: string }) {
+  const rows = await getClassOverview(classId);
+  if (!rows) return <p className="px-4 py-3 text-sm text-danger">概況の読み込みに失敗しました。</p>;
+  return <ClassOverviewTable classId={classId} rows={rows} />;
 }
 
 async function StudentView({ user }: { user: CurrentUser }) {

@@ -11,7 +11,7 @@
 | 2 | タイピングエンジン・ローマ字判定・初期問題データ | ✅ |
 | 3 | 5 つのプレイモード・ゲーミフィケーション | ✅ |
 | 4 | 評価テスト・評価レポート・エクスポート（CSV / 印刷・PDF / PNG） | ✅ |
-| 5 | 分析ダッシュボード・ランキング・問題集管理 | 未着手 |
+| 5 | 分析ダッシュボード・ランキング・問題集管理 | ✅ |
 
 ## セットアップ
 
@@ -19,7 +19,7 @@
 
 1. [Supabase](https://supabase.com) でプロジェクトを作成する。
 2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
-   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql`）。
+   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`。
 3. **Authentication → URL Configuration**
    - Site URL: `http://localhost:3000`（本番では公開 URL）
@@ -121,6 +121,24 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 - コードのインデントは Tab でもスペース 4 回でも入力できる。「自動インデント」を ON にすると改行時にインデントを自動入力する。
 - IME がオンのとき・Caps Lock がオンのときは警告を表示する。
 - キーボードガイド・指の色分け・効果音・配列（JIS / US）は画面上部で切り替えられ、ブラウザに保存される。
+
+## 分析・ランキング・問題集（Phase 5）
+
+- **分析ダッシュボード**（`/dashboard`）: 日次・週次の成長（移動平均・前回比・初回比）、1 プレイ内の 10 秒ごとの推移
+  （立ち上がり・中盤の安定性・終盤の疲労度）、総合レーダー、教科別習熟度、キーボード・ヒートマップ（ミス率 / 平均反応時間）。
+  生データ（プレイ履歴・10 秒ごとの WPM・キー別統計）を CSV でダウンロードできる。
+- 教員は **クラス**（`/classes`）の生徒の概況から、生徒ごとのダッシュボード（`/dashboard?student=<ID>`）と評価レポートを開ける。
+  クラスの概況も CSV で書き出せる。担任していない生徒のデータは表示されない（DB の RLS で制御）。
+- **ランキング**（`/ranking`）: 期間（総合 / 今週）・モード・教科・範囲（全体 / 参加・担任しているクラス）で絞り込み。
+  50 正打鍵以上のプレイの自己ベスト（実効WPM）で並べる。評価テストは含めない。
+  表示名がそのまま載るので、匿名にしたい場合はプロフィールで表示名を変える。
+- **問題集**（`/sets`）: 自作の問題集を作成・編集・公開できる（1 問題集 500 問まで）。
+  CSV / JSON の一括読み込み・書き出しに対応（JSON は `supabase/seed/questions/*.json` と同じ形）。
+  教員は「評価テスト用プール」の問題集を作れる（プールは常に非公開）。
+
+> Supabase の既定で `authenticated` ロールに `auth` スキーマの USAGE 権限がある前提（Phase 5 の集計関数は
+> SECURITY INVOKER で `auth.uid()` を使う）。独自に権限を絞っている場合は
+> `grant usage on schema auth to authenticated;` を実行する。
 
 ## 構成メモ
 

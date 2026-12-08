@@ -24,3 +24,9 @@ export function formatSeconds(totalSec: number): string {
 export function fileStamp(iso: string): string {
   return formatDateTimeJst(iso).replace(/[/:]/g, "").replace(" ", "-");
 }
+
+/** 表計算・Python で読み込みやすい日本時間の ISO 8601（例 2026-12-08T20:30:15+09:00） */
+export function formatIsoJst(iso: string): string {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
+  return `${d.toISOString().slice(0, 19)}+09:00`;
+}
