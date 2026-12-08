@@ -1,0 +1,104 @@
+import { z } from "zod";
+import { GAME_MODES } from "./modes";
+import type { GameResult } from "./session";
+
+/**
+ * submit_play_session に送る値（クライアントで組み立て、Server Action で検証する）。
+ * WPM・正確率・XP などはサーバーが計算するので送らない。DB 側でも同じ範囲を検証している。
+ */
+const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info"]);
+
+export const playPayloadSchema = z
+  .object({
+    mode: z.enum(GAME_MODES),
+    format: z.enum(["learning", "quiz"]),
+    subject: subjectSchema.nullable(),
+    question_set_id: z.guid().nullable(),
+    duration_sec: z.number().positive().max(7200),
+    correct_keys: z.number().int().min(0),
+    miss_count: z.number().int().min(0),
+    max_combo: z.number().int().min(0),
+    questions_answered: z.number().int().min(0),
+    first_try_correct: z.number().int().min(0),
+    no_miss_questions: z.number().int().min(0),
+    score: z.number().int().min(0).max(10_000_000),
+    cleared: z.boolean(),
+    time_series_wpm: z.array(z.number().min(0).max(1000)).max(721),
+    key_stats: z
+      .array(
+        z.object({
+          key: z.string().min(1).max(16),
+          hits: z.number().int().min(0),
+          misses: z.number().int().min(0),
+          latency_samples: z.number().int().min(0),
+          total_latency_ms: z.number().int().min(0),
+        }),
+      )
+      .max(300),
+    question_stats: z
+      .array(
+        z.object({
+          question_id: z.guid(),
+          misses: z.number().int().min(0),
+          hint_level: z.number().int().min(0).max(3),
+          first_try: z.boolean(),
+          completed: z.boolean(),
+        }),
+      )
+      .max(2000),
+  })
+  .refine((p) => p.max_combo <= p.correct_keys && p.questions_answered <= p.correct_keys, {
+    message: "inconsistent counters",
+  });
+
+export type PlayPayload = z.infer<typeof playPayloadSchema>;
+
+/** 保存に値するプレイか（1 打鍵もしていない・1 秒未満は保存しない） */
+export function isSavable(result: GameResult): boolean {
+  return result.metrics.correct > 0 && result.metrics.elapsedMs >= 1000;
+}
+
+export function buildPayload(
+  result: GameResult,
+  meta: { mode: PlayPayload["mode"]; format: PlayPayload["format"]; subject: PlayPayload["subject"]; questionSetId: string | null },
+): PlayPayload {
+  const m = result.metrics;
+  return {
+    mode: meta.mode,
+    format: meta.format,
+    subject: meta.subject,
+    question_set_id: meta.questionSetId,
+    duration_sec: Math.max(0.01, Math.round(m.elapsedMs / 10) / 100),
+    correct_keys: m.correct,
+    miss_count: m.misses,
+    max_combo: m.maxCombo,
+    questions_answered: result.questionsAnswered,
+    first_try_correct: result.firstTryCorrect,
+    no_miss_questions: result.noMissQuestions,
+    score: result.score,
+    cleared: result.cleared,
+    time_series_wpm: result.timeSeriesWpm,
+    key_stats: result.keyStats,
+    question_stats: result.questionAttempts,
+  };
+}
+
+/** submit_play_session の戻り値 */
+export const submitResultSchema = z.object({
+  session_id: z.string(),
+  wpm: z.coerce.number(),
+  accuracy: z.coerce.number(),
+  effective_wpm: z.coerce.number(),
+  xp_gained: z.number(),
+  bonus_xp: z.number(),
+  cleared: z.boolean(),
+  xp_total: z.coerce.number(),
+  level: z.number(),
+  level_up: z.boolean(),
+  streak_days: z.number(),
+  achievements: z.array(
+    z.object({ code: z.string(), name: z.string(), description: z.string(), is_title: z.boolean() }),
+  ),
+});
+
+export type SubmitResult = z.infer<typeof submitResultSchema>;

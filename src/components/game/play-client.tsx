@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
+import { VirtualKeyboard } from "@/components/keyboard/virtual-keyboard";
+import { SettingsBar } from "@/components/typing/settings-bar";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { useKeyCapture } from "@/hooks/use-key-capture";
+import { useSettingsHydration } from "@/hooks/use-settings-hydration";
+import { getSoundEffects } from "@/lib/audio/sfx";
+import { defaultSettings, type GameMode, type GameSettings } from "@/lib/game/modes";
+import { isQuizQuestion } from "@/lib/game/quiz";
+import { EMPTY_GAME_VIEW, GameSession, shuffle, type GameQuestion, type GameView } from "@/lib/game/session";
+import type { SubjectCode } from "@/lib/subjects";
+import { interpretKey, isFullWidthChar } from "@/lib/typing/key-event";
+import { useSettings } from "@/stores/settings-store";
+import { GameHud } from "./game-hud";
+import { GameResultView } from "./game-result";
+import { GameSetup } from "./game-setup";
+import { LastAnswer, PromptView } from "./prompt-view";
+import { RpgArena } from "./rpg-arena";
+
+const EMPTY_STORE = createStore<GameView>(() => EMPTY_GAME_VIEW);
+
+/**
+ * クイズ形式が使えない理由。コード（定義から正確に思い出すのが難しい）とヒントのない問題は、
+ * クイズ形式でも表示打ちで出題する。クイズにできる問題が 1 つもなければ選べない
+ */
+function quizUnavailableReason(questions: readonly GameQuestion[]): string | null {
+  if (questions.some(isQuizQuestion)) return null;
+  return questions.some((q) => q.inputType === "code") ? "コードの問題集では使えません" : "ヒントのある問題がありません";
+}
+
+/**
+ * プレイ画面（設定 → プレイ → 結果）。
+ * キー入力はウィンドウ全体で受け取り、判定は React の外の GameSession が行う。
+ */
+export function PlayClient({
+  questions,
+  subject,
+  questionSetId,
+  initialMode,
+  lockedMode,
+}: {
+  questions: GameQuestion[];
+  subject: SubjectCode | null;
+  questionSetId: string | null;
+  initialMode?: GameMode;
+  lockedMode?: GameMode;
+}) {
+  useSettingsHydration();
+  const soundOn = useSettings((s) => s.soundOn);
+  const volume = useSettings((s) => s.volume);
+  const romajiPrefs = useSettings((s) => s.romajiPrefs);
+  const quizBlocked = useMemo(() => quizUnavailableReason(questions), [questions]);
+
+  const [settings, setSettings] = useState<GameSettings>(() =>
+    defaultSettings(lockedMode ?? initialMode ?? "score_attack", questions.length),
+  );
+  const [session, setSession] = useState<GameSession | null>(null);
+  const [warning, setWarning] = useState<"ime" | "caps" | null>(null);
+
+  const sfx = useMemo(() => getSoundEffects(), []);
+  useEffect(() => {
+    sfx.setMuted(!soundOn);
+    sfx.setVolume(volume);
+  }, [sfx, soundOn, volume]);
+
+  // 設定画面で ん/っ の表示を変えたら、進行中の問題にも反映する
+  useEffect(() => {
+    session?.setPrefs(romajiPrefs);
+  }, [session, romajiPrefs]);
+
+  const start = () => {
+    const effective: GameSettings = quizBlocked && settings.format === "quiz" ? { ...settings, format: "learning" } : settings;
+    const s = new GameSession(shuffle(questions), {
+      settings: effective,
+      subject,
+      prefs: useSettings.getState().romajiPrefs,
+      autoIndent: useSettings.getState().autoIndent,
+      onPrefsChange: (p) => useSettings.getState().setRomajiPrefs(p),
+      playSound: (name) => sfx.play(name),
+    });
+    // ボタンにフォーカスが残っているとスペースキーで押されてしまうので外す
+    (document.activeElement as HTMLElement | null)?.blur();
+    // 設定画面をスクロールしていても、出題が見える位置から始める
+    window.scrollTo({ top: 0 });
+    sfx.unlock();
+    setWarning(null);
+    s.start(performance.now());
+    setSession(s);
+  };
+
+  const status = useStore(session?.store ?? EMPTY_STORE, (v) => v.status);
+
+  useKeyCapture((e) => {
+    if (!session || status !== "playing") {
+      // ダイアログやフォーム操作中は奪わない
+      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement) return;
+      if (e.key === " " && !e.repeat && !document.querySelector("[role=dialog]")) {
+        e.preventDefault();
+        start();
+      }
+      return;
+    }
+    if (e.key === "Escape") {
+      session.finish(performance.now(), "quit");
+      return;
+    }
+
+    const kind = session.kind ?? "romaji";
+    if (e.key === "Enter" && session.isQuizQuestion && !e.isComposing) {
+      e.preventDefault();
+      session.requestHint();
+      return;
+    }
+    const key = interpretKey(e, kind);
+    if (key.kind === "ime" || (key.kind === "char" && isFullWidthChar(key.char))) {
+      setWarning("ime");
+      return;
+    }
+    if (key.kind === "ignore") return;
+
+    e.preventDefault();
+    const caps = e.getModifierState?.("CapsLock") ?? false;
+    const nextWarning = caps && kind !== "romaji" ? "caps" : null;
+    if (nextWarning !== warning) setWarning(nextWarning);
+    session.handleKey(key.char, e.timeStamp);
+  });
+
+  if (!session || status === "ready") {
+    return (
+      <div className="space-y-4">
+        <SettingsBar />
+        <GameSetup
+          settings={settings}
+          onChange={setSettings}
+          onStart={start}
+          totalQuestions={questions.length}
+          quizUnavailableReason={quizBlocked}
+          lockedMode={lockedMode}
+        />
+      </div>
+    );
+  }
+
+  if (status === "finished") {
+    return (
+      <GameResultView
+        key={session.finishedAt}
+        session={session}
+        subject={subject}
+        questionSetId={questionSetId}
+        onRetry={start}
+        onChangeMode={() => setSession(null)}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <GameHud session={session} />
+      {warning === "ime" && (
+        <Alert tone="error" title="日本語入力（IME）がオンになっています">
+          半角英数モードに切り替えてください（「半角/全角」キーや「英数」キー）。
+        </Alert>
+      )}
+      {warning === "caps" && <Alert tone="info">CapsLock がオンになっています。大文字・小文字に注意してください。</Alert>}
+      {session.settings.mode === "rpg_battle" && <RpgArena session={session} subject={subject} />}
+      <LastAnswer session={session} />
+      <PromptView session={session} />
+      <KeyboardGuide session={session} />
+      <div className="flex justify-end">
+        <Button variant="ghost" size="sm" onClick={() => session.finish(performance.now(), "quit")}>
+          終了して結果を見る（Esc）
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function KeyboardGuide({ session }: { session: GameSession }) {
+  const nextKey = useStore(session.store, (s) => s.nextKey);
+  const show = useSettings((s) => s.showKeyboard);
+  const layout = useSettings((s) => s.layout);
+  const showFingers = useSettings((s) => s.showFingers);
+  if (!show) return null;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+      <VirtualKeyboard layout={layout} nextKey={nextKey} showFingers={showFingers} />
+      {session.isQuizQuestion && nextKey === null && (
+        <p className="mt-2 text-center text-xs text-slate-500">クイズ形式では、答えを表示するまでキーのガイドは出ません。</p>
+      )}
+    </div>
+  );
+}

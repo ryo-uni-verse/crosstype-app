@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | 基盤・DB スキーマ・認証・共通レイアウト・クラス管理 | ✅ |
 | 2 | タイピングエンジン・ローマ字判定・初期問題データ | ✅ |
-| 3 | 5 つのプレイモード・ゲーミフィケーション | 未着手 |
+| 3 | 5 つのプレイモード・ゲーミフィケーション | ✅ |
 | 4 | 評価テスト・エクスポート | 未着手 |
 | 5 | 分析ダッシュボード・ランキング・問題集管理 | 未着手 |
 
@@ -18,7 +18,8 @@
 ### 1. Supabase プロジェクト
 
 1. [Supabase](https://supabase.com) でプロジェクトを作成する。
-2. **SQL Editor** で `supabase/migrations/20261208000000_init_schema.sql` の内容を実行する。
+2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
+   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql`）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`。
 3. **Authentication → URL Configuration**
    - Site URL: `http://localhost:3000`（本番では公開 URL）
@@ -97,6 +98,20 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 - `inputType` は `romaji`（`reading` に読みをひらがな・カタカナで書く）/ `english` / `code`。
 - 古文は歴史的仮名遣いのまま `reading` に書く（けふ → kefu と入力）。現代仮名遣いの読みは `explanation` に書く。
 - 編集後に `npm run seed:build` を実行し、`npm test` で全問題が入力可能か検証してから `supabase/seed.sql` を実行する。
+
+## プレイモード
+
+| モード | 内容 |
+|---|---|
+| 計測 | 60 / 120 秒のスコアアタック。コンボが続くほど 1 打鍵の得点が上がる |
+| 丁寧 | ミスで得点が大きく減り、ライフ（1・3・5）が減る。正確率 98% 以上が目標 |
+| RPG バトル | 速く打つほど攻撃力アップ、10 コンボごとにクリティカル。討伐で打った量に応じたボーナス XP |
+| エンドレス | 時間無制限。初回正答率・ノーミス率をじっくり評価 |
+| 苦手克服 | 苦手なキー・間違えた用語を集計して 15 問を出題（`/play/weakness`） |
+
+どのモードも「学習（表示打ち）」と「クイズ（想起打ち: 定義から答えを思い出す。Enter でヒント）」を選べる。
+結果は自動で保存され、XP・レベル・連続日数・実績が更新される（WPM・XP・実績の計算はすべて DB 側）。
+獲得した称号はプロフィールで装備できる。規則の詳細は [docs/DESIGN.md](docs/DESIGN.md) の 5 章。
 
 ## タイピング画面の操作
 

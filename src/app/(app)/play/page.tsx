@@ -5,7 +5,9 @@ import { Alert } from "@/components/ui/alert";
 import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ModeIcon } from "@/components/game/mode-icon";
 import { listPracticeSets } from "@/lib/data/question-sets";
+import { GAME_MODES, MODE_INFO } from "@/lib/game/modes";
 import { SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "プレイ" };
@@ -15,8 +17,9 @@ export default function PlayPage({ searchParams }: PageProps<"/play">) {
     <>
       <PageHeader
         title="プレイ"
-        description="問題集を選んで練習します。ゲームモード（計測・丁寧・RPG・エンドレス・苦手克服）とクイズ形式は Phase 3 で追加されます。"
+        description="問題集を選ぶと、モード（計測・丁寧・RPGバトル・エンドレス）と出題形式（学習・クイズ）を選んでプレイできます。"
       />
+      <ModeGuide />
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
         <SetList searchParams={searchParams} />
       </Suspense>
@@ -77,6 +80,37 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
         );
       })}
     </div>
+  );
+}
+
+function ModeGuide() {
+  return (
+    <section aria-label="モード" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {GAME_MODES.map((mode) =>
+        mode === "weakness" ? (
+          <Link
+            key={mode}
+            href="/play/weakness"
+            className="flex flex-col rounded-xl border-2 border-brand bg-brand-soft p-4 transition-colors hover:bg-indigo-100"
+          >
+            <span className="flex items-center gap-2 font-bold text-brand">
+              <ModeIcon mode={mode} className="size-5" />
+              {MODE_INFO[mode].name}
+            </span>
+            <span className="mt-1 text-xs text-slate-700">{MODE_INFO[mode].tagline}</span>
+            <span className="mt-auto pt-2 text-xs font-semibold text-brand">プレイする →</span>
+          </Link>
+        ) : (
+          <div key={mode} className="rounded-xl border border-slate-200 bg-white p-4">
+            <span className="flex items-center gap-2 font-bold text-slate-900">
+              <ModeIcon mode={mode} className="size-5 text-slate-400" />
+              {MODE_INFO[mode].name}
+            </span>
+            <span className="mt-1 block text-xs text-slate-600">{MODE_INFO[mode].tagline}</span>
+          </div>
+        ),
+      )}
+    </section>
   );
 }
 

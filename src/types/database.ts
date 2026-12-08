@@ -244,6 +244,7 @@ export type Database = {
           first_try_correct: number;
           no_miss_questions: number;
           score: number;
+          cleared: boolean;
           time_series_wpm: Json;
           tab_blur_count: number;
           wpm: number;
@@ -273,6 +274,29 @@ export type Database = {
         Insert: never;
         Update: never;
         Relationships: [];
+      };
+      user_question_stats: {
+        Row: {
+          user_id: string;
+          question_id: string;
+          attempts: number;
+          miss_count: number;
+          wrong_attempts: number;
+          quiz_attempts: number;
+          quiz_first_try: number;
+          last_played_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "user_question_stats_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: { [_ in never]: never };

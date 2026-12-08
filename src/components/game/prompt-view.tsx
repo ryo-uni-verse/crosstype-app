@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
-import type { PracticeSession } from "@/lib/typing/session";
+import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer } from "@/lib/game/quiz";
+import type { GameSession, GameView } from "@/lib/game/session";
 
-/** 出題表示（学習モード: 用語・読み・ローマ字・解説） */
-export function PromptView({ session }: { session: PracticeSession }) {
+/** 出題表示（学習形式: 用語・読み・ローマ字・解説／クイズ形式: 定義から答えを思い出す） */
+export function PromptView({ session }: { session: GameSession }) {
   const v = useStore(
     session.store,
     useShallow((s) => ({
@@ -17,6 +18,7 @@ export function PromptView({ session }: { session: PracticeSession }) {
       remaining: s.remaining,
       missTick: s.missTick,
       completedTick: s.completedTick,
+      hintLevel: s.hintLevel,
     })),
   );
   const q = v.question;
@@ -37,6 +39,16 @@ export function PromptView({ session }: { session: PracticeSession }) {
   }, [v.missTick]);
 
   if (!q) return null;
+
+  if (session.isQuiz && isQuizQuestion(q)) {
+    return (
+      <div ref={cardRef} className="rounded-xl border-2 border-slate-200 bg-white p-5 sm:p-8">
+        <div key={`q-${v.completedTick}`} className="animate-pop">
+          <QuizPrompt view={v} question={q} onHint={() => session.requestHint()} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div ref={cardRef} className="rounded-xl border-2 border-slate-200 bg-white p-5 sm:p-8">
@@ -79,6 +91,94 @@ export function PromptView({ session }: { session: PracticeSession }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+type QuizViewProps = Pick<GameView, "targetText" | "progress" | "typed" | "remaining" | "hintLevel">;
+
+/** クイズ（想起打ち）: 定義を見て答えを打つ。打ち進めた部分とヒントの段階に応じて答えを見せる */
+function QuizPrompt({
+  view: v,
+  question: q,
+  onHint,
+}: {
+  view: QuizViewProps;
+  question: NonNullable<GameView["question"]>;
+  onHint: () => void;
+}) {
+  const revealed = v.hintLevel >= MAX_HINT_LEVEL;
+  const masked = maskAnswer(v.targetText, v.hintLevel, v.progress);
+
+  return (
+    <>
+      <p className="text-center text-xs font-semibold tracking-widest text-slate-400">この用語は？</p>
+      <p className="mt-2 text-center text-xl font-bold text-slate-900 sm:text-2xl">{q.promptHint ?? "（ヒントなし）"}</p>
+
+      <p
+        className={
+          q.inputType === "romaji"
+            ? "mt-6 text-center text-2xl tracking-[0.25em] sm:text-3xl"
+            : "mt-6 text-center font-mono text-2xl tracking-[0.15em] sm:text-3xl"
+        }
+        aria-label="答えの文字数とヒント"
+      >
+        <span className="text-brand">{masked.slice(0, v.progress)}</span>
+        <span className="text-slate-400">{masked.slice(v.progress)}</span>
+      </p>
+      {revealed && q.inputType === "romaji" && (
+        <p className="mt-1 text-center text-sm font-semibold text-slate-500">答え: {q.displayText}</p>
+      )}
+
+      {q.inputType === "romaji" &&
+        (revealed ? (
+          <RomajiLine typed={v.typed} remaining={v.remaining} />
+        ) : (
+          <p className="mt-4 min-h-8 text-center font-mono text-xl tracking-wider text-slate-400 sm:text-2xl">
+            {v.typed || "ローマ字で入力"}
+            <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse bg-brand align-middle" aria-hidden />
+          </p>
+        ))}
+
+      <div className="mt-6 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={onHint}
+          disabled={revealed}
+          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+        >
+          ヒント（Enter）
+        </button>
+        <span className="flex gap-1" aria-label={`ヒント ${v.hintLevel} / ${MAX_HINT_LEVEL}`}>
+          {Array.from({ length: MAX_HINT_LEVEL }, (_, i) => (
+            <span key={i} className={i < v.hintLevel ? "size-2 rounded-full bg-amber-500" : "size-2 rounded-full bg-slate-200"} />
+          ))}
+        </span>
+        <span className="text-xs text-slate-500">
+          {v.hintLevel === 0 ? "ヒントなしで答えると「初回正答」" : revealed ? "答えを表示中" : "3 回ミスするとヒントが進みます"}
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** クイズの直前の問題の答え合わせ */
+export function LastAnswer({ session }: { session: GameSession }) {
+  const last = useStore(session.store, (s) => s.lastAnswered);
+  if (!session.isQuiz || !last) return null;
+  const q = last.question;
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm">
+      <span className={last.firstTry ? "font-bold text-success" : "font-bold text-amber-600"}>
+        {last.firstTry ? "◎ 初回正答" : "○ 正解"}
+      </span>
+      <span className="font-semibold text-slate-900">
+        {q.displayText}
+        {q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && (
+          <span className="ml-1 font-normal text-slate-500">（{q.readingKana}）</span>
+        )}
+      </span>
+      {q.explanation && <span className="text-slate-600">{q.explanation}</span>}
     </div>
   );
 }

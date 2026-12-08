@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
+import { listRecentPlays } from "@/lib/data/play-history";
+import { MODE_INFO } from "@/lib/game/modes";
 import { levelProgress } from "@/lib/game/level";
-import { SUBJECTS } from "@/lib/subjects";
+import { getSubject, SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "ホーム" };
 
@@ -20,7 +22,13 @@ export default function HomePage() {
         <h2 id="subjects-heading" className="text-lg font-bold text-slate-900">
           教科をえらぶ
         </h2>
-        <p className="mt-1 text-sm text-slate-600">プレイ機能は Phase 2〜3 で追加されます。</p>
+        <p className="mt-1 text-sm text-slate-600">
+          教科を選んで問題集とモードを決めます。苦手が気になるときは
+          <Link href="/play/weakness" className="mx-1 font-semibold text-brand hover:underline">
+            苦手克服モード
+          </Link>
+          へ。
+        </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {SUBJECTS.map((s) => (
             <li key={s.code}>
@@ -74,10 +82,54 @@ async function Status() {
         <Card>
           <CardTitle className="text-sm text-slate-500">称号</CardTitle>
           <p className="mt-2 text-xl font-bold text-slate-900">{user.currentTitleName ?? "まだありません"}</p>
-          <p className="mt-3 text-xs text-slate-500">実績を達成すると称号を獲得できます（Phase 3）。</p>
+          <p className="mt-3 text-xs text-slate-500">
+            実績を達成すると称号を獲得できます。
+            <Link href="/profile" className="ml-1 font-semibold text-brand hover:underline">
+              実績を見る
+            </Link>
+          </p>
         </Card>
       </div>
+      <Suspense fallback={<Skeleton className="h-40 rounded-xl" />}>
+        <RecentPlays />
+      </Suspense>
     </div>
+  );
+}
+
+async function RecentPlays() {
+  const plays = await listRecentPlays(5);
+  if (plays.length === 0) return null;
+  return (
+    <Card>
+      <CardTitle className="text-sm">最近のプレイ</CardTitle>
+      <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {plays.map((p) => {
+          const subject = p.subject ? getSubject(p.subject) : null;
+          return (
+            <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+              <span className="w-28 shrink-0 text-xs text-slate-500 tabular-nums">
+                {new Date(p.createdAt).toLocaleString("ja-JP", {
+                  timeZone: "Asia/Tokyo",
+                  month: "numeric",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+              <span className="w-32 font-semibold text-slate-800">
+                {p.mode === "evaluation" ? "評価テスト" : MODE_INFO[p.mode].name}
+                {p.cleared && <span className="ml-1 text-xs text-success">クリア</span>}
+              </span>
+              <span className={`w-20 text-xs ${subject ? subject.textClass : "text-slate-500"}`}>{subject?.name ?? "教科混合"}</span>
+              <span className="font-mono text-slate-700 tabular-nums">実効WPM {p.effectiveWpm.toFixed(1)}</span>
+              <span className="font-mono text-slate-700 tabular-nums">正確率 {p.accuracy.toFixed(1)}%</span>
+              <span className="ml-auto font-mono text-xs font-bold text-brand">+{p.xpGained} XP</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 

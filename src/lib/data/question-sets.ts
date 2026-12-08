@@ -3,7 +3,7 @@ import "server-only";
 import { requireUser } from "@/lib/auth/dal";
 import type { SubjectCode } from "@/lib/subjects";
 import { createClient } from "@/lib/supabase/server";
-import type { PracticeQuestion } from "@/lib/typing/session";
+import type { GameQuestion } from "@/lib/game/session";
 
 export type QuestionSetSummary = {
   id: string;
@@ -39,7 +39,7 @@ export async function listPracticeSets(): Promise<QuestionSetSummary[]> {
 /** 問題集と問題（存在しない・見えない場合は null） */
 export async function getPracticeSet(
   setId: string,
-): Promise<{ set: QuestionSetSummary; questions: PracticeQuestion[] } | null> {
+): Promise<{ set: QuestionSetSummary; questions: GameQuestion[] } | null> {
   await requireUser();
   if (!/^[0-9a-f-]{36}$/i.test(setId)) return null;
 

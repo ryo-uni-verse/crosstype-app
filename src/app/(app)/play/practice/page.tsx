@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PracticeClient } from "@/components/typing/practice-client";
+import { PlayClient } from "@/components/game/play-client";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPracticeSet } from "@/lib/data/question-sets";
+import { isGameMode } from "@/lib/game/modes";
 import { getSubject } from "@/lib/subjects";
 
-export const metadata: Metadata = { title: "練習" };
+export const metadata: Metadata = { title: "プレイ" };
 
 export default function PracticePage({ searchParams }: PageProps<"/play/practice">) {
   return (
@@ -19,7 +20,7 @@ export default function PracticePage({ searchParams }: PageProps<"/play/practice
 }
 
 async function PracticeContent({ searchParams }: { searchParams: PageProps<"/play/practice">["searchParams"] }) {
-  const { set: setId } = await searchParams;
+  const { set: setId, mode } = await searchParams;
   const data = typeof setId === "string" ? await getPracticeSet(setId) : null;
   if (!data) notFound();
 
@@ -38,7 +39,12 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
           ← 問題集を選び直す
         </Link>
       </header>
-      <PracticeClient questions={data.questions} />
+      <PlayClient
+        questions={data.questions}
+        subject={data.set.subject}
+        questionSetId={data.set.id}
+        initialMode={isGameMode(mode) && mode !== "weakness" ? mode : undefined}
+      />
     </div>
   );
 }

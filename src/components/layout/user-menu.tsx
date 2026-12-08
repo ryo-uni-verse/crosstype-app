@@ -27,6 +27,9 @@ export async function UserMenu() {
           {user.displayName}
         </p>
         <div className="mt-0.5 flex items-center justify-end gap-2">
+          {user.currentTitleName && (
+            <span className="rounded bg-amber-50 px-1.5 text-[11px] font-semibold text-amber-800">{user.currentTitleName}</span>
+          )}
           <span className="font-mono text-xs font-bold text-brand">Lv.{progress.level}</span>
           <div
             className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200"

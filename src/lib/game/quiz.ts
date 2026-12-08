@@ -1,0 +1,42 @@
+/**
+ * クイズ（想起打ち）のヒント。
+ *   0: 定義・ヒント文だけ
+ *   1: 文字数と最初の 1 文字
+ *   2: 前半を表示
+ *   3: 答えをすべて表示（以降はガイドどおりに打てる。初回正答には数えない）
+ * ミス 3 回ごと、または Enter キーで 1 段階ずつ進む。
+ */
+export const MAX_HINT_LEVEL = 3;
+export const MISSES_PER_HINT = 3;
+
+const MASK = "○";
+
+/** 表示用の伏せ字（空白・記号はそのまま見せて、文字数が分かるようにする） */
+export function maskAnswer(answer: string, level: number, revealedUpTo = 0): string {
+  const chars = [...answer];
+  const visible =
+    level >= MAX_HINT_LEVEL ? chars.length : level === 2 ? Math.ceil(chars.length / 2) : level === 1 ? 1 : 0;
+  const shown = Math.max(visible, revealedUpTo);
+  return chars
+    .map((c, i) => (i < shown || !isMaskable(c) ? c : MASK))
+    .join("");
+}
+
+function isMaskable(c: string): boolean {
+  return !/[\s、。・,.!?！？'"()（）-]/.test(c);
+}
+
+/** ミス数から自動で上がるヒント段階 */
+export function hintLevelForMisses(misses: number): number {
+  return Math.min(MAX_HINT_LEVEL, Math.floor(Math.max(misses, 0) / MISSES_PER_HINT));
+}
+
+/** ヒントなし・ミスなしで答えられたか */
+export function isFirstTryCorrect(hintLevel: number, misses: number): boolean {
+  return hintLevel === 0 && misses === 0;
+}
+
+/** クイズ形式で出題できる問題か（コードとヒントのない問題は表示打ちにする） */
+export function isQuizQuestion(q: { inputType: string; promptHint: string | null }): boolean {
+  return q.inputType !== "code" && !!q.promptHint;
+}

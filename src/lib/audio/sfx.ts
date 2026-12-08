@@ -2,7 +2,17 @@
  * 効果音（Web Audio API で合成。音源ファイル不要・低遅延）。
  * AudioContext はブラウザの自動再生制限があるため、最初のキー入力（ユーザー操作）時に生成・再開する。
  */
-export type SfxName = "type" | "miss" | "combo" | "complete" | "levelUp";
+export type SfxName =
+  | "type"
+  | "miss"
+  | "combo"
+  | "complete"
+  | "levelUp"
+  | "critical"
+  | "hurt"
+  | "victory"
+  | "defeat"
+  | "achievement";
 
 type Tone = {
   type: OscillatorType;
@@ -14,7 +24,18 @@ type Tone = {
   gain: number;
 };
 
-const NOTE = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, E6: 1318.51, G6: 1567.98 };
+const NOTE = {
+  G4: 392.0,
+  A4: 440.0,
+  C5: 523.25,
+  D5: 587.33,
+  E5: 659.25,
+  G5: 783.99,
+  A5: 880.0,
+  C6: 1046.5,
+  E6: 1318.51,
+  G6: 1567.98,
+};
 
 const RECIPES: Record<SfxName, Tone[]> = {
   // 打鍵音: ごく短いクリック
@@ -32,6 +53,37 @@ const RECIPES: Record<SfxName, Tone[]> = {
     { type: "triangle", freq: NOTE.E5, start: 0.06, duration: 0.08, gain: 0.18 },
     { type: "triangle", freq: NOTE.G5, start: 0.12, duration: 0.14, gain: 0.18 },
   ],
+  // RPG クリティカル: 鋭い上昇音
+  critical: [
+    { type: "sawtooth", freq: 600, endFreq: 1800, start: 0, duration: 0.09, gain: 0.08 },
+    { type: "sine", freq: NOTE.C6, start: 0.05, duration: 0.12, gain: 0.14 },
+  ],
+  // RPG 被ダメージ: 低い打撃音
+  hurt: [
+    { type: "square", freq: 220, endFreq: 70, start: 0, duration: 0.18, gain: 0.12 },
+    { type: "triangle", freq: 110, endFreq: 60, start: 0, duration: 0.2, gain: 0.18 },
+  ],
+  // 勝利: ファンファーレ
+  victory: [
+    { type: "square", freq: NOTE.G4, start: 0, duration: 0.1, gain: 0.07 },
+    { type: "square", freq: NOTE.C5, start: 0.1, duration: 0.1, gain: 0.07 },
+    { type: "square", freq: NOTE.E5, start: 0.2, duration: 0.1, gain: 0.07 },
+    { type: "square", freq: NOTE.G5, start: 0.3, duration: 0.45, gain: 0.07 },
+  ],
+  // 敗北・ライフ切れ: 下降音
+  defeat: [
+    { type: "triangle", freq: NOTE.E5, start: 0, duration: 0.18, gain: 0.16 },
+    { type: "triangle", freq: NOTE.D5, start: 0.18, duration: 0.18, gain: 0.16 },
+    { type: "triangle", freq: NOTE.A4, start: 0.36, duration: 0.4, gain: 0.16 },
+  ],
+  // 実績獲得: きらめき
+  achievement: [NOTE.A5, NOTE.C6, NOTE.E6, NOTE.G6].map((freq, i) => ({
+    type: "sine" as const,
+    freq,
+    start: i * 0.05,
+    duration: 0.25,
+    gain: 0.1,
+  })),
   // レベルアップ: 5 音のアルペジオ
   levelUp: [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6, NOTE.E6].map((freq, i) => ({
     type: "square" as const,
