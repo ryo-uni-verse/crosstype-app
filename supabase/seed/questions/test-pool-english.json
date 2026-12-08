@@ -1,0 +1,80 @@
+{
+  "key": "test-pool-english",
+  "subject": "english",
+  "inputType": "english",
+  "testPool": true,
+  "title": "評価テスト出題プール（英語）",
+  "description": "評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。",
+  "questions": [
+    {
+      "display": "book"
+    },
+    {
+      "display": "school"
+    },
+    {
+      "display": "library"
+    },
+    {
+      "display": "environment"
+    },
+    {
+      "display": "I am a student."
+    },
+    {
+      "display": "She plays the piano."
+    },
+    {
+      "display": "How are you today?"
+    },
+    {
+      "display": "I have been to Kyoto twice."
+    },
+    {
+      "display": "English is spoken in many countries."
+    },
+    {
+      "display": "What do you want to be in the future?"
+    },
+    {
+      "display": "If it rains tomorrow, I will stay home."
+    },
+    {
+      "display": "The man who is talking with Ken is my father."
+    },
+    {
+      "display": "I wish I could speak French as well as you."
+    },
+    {
+      "display": "It is important for us to protect the environment."
+    },
+    {
+      "display": "She has been studying English since she was ten years old."
+    },
+    {
+      "display": "単語",
+      "reading": "たんご",
+      "inputType": "romaji"
+    },
+    {
+      "display": "関係代名詞",
+      "reading": "かんけいだいめいし",
+      "inputType": "romaji"
+    },
+    {
+      "display": "現在完了形",
+      "reading": "げんざいかんりょうけい",
+      "inputType": "romaji"
+    },
+    {
+      "display": "受動態は過去分詞を使う。",
+      "reading": "じゅどうたいはかこぶんしをつかう。",
+      "inputType": "romaji"
+    },
+    {
+      "display": "英文を読むときは主語と動詞を探す。",
+      "reading": "えいぶんをよむときはしゅごとどうしをさがす。",
+      "inputType": "romaji"
+    }
+  ]
+}

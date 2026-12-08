@@ -302,4 +302,174 @@ insert into public.questions (id, set_id, display_text, reading_kana, prompt_hin
   ('6048fc55-487d-5284-803d-8d6395524f36', '59759b98-e646-582b-86e4-bc2a6b535e1c', '1853年 ペリー来航', '1853ねんぺりーらいこう', 'アメリカの使節が浦賀に来航し、開国を求めた', '翌1854年に日米和親条約が結ばれた。', 'romaji', 3, 16),
   ('e596f99c-fe48-54aa-9121-3b2e148f800b', '59759b98-e646-582b-86e4-bc2a6b535e1c', '1951年 サンフランシスコ平和条約', '1951ねんさんふらんしすこへいわじょうやく', '日本が独立を回復した条約', '同日、日米安全保障条約も結ばれた。条約の発効は1952年。', 'romaji', 5, 17);
 
+-- 評価テスト出題プール（英語）（20問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'english', '評価テスト出題プール（英語）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('e801bd26-d6cc-561d-ac92-f8b7804178a7', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'book', null, null, null, 'english', 1, 0),
+  ('7a56612a-5526-55ac-87f7-1ebee0dde329', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'school', null, null, null, 'english', 1, 1),
+  ('cbcd1203-ea93-5969-8212-bb3e6695f9ec', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'library', null, null, null, 'english', 1, 2),
+  ('75800007-4227-5fec-ae9c-8adbdffe1e61', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'environment', null, null, null, 'english', 2, 3),
+  ('5c2c823d-97d8-59e2-a7ae-d0a88df8eecf', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'I am a student.', null, null, null, 'english', 2, 4),
+  ('18c13334-ee03-5fa2-9cf4-1062676f7494', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'She plays the piano.', null, null, null, 'english', 3, 5),
+  ('08cf5df5-b308-5524-9582-a4e0c09446fb', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'How are you today?', null, null, null, 'english', 3, 6),
+  ('37559088-bc98-5662-b2fe-a5e69d16be7f', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'I have been to Kyoto twice.', null, null, null, 'english', 4, 7),
+  ('ea47d55a-17dc-5a4f-b221-158ea129d100', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'English is spoken in many countries.', null, null, null, 'english', 4, 8),
+  ('acd27c08-b68c-5bf6-a5e1-98f2da5400e4', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'What do you want to be in the future?', null, null, null, 'english', 4, 9),
+  ('fe5ada5d-8f74-5a86-b696-2b89a450fe25', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'If it rains tomorrow, I will stay home.', null, null, null, 'english', 4, 10),
+  ('aad8e2fd-3a01-588e-85a8-194106429e6a', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'The man who is talking with Ken is my father.', null, null, null, 'english', 5, 11),
+  ('e12bc3c5-65e8-5bc0-9a5b-0dd2bc640d73', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'I wish I could speak French as well as you.', null, null, null, 'english', 5, 12),
+  ('43d6e5d6-f8f6-50ce-b60f-5f194d116927', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'It is important for us to protect the environment.', null, null, null, 'english', 5, 13),
+  ('4d7f2e46-6fc1-5363-a51d-de8d630aff32', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', 'She has been studying English since she was ten years old.', null, null, null, 'english', 5, 14),
+  ('4372808d-98b8-58b6-a9ff-aa9b59ecfa83', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', '単語', 'たんご', null, null, 'romaji', 1, 15),
+  ('e2b05c45-ca12-5763-a9aa-746c62d9cee3', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', '関係代名詞', 'かんけいだいめいし', null, null, 'romaji', 3, 16),
+  ('104860e2-dfaf-51c5-8d7d-7cf12167bec0', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', '現在完了形', 'げんざいかんりょうけい', null, null, 'romaji', 3, 17),
+  ('26a7a685-3718-5129-b443-9c455c7a837c', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', '受動態は過去分詞を使う。', 'じゅどうたいはかこぶんしをつかう。', null, null, 'romaji', 4, 18),
+  ('9dac32fc-825e-5be9-8d5b-6cceb968b82b', 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2', '英文を読むときは主語と動詞を探す。', 'えいぶんをよむときはしゅごとどうしをさがす。', null, null, 'romaji', 5, 19);
+
+-- 評価テスト出題プール（情報）（20問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('443166d6-6135-5e51-b5c3-01c6f92615f9', 'info', '評価テスト出題プール（情報）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = '443166d6-6135-5e51-b5c3-01c6f92615f9';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('59f73dcd-ccb6-5aca-8077-2e7de51ffac0', '443166d6-6135-5e51-b5c3-01c6f92615f9', '情報', 'じょうほう', null, null, 'romaji', 2, 0),
+  ('76ff9409-3c7e-5ca1-a90b-6daf4a465c53', '443166d6-6135-5e51-b5c3-01c6f92615f9', '暗号化', 'あんごうか', null, null, 'romaji', 2, 1),
+  ('c3ce962b-830f-5af8-b93d-edb68abf99a5', '443166d6-6135-5e51-b5c3-01c6f92615f9', '二進法', 'にしんほう', null, null, 'romaji', 2, 2),
+  ('2be3ccb4-a502-54b8-b68d-34252134bb83', '443166d6-6135-5e51-b5c3-01c6f92615f9', '著作権', 'ちょさくけん', null, null, 'romaji', 2, 3),
+  ('78c91dbb-ca2e-5072-9b0e-e0533b845f6f', '443166d6-6135-5e51-b5c3-01c6f92615f9', '個人情報', 'こじんじょうほう', null, null, 'romaji', 2, 4),
+  ('4c60397f-70c6-5bdd-863a-c28cb51e3cef', '443166d6-6135-5e51-b5c3-01c6f92615f9', '情報モラル', 'じょうほうもらる', null, null, 'romaji', 2, 5),
+  ('7ea3a4d7-c767-5cdc-98aa-2d91501d05f8', '443166d6-6135-5e51-b5c3-01c6f92615f9', '変数に値を代入する。', 'へんすうにあたいをだいにゅうする。', null, null, 'romaji', 4, 6),
+  ('1cc8bd1e-bceb-5144-b7a7-ba782d84a2b1', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'パスワードは他人に教えない。', 'ぱすわーどはたにんにおしえない。', null, null, 'romaji', 4, 7),
+  ('16cdc3af-6509-5b26-905d-ba276dc7a4ea', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'アルゴリズムは問題を解く手順である。', 'あるごりずむはもんだいをとくてじゅんである。', null, null, 'romaji', 5, 8),
+  ('6b6df14a-2ac0-5ca4-9420-1c25e8c0df0d', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'データを可視化すると傾向がわかりやすい。', 'でーたをかしかするとけいこうがわかりやすい。', null, null, 'romaji', 5, 9),
+  ('c944264e-6e71-5f69-a4df-3ad02131caa9', '443166d6-6135-5e51-b5c3-01c6f92615f9', '情報セキュリティの三要素は機密性・完全性・可用性である。', 'じょうほうせきゅりてぃのさんようそはきみつせい・かんぜんせい・かようせいである。', null, null, 'romaji', 5, 10),
+  ('60b71d04-8c98-53be-9e59-ea89dff2cddc', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'CPU', null, null, null, 'english', 1, 11),
+  ('ed724092-9816-5cc2-8793-5d6d2dc254e7', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'HTTP', null, null, null, 'english', 1, 12),
+  ('22467200-764c-5137-9564-87afdc5eecde', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'binary', null, null, null, 'english', 1, 13),
+  ('648f3b47-d53f-539c-aaf7-019f5bb5c7e3', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'algorithm', null, null, null, 'english', 2, 14),
+  ('3b8bebb3-7fab-5e2f-9601-da8572d78b27', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'x = x + 1', null, null, null, 'english', 2, 15),
+  ('20a8dd74-9e49-56d3-b01c-91f72c2e537a', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'print("Hello")', null, null, null, 'english', 2, 16),
+  ('50244573-8288-547f-8e25-e7a04d6e7c87', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'for i in range(10):', null, null, null, 'english', 3, 17),
+  ('bd32959a-b777-5aa1-9185-4e8f6d574068', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'https://example.com/index.html', null, null, null, 'english', 4, 18),
+  ('5823f738-b45c-599e-843e-5ba8f9513918', '443166d6-6135-5e51-b5c3-01c6f92615f9', 'The Internet connects computers around the world.', null, null, null, 'english', 5, 19);
+
+-- 評価テスト出題プール（国語）（20問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('ab1a38ac-78fd-5f25-8e67-ff093c613569', 'japanese', '評価テスト出題プール（国語）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = 'ab1a38ac-78fd-5f25-8e67-ff093c613569';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('75b268db-010e-5826-ac90-f8dff226334e', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '推敲', 'すいこう', null, null, 'romaji', 1, 0),
+  ('190e5bb3-f04d-5415-9a87-093b37dc41ac', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '矛盾', 'むじゅん', null, null, 'romaji', 1, 1),
+  ('584b61e5-b990-5d6b-a68d-72670beb9cb4', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '比喩', 'ひゆ', null, null, 'romaji', 1, 2),
+  ('4612e864-5ebc-519a-8f8b-34d172ebcc84', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '逆説', 'ぎゃくせつ', null, null, 'romaji', 2, 3),
+  ('5bf3c625-ee3b-586b-ba9e-2ac5a17c988d', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '擬人法', 'ぎじんほう', null, null, 'romaji', 2, 4),
+  ('c96e6f76-8d55-5c88-82cc-cb3abb73c4ad', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '体言止め', 'たいげんどめ', null, null, 'romaji', 2, 5),
+  ('c4fa69b6-3e81-57a3-90df-fa37017b790d', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '枕草子', 'まくらのそうし', null, null, 'romaji', 2, 6),
+  ('f20454b6-e244-57ee-8b16-2577b5cd0958', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '羅生門', 'らしょうもん', null, null, 'romaji', 2, 7),
+  ('cbad2a74-4a2e-5e9f-919c-dfbe7f9295b6', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '春はあけぼの', 'はるはあけぼの', null, null, 'romaji', 2, 8),
+  ('f7073447-3ff1-5c54-85a5-7ea09270905f', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '情けは人のためならず', 'なさけはひとのためならず', null, null, 'romaji', 3, 9),
+  ('0c3fd2ec-71a5-5411-b085-9e196c32a6ec', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '今日は雨が降っている。', 'きょうはあめがふっている。', null, null, 'romaji', 3, 10),
+  ('a6686174-3d25-5af3-a120-dad421e6b021', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '人は考える葦である。', 'ひとはかんがえるあしである。', null, null, 'romaji', 4, 11),
+  ('6299ea9a-2ab0-57da-a3ed-51478b8a0ec1', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '祇園精舎の鐘の声', 'ぎをんしやうじやのかねのこゑ', null, null, 'romaji', 4, 12),
+  ('4e2ddd0e-b4a9-5770-9ec8-c99520fbd7df', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '筆者の主張と根拠を区別して読む。', 'ひっしゃのしゅちょうとこんきょをくべつしてよむ。', null, null, 'romaji', 5, 13),
+  ('cf68f420-8937-5b66-9ae1-a0eb6fc289d0', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '言葉は思考を形づくる道具である。', 'ことばはしこうをかたちづくるどうぐである。', null, null, 'romaji', 5, 14),
+  ('5e9c84eb-d70d-5b26-b248-9794da98ccee', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '近代化は人々の生活を大きく変えた。', 'きんだいかはひとびとのせいかつをおおきくかえた。', null, null, 'romaji', 5, 15),
+  ('20795874-3607-57e7-a931-61ee42f5733a', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '今は昔、竹取の翁といふ者ありけり。', 'いまはむかし、たけとりのおきなといふものありけり。', null, null, 'romaji', 5, 16),
+  ('a51558f3-8d2f-5780-824a-73390355bb5c', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', 'ゆく河の流れは絶えずして、しかももとの水にあらず。', 'ゆくかはのながれはたえずして、しかももとのみづにあらず。', null, null, 'romaji', 5, 17),
+  ('804cc5cb-c885-5567-b247-7660680c8f4c', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '文章の要旨を百字以内でまとめなさい。', 'ぶんしょうのようしをひゃくじいないでまとめなさい。', null, null, 'romaji', 5, 18),
+  ('ba0b8282-dff3-53ab-bf8f-134829ce7f5e', 'ab1a38ac-78fd-5f25-8e67-ff093c613569', '論理的に考える力は、すべての教科の土台になる。', 'ろんりてきにかんがえるちからは、すべてのきょうかのどだいになる。', null, null, 'romaji', 5, 19);
+
+-- 評価テスト出題プール（数学）（21問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('cdbe59df-bd00-5239-a3a7-406b5701093a', 'math', '評価テスト出題プール（数学）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = 'cdbe59df-bd00-5239-a3a7-406b5701093a';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('f90ffae7-2778-5a88-b470-7248f10289d8', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '素数', 'そすう', null, null, 'romaji', 1, 0),
+  ('752a3683-6b35-58e7-b922-3179506c42ed', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '関数', 'かんすう', null, null, 'romaji', 1, 1),
+  ('c2b06c23-2681-5b27-9268-acb263a97ef5', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '微分', 'びぶん', null, null, 'romaji', 1, 2),
+  ('6630ac13-3ed8-5a2a-9cb8-0adf177d4e33', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '積分', 'せきぶん', null, null, 'romaji', 1, 3),
+  ('562c0311-f9c7-528f-b5c8-96db517a0cca', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '余弦定理', 'よげんていり', null, null, 'romaji', 2, 4),
+  ('18aa3a2f-5c46-57e9-b1ac-ef74d5bad2b3', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '二次方程式', 'にじほうていしき', null, null, 'romaji', 2, 5),
+  ('2b7189b7-e42d-59fc-84c9-a081ded8ca57', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '等差数列', 'とうさすうれつ', null, null, 'romaji', 2, 6),
+  ('a2239118-4fdc-584f-851d-c929b06a2417', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '条件付き確率', 'じょうけんつきかくりつ', null, null, 'romaji', 3, 7),
+  ('8f78c0fd-e700-5129-a172-e7d8f3e551bc', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '三角形の内角の和', 'さんかくけいのないかくのわ', null, null, 'romaji', 3, 8),
+  ('2f7cc804-7770-5a1c-8d50-af9600d890c1', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '二次関数の頂点を求める。', 'にじかんすうのちょうてんをもとめる。', null, null, 'romaji', 4, 9),
+  ('46d374ef-637c-51c0-b7e1-264b9bc0c626', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '円周率はおよそ三・一四である。', 'えんしゅうりつはおよそさん・いちよんである。', null, null, 'romaji', 5, 10),
+  ('a31f0373-1a61-54d1-8abb-68ce9e678122', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '相加平均は相乗平均以上である。', 'そうかへいきんはそうじょうへいきんいじょうである。', null, null, 'romaji', 5, 11),
+  ('02760514-8883-59e6-bbc9-2239db282774', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '指数関数のグラフは常にx軸より上にある。', 'しすうかんすうのぐらふはつねにえっくすじくよりうえにある。', null, null, 'romaji', 5, 12),
+  ('e60e6ee2-b91b-5ade-a6da-17d45f8f606c', 'cdbe59df-bd00-5239-a3a7-406b5701093a', '平行四辺形の対角線はそれぞれの中点で交わる。', 'へいこうしへんけいのたいかくせんはそれぞれのちゅうてんでまじわる。', null, null, 'romaji', 5, 13),
+  ('d87f6237-da10-517e-9d4c-2a5dbbb6cdd0', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'sin', null, null, null, 'english', 1, 14),
+  ('975280cc-7760-590e-9e82-8f051cb1141a', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'vector', null, null, null, 'english', 1, 15),
+  ('9ce88d79-10e7-5b2f-9560-7342e1197aa0', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'probability', null, null, null, 'english', 2, 16),
+  ('46e7c856-9dec-5d22-8453-ae56421a529d', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'f(x) = 2x + 1', null, null, null, 'english', 2, 17),
+  ('b131d0c7-39e5-5a20-9685-041274c40213', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'y = ax^2 + bx + c', null, null, null, 'english', 3, 18),
+  ('7bf03c6f-81a8-5efa-ba5e-3779c713bfa9', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'The sum of the angles is 180 degrees.', null, null, null, 'english', 4, 19),
+  ('e6a9259f-981a-5767-9dc3-5808444a795c', 'cdbe59df-bd00-5239-a3a7-406b5701093a', 'An even number is divisible by two without a remainder.', null, null, null, 'english', 5, 20);
+
+-- 評価テスト出題プール（理科）（21問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('f778b672-ce5d-5189-a664-be075fcb2124', 'science', '評価テスト出題プール（理科）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = 'f778b672-ce5d-5189-a664-be075fcb2124';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('0853cf83-0277-5eaa-816f-bd15cfeb9804', 'f778b672-ce5d-5189-a664-be075fcb2124', '原子', 'げんし', null, null, 'romaji', 1, 0),
+  ('eebc6896-13f5-5309-afff-5788a175c7e7', 'f778b672-ce5d-5189-a664-be075fcb2124', '酸化', 'さんか', null, null, 'romaji', 1, 1),
+  ('68db29b0-e34f-57ea-b23c-b9ea6f800b66', 'f778b672-ce5d-5189-a664-be075fcb2124', '遺伝子', 'いでんし', null, null, 'romaji', 1, 2),
+  ('e1b5f1f6-9e4a-555a-9343-716fb8caad60', 'f778b672-ce5d-5189-a664-be075fcb2124', '光合成', 'こうごうせい', null, null, 'romaji', 2, 3),
+  ('a3b3883f-bd64-5d9c-886f-ab5dd5302603', 'f778b672-ce5d-5189-a664-be075fcb2124', '細胞膜', 'さいぼうまく', null, null, 'romaji', 2, 4),
+  ('763968ab-0b4a-53cd-abc2-ed8eba22bf95', 'f778b672-ce5d-5189-a664-be075fcb2124', '慣性の法則', 'かんせいのほうそく', null, null, 'romaji', 3, 5),
+  ('8f38564c-024b-562f-a2f1-1d889b28a010', 'f778b672-ce5d-5189-a664-be075fcb2124', '中和反応', 'ちゅうわはんのう', null, null, 'romaji', 2, 6),
+  ('a36690e6-6897-5bd5-9761-53845f0d7254', 'f778b672-ce5d-5189-a664-be075fcb2124', '運動エネルギー', 'うんどうえねるぎー', null, null, 'romaji', 3, 7),
+  ('1cb30e2e-17d3-5ad6-a116-1bf5199ff67f', 'f778b672-ce5d-5189-a664-be075fcb2124', '生物は細胞からできている。', 'せいぶつはさいぼうからできている。', null, null, 'romaji', 4, 8),
+  ('c159c11c-5fdd-5858-86d3-a4ab301f9987', 'f778b672-ce5d-5189-a664-be075fcb2124', '物体は力を受けると加速する。', 'ぶったいはちからをうけるとかそくする。', null, null, 'romaji', 4, 9),
+  ('18d944f8-aa0d-551d-a1a3-64f8a2c44966', 'f778b672-ce5d-5189-a664-be075fcb2124', '植物は光を使って養分をつくる。', 'しょくぶつはひかりをつかってようぶんをつくる。', null, null, 'romaji', 5, 10),
+  ('3eff0a74-269d-583f-baad-5dfaa65b24c9', 'f778b672-ce5d-5189-a664-be075fcb2124', '地球の表面はプレートでおおわれている。', 'ちきゅうのひょうめんはぷれーとでおおわれている。', null, null, 'romaji', 5, 11),
+  ('13e9184b-7654-5f69-9a53-a6296ce8049f', 'f778b672-ce5d-5189-a664-be075fcb2124', '電流の大きさは電圧に比例し、抵抗に反比例する。', 'でんりゅうのおおきさはでんあつにひれいし、ていこうにはんぴれいする。', null, null, 'romaji', 5, 12),
+  ('577f462d-8b1b-598c-ab7f-7f220a0ddff0', 'f778b672-ce5d-5189-a664-be075fcb2124', '炭酸水素ナトリウムを加熱すると二酸化炭素が発生する。', 'たんさんすいそなとりうむをかねつするとにさんかたんそがはっせいする。', null, null, 'romaji', 5, 13),
+  ('6e534e74-cae7-557e-b5a9-7a11e91ad405', 'f778b672-ce5d-5189-a664-be075fcb2124', 'H2O', null, null, null, 'english', 1, 14),
+  ('721059d4-74ac-5662-9a0a-c0db3ee63dfd', 'f778b672-ce5d-5189-a664-be075fcb2124', 'DNA', null, null, null, 'english', 1, 15),
+  ('cd103073-6a85-59c4-a1cc-8e5f1cedd2a1', 'f778b672-ce5d-5189-a664-be075fcb2124', 'energy', null, null, null, 'english', 1, 16),
+  ('e5f9d39a-fc1e-5858-8282-245ee35ac034', 'f778b672-ce5d-5189-a664-be075fcb2124', 'photosynthesis', null, null, null, 'english', 2, 17),
+  ('18e7eb73-948f-57eb-a5b6-2ce19cb497b8', 'f778b672-ce5d-5189-a664-be075fcb2124', 'CO2 + H2O', null, null, null, 'english', 2, 18),
+  ('7389c127-fdff-5d4b-8d61-9cecc9ecec8b', 'f778b672-ce5d-5189-a664-be075fcb2124', 'Newton''s laws of motion', null, null, null, 'english', 3, 19),
+  ('115b0b4f-d3b4-583d-88f3-a38b8e005378', 'f778b672-ce5d-5189-a664-be075fcb2124', 'Every action has an equal and opposite reaction.', null, null, null, 'english', 5, 20);
+
+-- 評価テスト出題プール（地歴・公民）（20問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)
+values ('6d90800d-268a-539c-8824-a12cbbc8966a', 'social', '評価テスト出題プール（地歴・公民）', '評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。', false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;
+delete from public.questions where set_id = '6d90800d-268a-539c-8824-a12cbbc8966a';
+insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values
+  ('f5d13f49-14c5-5932-8cda-5b85a6b2a75e', '6d90800d-268a-539c-8824-a12cbbc8966a', '憲法', 'けんぽう', null, null, 'romaji', 1, 0),
+  ('7e08af04-dc61-5a08-b54d-dd083b2ed714', '6d90800d-268a-539c-8824-a12cbbc8966a', '国会', 'こっかい', null, null, 'romaji', 1, 1),
+  ('68084f34-2437-5585-8598-741a71c1d9be', '6d90800d-268a-539c-8824-a12cbbc8966a', '明治維新', 'めいじいしん', null, null, 'romaji', 2, 2),
+  ('6ce9c47e-ee06-5c34-9391-4dfb16752108', '6d90800d-268a-539c-8824-a12cbbc8966a', '鎌倉幕府', 'かまくらばくふ', null, null, 'romaji', 2, 3),
+  ('8cc83ecb-2c33-57c8-bf5b-55f4ff3ffa0c', '6d90800d-268a-539c-8824-a12cbbc8966a', '三権分立', 'さんけんぶんりつ', null, null, 'romaji', 2, 4),
+  ('d696c1b6-cc1d-5a88-b283-931ff386028e', '6d90800d-268a-539c-8824-a12cbbc8966a', '産業革命', 'さんぎょうかくめい', null, null, 'romaji', 3, 5),
+  ('7d081a13-c942-59c6-94a0-1e4559b7aacf', '6d90800d-268a-539c-8824-a12cbbc8966a', '基本的人権', 'きほんてきじんけん', null, null, 'romaji', 3, 6),
+  ('584fec73-8ad9-5727-ac41-a98f8a621b2a', '6d90800d-268a-539c-8824-a12cbbc8966a', '大化の改新', 'たいかのかいしん', null, null, 'romaji', 2, 7),
+  ('ec2fa876-b104-5a64-b242-213d9fe3931a', '6d90800d-268a-539c-8824-a12cbbc8966a', '需要と供給で価格が決まる。', 'じゅようときょうきゅうでかかくがきまる。', null, null, 'romaji', 4, 8),
+  ('4ef58e6e-0cee-5acc-995a-40f23a7fb444', '6d90800d-268a-539c-8824-a12cbbc8966a', '江戸幕府は鎖国政策をとった。', 'えどばくふはさこくせいさくをとった。', null, null, 'romaji', 4, 9),
+  ('387c3907-c2d4-5ab6-b96d-79f819f21557', '6d90800d-268a-539c-8824-a12cbbc8966a', '選挙は民主主義の基礎である。', 'せんきょはみんしゅしゅぎのきそである。', null, null, 'romaji', 4, 10),
+  ('b5f0afc9-9be2-5361-a7cb-64fa90c03f26', '6d90800d-268a-539c-8824-a12cbbc8966a', '日本国憲法は国民主権を定めている。', 'にほんこくけんぽうはこくみんしゅけんをさだめている。', null, null, 'romaji', 5, 11),
+  ('98ca9358-7188-5ca5-8aa5-3b7a7c35b7d7', '6d90800d-268a-539c-8824-a12cbbc8966a', '地球温暖化への対策が国際的に求められている。', 'ちきゅうおんだんかへのたいさくがこくさいてきにもとめられている。', null, null, 'romaji', 5, 12),
+  ('bdb57580-e2e0-51fc-bb16-11e6ac0988ff', '6d90800d-268a-539c-8824-a12cbbc8966a', '第一次世界大戦の後に国際連盟が設立された。', 'だいいちじせかいたいせんのあとにこくさいれんめいがせつりつされた。', null, null, 'romaji', 5, 13),
+  ('609aa802-c9df-546b-8166-5cad24c7e856', '6d90800d-268a-539c-8824-a12cbbc8966a', 'GDP', null, null, null, 'english', 1, 14),
+  ('6a775b43-7752-55a8-8a6b-e1acd39302f5', '6d90800d-268a-539c-8824-a12cbbc8966a', 'democracy', null, null, null, 'english', 2, 15),
+  ('188b6f15-518b-580f-960a-0bf5109fd6c2', '6d90800d-268a-539c-8824-a12cbbc8966a', 'United Nations', null, null, null, 'english', 2, 16),
+  ('349ae296-7805-5b52-ad09-e4d19b8b251f', '6d90800d-268a-539c-8824-a12cbbc8966a', 'the Industrial Revolution', null, null, null, 'english', 3, 17),
+  ('81685b37-6931-5a6e-8c7d-9c65f3da7728', '6d90800d-268a-539c-8824-a12cbbc8966a', 'All people are equal under the law.', null, null, null, 'english', 4, 18),
+  ('a1debca6-7688-5c1e-86e8-cbfa0b35bc26', '6d90800d-268a-539c-8824-a12cbbc8966a', 'The Constitution guarantees the freedom of expression.', null, null, null, 'english', 5, 19);
+
 commit;

@@ -5,6 +5,7 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/components/ui/cn";
 import type { GameSession } from "@/lib/game/session";
+import type { SessionMode } from "@/lib/game/modes";
 import { comboMultiplier } from "@/lib/game/scoring";
 import type { MetricsSnapshot } from "@/lib/typing/metrics";
 
@@ -23,7 +24,7 @@ type Live = { snap: MetricsSnapshot | null; timeLeft: number | null };
  * 時計で進む規則（制限時間・モンスターの攻撃）を 0.1 秒ごとに進め、指標を表示する。
  * 打鍵ごとではなく一定間隔で描画するので、速く打っても再描画の負荷は増えない。
  */
-export function useGameClock(session: GameSession, intervalMs = 100): Live {
+export function useGameClock(session: GameSession<SessionMode>, intervalMs = 100): Live {
   const read = (): Live => {
     const now = performance.now();
     return { snap: session.metrics(now), timeLeft: session.timeLeft(now) };

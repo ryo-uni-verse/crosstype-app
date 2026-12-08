@@ -223,10 +223,21 @@ export type Database = {
           started_at: string;
           submitted_at: string | null;
           play_session_id: string | null;
+          events: Json;
+          leave_count: number;
+          question_results: Json;
         };
         Insert: never;
         Update: never;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_attempts_play_session_fkey";
+            columns: ["play_session_id"];
+            isOneToOne: true;
+            referencedRelation: "play_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       play_sessions: {
         Row: {
@@ -307,6 +318,18 @@ export type Database = {
       };
       submit_play_session: {
         Args: { p: Json };
+        Returns: Json;
+      };
+      submit_evaluation_test: {
+        Args: { p: Json };
+        Returns: Json;
+      };
+      log_evaluation_event: {
+        Args: { p_attempt_id: string; p_kind: string; p_away_ms?: number };
+        Returns: number;
+      };
+      get_evaluation_report: {
+        Args: { p_attempt_id: string };
         Returns: Json;
       };
       start_evaluation_test: {

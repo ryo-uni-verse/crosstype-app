@@ -17,6 +17,8 @@ export type SeedQuestion = {
   hint?: string;
   explanation?: string;
   difficulty?: number;
+  /** 問題集と違う入力種別の問題（評価テストプールで かな/英字 を混ぜるため） */
+  inputType?: SeedSet["inputType"];
 };
 
 export type SeedSet = {
@@ -25,6 +27,8 @@ export type SeedSet = {
   inputType: "romaji" | "english" | "code";
   title: string;
   description: string;
+  /** 評価テストの出題プール（生徒には直接見せない・練習一覧に出さない） */
+  testPool?: boolean;
   questions: SeedQuestion[];
 };
 
@@ -70,10 +74,11 @@ export function buildSeedSql(sets: SeedSet[]): string {
 
   for (const set of sets) {
     const setId = deterministicUuid(set.key);
+    const pool = set.testPool === true;
     lines.push(`-- ${set.title}（${set.questions.length}問）`);
     lines.push(
       "insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, created_by)",
-      `values (${lit(setId)}, ${lit(set.subject)}, ${lit(set.title)}, ${lit(set.description)}, true, false, null)`,
+      `values (${lit(setId)}, ${lit(set.subject)}, ${lit(set.title)}, ${lit(set.description)}, ${!pool}, ${pool}, null)`,
       "on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,",
       "  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;",
       `delete from public.questions where set_id = ${lit(setId)};`,
@@ -81,13 +86,14 @@ export function buildSeedSql(sets: SeedSet[]): string {
     );
 
     const rows = set.questions.map((q, i) => {
-      const reading = set.inputType === "romaji" ? katakanaToHiragana(q.reading ?? "") : null;
-      if (set.inputType === "romaji" && !KANA_RE.test(reading ?? "")) {
+      const inputType = q.inputType ?? set.inputType;
+      const reading = inputType === "romaji" ? katakanaToHiragana(q.reading ?? "") : null;
+      if (inputType === "romaji" && !KANA_RE.test(reading ?? "")) {
         throw new Error(`[${set.key}#${i}] 読みがなに使えない文字があります: ${q.reading}`);
       }
       const target = reading ?? q.display;
-      const difficulty = q.difficulty ?? autoDifficulty([...target].length, set.inputType);
-      return `  (${lit(deterministicUuid(`${set.key}#${i}`))}, ${lit(setId)}, ${lit(q.display)}, ${lit(reading)}, ${lit(q.hint)}, ${lit(q.explanation)}, ${lit(set.inputType)}, ${difficulty}, ${i})`;
+      const difficulty = q.difficulty ?? autoDifficulty([...target].length, inputType);
+      return `  (${lit(deterministicUuid(`${set.key}#${i}`))}, ${lit(setId)}, ${lit(q.display)}, ${lit(reading)}, ${lit(q.hint)}, ${lit(q.explanation)}, ${lit(inputType)}, ${difficulty}, ${i})`;
     });
     lines.push(`${rows.join(",\n")};`, "");
   }

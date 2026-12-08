@@ -10,7 +10,7 @@
 | 1 | 基盤・DB スキーマ・認証・共通レイアウト・クラス管理 | ✅ |
 | 2 | タイピングエンジン・ローマ字判定・初期問題データ | ✅ |
 | 3 | 5 つのプレイモード・ゲーミフィケーション | ✅ |
-| 4 | 評価テスト・エクスポート | 未着手 |
+| 4 | 評価テスト・評価レポート・エクスポート（CSV / 印刷・PDF / PNG） | ✅ |
 | 5 | 分析ダッシュボード・ランキング・問題集管理 | 未着手 |
 
 ## セットアップ
@@ -19,7 +19,7 @@
 
 1. [Supabase](https://supabase.com) でプロジェクトを作成する。
 2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
-   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql`）。
+   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql`）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`。
 3. **Authentication → URL Configuration**
    - Site URL: `http://localhost:3000`（本番では公開 URL）
@@ -31,7 +31,7 @@
    ```
    既定テンプレート（PKCE の `?code=`）のままでも動作する（その場合は登録したブラウザで開く必要がある）。
 
-5. 初期問題データ（6 教科・10 問題集・212 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
+5. 初期問題データ（6 教科・練習用 10 問題集 212 問＋評価テスト用プール 6 教科 122 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
    何度実行しても同じ内容になる（問題集は upsert、問題は入れ直し）。
 
 ### 2. 環境変数

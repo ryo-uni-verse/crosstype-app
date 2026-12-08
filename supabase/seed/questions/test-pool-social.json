@@ -1,0 +1,90 @@
+{
+  "key": "test-pool-social",
+  "subject": "social",
+  "inputType": "romaji",
+  "testPool": true,
+  "title": "評価テスト出題プール（地歴・公民）",
+  "description": "評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。",
+  "questions": [
+    {
+      "display": "憲法",
+      "reading": "けんぽう"
+    },
+    {
+      "display": "国会",
+      "reading": "こっかい"
+    },
+    {
+      "display": "明治維新",
+      "reading": "めいじいしん"
+    },
+    {
+      "display": "鎌倉幕府",
+      "reading": "かまくらばくふ"
+    },
+    {
+      "display": "三権分立",
+      "reading": "さんけんぶんりつ"
+    },
+    {
+      "display": "産業革命",
+      "reading": "さんぎょうかくめい"
+    },
+    {
+      "display": "基本的人権",
+      "reading": "きほんてきじんけん"
+    },
+    {
+      "display": "大化の改新",
+      "reading": "たいかのかいしん"
+    },
+    {
+      "display": "需要と供給で価格が決まる。",
+      "reading": "じゅようときょうきゅうでかかくがきまる。"
+    },
+    {
+      "display": "江戸幕府は鎖国政策をとった。",
+      "reading": "えどばくふはさこくせいさくをとった。"
+    },
+    {
+      "display": "選挙は民主主義の基礎である。",
+      "reading": "せんきょはみんしゅしゅぎのきそである。"
+    },
+    {
+      "display": "日本国憲法は国民主権を定めている。",
+      "reading": "にほんこくけんぽうはこくみんしゅけんをさだめている。"
+    },
+    {
+      "display": "地球温暖化への対策が国際的に求められている。",
+      "reading": "ちきゅうおんだんかへのたいさくがこくさいてきにもとめられている。"
+    },
+    {
+      "display": "第一次世界大戦の後に国際連盟が設立された。",
+      "reading": "だいいちじせかいたいせんのあとにこくさいれんめいがせつりつされた。"
+    },
+    {
+      "display": "GDP",
+      "inputType": "english"
+    },
+    {
+      "display": "democracy",
+      "inputType": "english"
+    },
+    {
+      "display": "United Nations",
+      "inputType": "english"
+    },
+    {
+      "display": "the Industrial Revolution",
+      "inputType": "english"
+    },
+    {
+      "display": "All people are equal under the law.",
+      "inputType": "english"
+    },
+    {
+      "display": "The Constitution guarantees the freedom of expression.",
+      "inputType": "english"
+    }
+  ]
+}

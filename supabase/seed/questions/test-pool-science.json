@@ -1,0 +1,94 @@
+{
+  "key": "test-pool-science",
+  "subject": "science",
+  "inputType": "romaji",
+  "testPool": true,
+  "title": "評価テスト出題プール（理科）",
+  "description": "評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。",
+  "questions": [
+    {
+      "display": "原子",
+      "reading": "げんし"
+    },
+    {
+      "display": "酸化",
+      "reading": "さんか"
+    },
+    {
+      "display": "遺伝子",
+      "reading": "いでんし"
+    },
+    {
+      "display": "光合成",
+      "reading": "こうごうせい"
+    },
+    {
+      "display": "細胞膜",
+      "reading": "さいぼうまく"
+    },
+    {
+      "display": "慣性の法則",
+      "reading": "かんせいのほうそく"
+    },
+    {
+      "display": "中和反応",
+      "reading": "ちゅうわはんのう"
+    },
+    {
+      "display": "運動エネルギー",
+      "reading": "うんどうえねるぎー"
+    },
+    {
+      "display": "生物は細胞からできている。",
+      "reading": "せいぶつはさいぼうからできている。"
+    },
+    {
+      "display": "物体は力を受けると加速する。",
+      "reading": "ぶったいはちからをうけるとかそくする。"
+    },
+    {
+      "display": "植物は光を使って養分をつくる。",
+      "reading": "しょくぶつはひかりをつかってようぶんをつくる。"
+    },
+    {
+      "display": "地球の表面はプレートでおおわれている。",
+      "reading": "ちきゅうのひょうめんはぷれーとでおおわれている。"
+    },
+    {
+      "display": "電流の大きさは電圧に比例し、抵抗に反比例する。",
+      "reading": "でんりゅうのおおきさはでんあつにひれいし、ていこうにはんぴれいする。"
+    },
+    {
+      "display": "炭酸水素ナトリウムを加熱すると二酸化炭素が発生する。",
+      "reading": "たんさんすいそなとりうむをかねつするとにさんかたんそがはっせいする。"
+    },
+    {
+      "display": "H2O",
+      "inputType": "english"
+    },
+    {
+      "display": "DNA",
+      "inputType": "english"
+    },
+    {
+      "display": "energy",
+      "inputType": "english"
+    },
+    {
+      "display": "photosynthesis",
+      "inputType": "english"
+    },
+    {
+      "display": "CO2 + H2O",
+      "inputType": "english"
+    },
+    {
+      "display": "Newton's laws of motion",
+      "inputType": "english"
+    },
+    {
+      "display": "Every action has an equal and opposite reaction.",
+      "inputType": "english"
+    }
+  ]
+}

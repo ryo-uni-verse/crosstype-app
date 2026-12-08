@@ -1,0 +1,94 @@
+{
+  "key": "test-pool-math",
+  "subject": "math",
+  "inputType": "romaji",
+  "testPool": true,
+  "title": "評価テスト出題プール（数学）",
+  "description": "評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。",
+  "questions": [
+    {
+      "display": "素数",
+      "reading": "そすう"
+    },
+    {
+      "display": "関数",
+      "reading": "かんすう"
+    },
+    {
+      "display": "微分",
+      "reading": "びぶん"
+    },
+    {
+      "display": "積分",
+      "reading": "せきぶん"
+    },
+    {
+      "display": "余弦定理",
+      "reading": "よげんていり"
+    },
+    {
+      "display": "二次方程式",
+      "reading": "にじほうていしき"
+    },
+    {
+      "display": "等差数列",
+      "reading": "とうさすうれつ"
+    },
+    {
+      "display": "条件付き確率",
+      "reading": "じょうけんつきかくりつ"
+    },
+    {
+      "display": "三角形の内角の和",
+      "reading": "さんかくけいのないかくのわ"
+    },
+    {
+      "display": "二次関数の頂点を求める。",
+      "reading": "にじかんすうのちょうてんをもとめる。"
+    },
+    {
+      "display": "円周率はおよそ三・一四である。",
+      "reading": "えんしゅうりつはおよそさん・いちよんである。"
+    },
+    {
+      "display": "相加平均は相乗平均以上である。",
+      "reading": "そうかへいきんはそうじょうへいきんいじょうである。"
+    },
+    {
+      "display": "指数関数のグラフは常にx軸より上にある。",
+      "reading": "しすうかんすうのぐらふはつねにえっくすじくよりうえにある。"
+    },
+    {
+      "display": "平行四辺形の対角線はそれぞれの中点で交わる。",
+      "reading": "へいこうしへんけいのたいかくせんはそれぞれのちゅうてんでまじわる。"
+    },
+    {
+      "display": "sin",
+      "inputType": "english"
+    },
+    {
+      "display": "vector",
+      "inputType": "english"
+    },
+    {
+      "display": "probability",
+      "inputType": "english"
+    },
+    {
+      "display": "f(x) = 2x + 1",
+      "inputType": "english"
+    },
+    {
+      "display": "y = ax^2 + bx + c",
+      "inputType": "english"
+    },
+    {
+      "display": "The sum of the angles is 180 degrees.",
+      "inputType": "english"
+    },
+    {
+      "display": "An even number is divisible by two without a remainder.",
+      "inputType": "english"
+    }
+  ]
+}

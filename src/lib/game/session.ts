@@ -3,7 +3,7 @@ import type { SfxName } from "@/lib/audio/sfx";
 import type { SubjectCode } from "@/lib/subjects";
 import { buildGraph, learnPrefs, TypingMatcher, type InputKind, type TypingPrefs } from "@/lib/typing";
 import { MetricsRecorder, type KeyStat, type MetricsSnapshot } from "@/lib/typing/metrics";
-import type { GameSettings } from "./modes";
+import type { GameMode, GameSettings, SessionMode } from "./modes";
 import { hintLevelForMisses, isFirstTryCorrect, isQuizQuestion, MAX_HINT_LEVEL } from "./quiz";
 import {
   attackPower,
@@ -76,6 +76,10 @@ export type QuestionAttempt = {
   hint_level: number;
   first_try: boolean;
   completed: boolean;
+  /** その問題での正打鍵数 */
+  correct_keys: number;
+  /** 出題から打ち終える（または終了する）までの時間 */
+  elapsed_ms: number;
 };
 
 export type GameResult = {
@@ -94,8 +98,8 @@ export type GameResult = {
   averageFirstKeyLatency: number | null;
 };
 
-export type GameSessionOptions = {
-  settings: GameSettings;
+export type GameSessionOptions<M extends SessionMode = GameMode> = {
+  settings: GameSettings<M>;
   subject: SubjectCode | null;
   prefs: TypingPrefs;
   autoIndent: boolean;
@@ -161,9 +165,9 @@ type RpgState = {
  * ゲームセッション（出題の進行・判定・計測・モード固有の規則）。React に依存しない。
  * 時間で進む規則（制限時間・モンスターの攻撃）は tick(now) で進める。打鍵時にも内部で呼ぶ。
  */
-export class GameSession {
+export class GameSession<M extends SessionMode = GameMode> {
   readonly store: StoreApi<GameView>;
-  readonly settings: GameSettings;
+  readonly settings: GameSettings<M>;
   private queue: GameQuestion[];
   private current: Prepared | null = null;
   private recorder: MetricsRecorder | null = null;
@@ -171,6 +175,8 @@ export class GameSession {
   private startAt = 0;
   private index = 0;
   private questionMisses = 0;
+  private questionCorrect = 0;
+  private questionStartAt = 0;
   private hintLevel = 0;
   private missTick = 0;
   private completedTick = 0;
@@ -187,7 +193,7 @@ export class GameSession {
 
   constructor(
     questions: readonly GameQuestion[],
-    private readonly options: GameSessionOptions,
+    private readonly options: GameSessionOptions<M>,
   ) {
     this.settings = options.settings;
     this.prefs = options.prefs;
@@ -291,6 +297,7 @@ export class GameSession {
     }
 
     recorder.recordCorrect(result.expected, at);
+    this.questionCorrect++;
     const combo = recorder.snapshot(at).combo;
     this.score = applyScore(this.score, scoreDelta(this.scoringMode, { type: "key", combo }));
 
@@ -351,14 +358,19 @@ export class GameSession {
     this.recorder?.finish(end);
     const sound = END_SOUNDS[reason];
     if (sound) this.options.playSound?.(sound);
-    // 途中の問題: ミスやヒントがあれば「定着していない」記録として残す
-    if (this.current && (this.questionMisses > 0 || this.hintLevel > 0)) {
+    // 途中の問題: ミスやヒントがあれば「定着していない」記録として残す。
+    // 評価テストは問題別の結果表に載せるので、打ちかけの問題も残す
+    const partial =
+      this.questionMisses > 0 || this.hintLevel > 0 || (this.settings.mode === "evaluation" && this.questionCorrect > 0);
+    if (this.current && partial) {
       this.attempts.push({
         question_id: this.current.question.id,
         misses: this.questionMisses,
         hint_level: this.hintLevel,
         first_try: false,
         completed: false,
+        correct_keys: this.questionCorrect,
+        elapsed_ms: Math.max(0, Math.round(end - this.questionStartAt)),
       });
     }
     this.store.setState(this.makeView("finished"));
@@ -465,6 +477,8 @@ export class GameSession {
       hint_level: this.hintLevel,
       first_try: this.isQuizQuestion && firstTry,
       completed: true,
+      correct_keys: this.questionCorrect,
+      elapsed_ms: Math.max(0, Math.round(at - this.questionStartAt)),
     });
     this.lastAnswered = { question: current.question, firstTry };
     this.score = applyScore(this.score, scoreDelta(this.scoringMode, { type: "question", misses: this.questionMisses }));
@@ -520,6 +534,8 @@ export class GameSession {
     }
     this.current = this.prepare(this.queue[this.index % n]);
     this.questionMisses = 0;
+    this.questionCorrect = 0;
+    this.questionStartAt = at;
     this.hintLevel = 0;
     this.recorder?.startQuestion(at);
   }

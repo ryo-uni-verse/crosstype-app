@@ -1,0 +1,90 @@
+{
+  "key": "test-pool-info",
+  "subject": "info",
+  "inputType": "romaji",
+  "testPool": true,
+  "title": "評価テスト出題プール（情報）",
+  "description": "評価テスト専用。受験ごとに難易度・入力種別が均等になるよう抽出して出題します。",
+  "questions": [
+    {
+      "display": "情報",
+      "reading": "じょうほう"
+    },
+    {
+      "display": "暗号化",
+      "reading": "あんごうか"
+    },
+    {
+      "display": "二進法",
+      "reading": "にしんほう"
+    },
+    {
+      "display": "著作権",
+      "reading": "ちょさくけん"
+    },
+    {
+      "display": "個人情報",
+      "reading": "こじんじょうほう"
+    },
+    {
+      "display": "情報モラル",
+      "reading": "じょうほうもらる"
+    },
+    {
+      "display": "変数に値を代入する。",
+      "reading": "へんすうにあたいをだいにゅうする。"
+    },
+    {
+      "display": "パスワードは他人に教えない。",
+      "reading": "ぱすわーどはたにんにおしえない。"
+    },
+    {
+      "display": "アルゴリズムは問題を解く手順である。",
+      "reading": "あるごりずむはもんだいをとくてじゅんである。"
+    },
+    {
+      "display": "データを可視化すると傾向がわかりやすい。",
+      "reading": "でーたをかしかするとけいこうがわかりやすい。"
+    },
+    {
+      "display": "情報セキュリティの三要素は機密性・完全性・可用性である。",
+      "reading": "じょうほうせきゅりてぃのさんようそはきみつせい・かんぜんせい・かようせいである。"
+    },
+    {
+      "display": "CPU",
+      "inputType": "english"
+    },
+    {
+      "display": "HTTP",
+      "inputType": "english"
+    },
+    {
+      "display": "binary",
+      "inputType": "english"
+    },
+    {
+      "display": "algorithm",
+      "inputType": "english"
+    },
+    {
+      "display": "x = x + 1",
+      "inputType": "english"
+    },
+    {
+      "display": "print(\"Hello\")",
+      "inputType": "english"
+    },
+    {
+      "display": "for i in range(10):",
+      "inputType": "english"
+    },
+    {
+      "display": "https://example.com/index.html",
+      "inputType": "english"
+    },
+    {
+      "display": "The Internet connects computers around the world.",
+      "inputType": "english"
+    }
+  ]
+}

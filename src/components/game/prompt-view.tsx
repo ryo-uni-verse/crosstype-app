@@ -5,9 +5,10 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer } from "@/lib/game/quiz";
 import type { GameSession, GameView } from "@/lib/game/session";
+import type { SessionMode } from "@/lib/game/modes";
 
 /** 出題表示（学習形式: 用語・読み・ローマ字・解説／クイズ形式: 定義から答えを思い出す） */
-export function PromptView({ session }: { session: GameSession }) {
+export function PromptView({ session }: { session: GameSession<SessionMode> }) {
   const v = useStore(
     session.store,
     useShallow((s) => ({

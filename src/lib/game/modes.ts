@@ -70,9 +70,12 @@ export const LIVES_OPTIONS = [1, 3, 5] as const;
 export const RPG_DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export type RpgDifficulty = (typeof RPG_DIFFICULTIES)[number];
 
+/** GameSession が扱うモード（評価テストは /test の専用画面から使う） */
+export type SessionMode = GameMode | "evaluation";
+
 /** プレイ開始時に決める設定 */
-export type GameSettings = {
-  mode: GameMode;
+export type GameSettings<M extends SessionMode = GameMode> = {
+  mode: M;
   format: PlayFormat;
   /** 出題数（null = 無制限に巡回） */
   questionLimit: number | null;
