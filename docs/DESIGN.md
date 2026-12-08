@@ -14,13 +14,15 @@ design-app/
 │  ├─ app/                              # ルーティングのみ（薄く保つ）
 │  │  ├─ layout.tsx                     # <html>、フォント、Providers（Audio/Toast）
 │  │  ├─ globals.css                    # Tailwind v4 の @theme（教科カラー・slate 基調）と @media print
+│  │  ├─ page.tsx                       # 公開トップページ
 │  │  ├─ (auth)/
 │  │  │  ├─ login/page.tsx
-│  │  │  ├─ signup/page.tsx
-│  │  │  └─ auth/callback/route.ts      # メール確認・OAuth のコールバック
+│  │  │  └─ signup/page.tsx
+│  │  ├─ auth/callback/route.ts         # メール確認・OAuth のコールバック
+│  │  ├─ auth/signout/route.ts          # 異常時の復旧用サインアウト
 │  │  └─ (app)/                         # ログイン必須の領域（共通ナビ付き）
 │  │     ├─ layout.tsx                  # ヘッダー／サイドナビ／レベル・XP バー
-│  │     ├─ page.tsx                    # ホーム（今日の目標・連続日数・おすすめ）
+│  │     ├─ home/page.tsx               # ホーム（レベル・連続日数・教科）
 │  │     ├─ play/
 │  │     │  ├─ page.tsx                 # 教科・形式（学習/クイズ）・モード選択
 │  │     │  └─ [mode]/page.tsx          # score-attack | precision | rpg | endless | weakness
@@ -241,10 +243,19 @@ reading_kana ──normalize──▶ かな列 ──graph──▶ 位置 i �
 
 ---
 
-## 4. Phase 1 前に確認したい事項
+## 4. 決定事項（Phase 1 着手時に確定）
 
-1. 「教員は自分のクラスの生徒のみ閲覧」というクラス単位の参照範囲（`classes` / `class_members` の追加）でよいか。
-2. 教員権限の付与方法：管理者が手動で付与するか、招待コード方式にするか。
-3. ランク閾値（S: 実効 WPM 55 かつ正確率 97% ほか）の初期値。
-4. 古文単語の打鍵対象：歴史的仮名遣いのまま打つか（例：`けふ` → `kefu`、解説に現代語読みを表示）、現代仮名遣いで打つか。
-5. 認証方式：メール + パスワードのみか、Google ログイン（学校の Google Workspace）も入れるか。
+| # | 項目 | 決定 |
+|---|---|---|
+| 1 | 教員の閲覧範囲 | 自分のクラスに参加している生徒のデータだけを閲覧できる。1人の教員が複数のクラスを作成できる |
+| 2 | 教員権限の付与 | 管理者が SQL で `profiles.role` を変更する（README に手順を記載） |
+| 3 | ランク閾値 | 2-3 の初期値で確定 |
+| 4 | 古文単語 | 問題文に歴史的仮名遣い（例: けふ）を表示し、そのまま入力させる（kefu）。現代仮名遣いの読みは `explanation`（解説欄）に記載する。`reading_kana` の CHECK 制約は ゐ・ゑ を含むひらがな全域を許可済み |
+| 5 | ログイン方法 | Phase 1 はメール＋パスワードのみ。`/auth/callback` は PKCE の `?code=`（OAuth と共通）と `?token_hash=` の両方を処理するので、Google ログインは `signInWithOAuth` を追加するだけで同じ受け口を使える |
+
+### Phase 1 で確定したルーティング
+
+- `/` は公開のトップページ（静的）。ログイン後のホームは `/home`。
+- `/login` と `/signup` はログイン済みなら `/home` へ、保護ページは未ログインなら `/login?next=…` へ（`src/proxy.ts`）。
+- `?next=` は同一オリジンの相対パスだけを許可する（オープンリダイレクト対策。`safeNextPath`）。
+- `/auth/callback` と `/auth/signout` は `src/app/auth/` に置く（ルートグループ外）。

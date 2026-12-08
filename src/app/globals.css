@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+ * CrossType デザイントークン
+ * 学習教材風: 白・淡いスレートを基調に、教科カラーは「ラベル・アクセント」に限定して使う。
+ * 教科カラーはすべて白背景で文字コントラスト 4.5:1 以上（WCAG AA）を満たす 700 番台。
+ */
+@theme {
+  --font-sans:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI",
+    "Meiryo", system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "Menlo", "Consolas", "BIZ UDGothic", "Noto Sans Mono CJK JP",
+    monospace;
+
+  --color-brand: #4338ca;
+  --color-brand-strong: #3730a3;
+  --color-brand-soft: #eef2ff;
+
+  --color-subject-japanese: #be123c;
+  --color-subject-japanese-soft: #fff1f2;
+  --color-subject-math: #1d4ed8;
+  --color-subject-math-soft: #eff6ff;
+  --color-subject-english: #7e22ce;
+  --color-subject-english-soft: #faf5ff;
+  --color-subject-science: #15803d;
+  --color-subject-science-soft: #f0fdf4;
+  --color-subject-social: #b45309;
+  --color-subject-social-soft: #fffbeb;
+  --color-subject-info: #0e7490;
+  --color-subject-info-soft: #ecfeff;
+
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+    line-height: 1.7;
+    font-feature-settings: "palt" 0;
+  }
+
+  /* キーボード操作時のフォーカスを常に明示する */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* 印刷時: ナビゲーション等を隠し、本文（評価レポート）だけを出力する */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
