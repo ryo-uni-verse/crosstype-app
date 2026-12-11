@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/auth/validation";
 import { isoToJstLocal } from "@/lib/evaluation/exams";
 import { TEST_TIME_OPTIONS } from "@/lib/evaluation/payload";
-import { SUBJECTS } from "@/lib/subjects";
+import { EVALUATION_SUBJECTS } from "@/lib/subjects";
 
 const selectClass = "block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base";
 
@@ -56,7 +56,7 @@ export function ExamForm({ classId }: { classId: string }) {
         </div>
         <Select label="教科" name="subject" defaultValue={v.subject ?? "all"}>
           <option value="all">全教科</option>
-          {SUBJECTS.map((s) => (
+          {EVALUATION_SUBJECTS.map((s) => (
             <option key={s.code} value={s.code}>
               {s.name}
             </option>

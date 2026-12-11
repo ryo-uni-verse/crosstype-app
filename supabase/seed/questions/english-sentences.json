@@ -2,6 +2,7 @@
   "key": "official-english-sentences",
   "subject": "english",
   "inputType": "english",
+  "kind": "sentence",
   "title": "英語 基本例文",
   "description": "文法事項を含む基本例文。大文字・句読点・アポストロフィまで正確に入力します。",
   "unit": "英語 > 基本例文（文法）",

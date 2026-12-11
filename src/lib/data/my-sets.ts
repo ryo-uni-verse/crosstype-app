@@ -44,7 +44,7 @@ export type EditableSet = Omit<MySet, "questionCount"> & {
   isOfficial: boolean;
 };
 
-/** 編集できる問題集（自分が作ったもの。管理者は公式問題集も。それ以外は null） */
+/** 編集できる問題集（自分が作ったもの。管理者は公式問題集・作成者なしの問題集も。それ以外は null） */
 export async function getEditableSet(setId: string): Promise<EditableSet | null> {
   const user = await requireUser();
   if (!/^[0-9a-f-]{36}$/i.test(setId)) return null;
@@ -52,14 +52,15 @@ export async function getEditableSet(setId: string): Promise<EditableSet | null>
   const { data, error } = await supabase
     .from("question_sets")
     .select(
-      "id, subject, title, description, is_public, is_official_test_pool, created_by, updated_at, questions(id, display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit, sort_order)",
+      "id, subject, title, description, is_public, is_official, is_official_test_pool, created_by, updated_at, questions(id, display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit, sort_order)",
     )
     .eq("id", setId)
     .maybeSingle();
   if (error) throw new Error(`問題集の取得に失敗しました: ${error.message}`);
   if (!data) return null;
-  const isOfficial = data.created_by === null;
-  if (!(data.created_by === user.id || (isOfficial && user.role === "admin"))) return null;
+  const isOfficial = data.is_official;
+  // 管理者は公式問題集と、作成者のアカウントが削除された問題集を編集できる（DB の can_edit_set と同じ条件）
+  if (!(data.created_by === user.id || ((isOfficial || data.created_by === null) && user.role === "admin"))) return null;
   return {
     id: data.id,
     subject: data.subject,

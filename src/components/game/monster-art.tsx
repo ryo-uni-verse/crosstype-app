@@ -10,6 +10,7 @@ const PALETTES: Record<SubjectCode | "mixed", Palette> = {
   science: { body: "#86efac", shade: "#15803d", accent: "#14532d" },
   social: { body: "#fcd34d", shade: "#b45309", accent: "#78350f" },
   info: { body: "#67e8f9", shade: "#0e7490", accent: "#164e63" },
+  cross: { body: "#e2e8f0", shade: "#475569", accent: "#1e293b" },
   mixed: { body: "#cbd5e1", shade: "#475569", accent: "#0f172a" },
 };
 
@@ -95,6 +96,17 @@ function Body({ subject, p }: { subject: SubjectCode | "mixed"; p: Palette }) {
           <circle cx={61} cy={59} r={3} fill={p.accent} />
           <circle cx={83} cy={59} r={3} fill={p.accent} />
           <text x={71} y={84} textAnchor="middle" fontSize={13} fontWeight={700} fill={p.accent} fontFamily="monospace">{"</>"}</text>
+        </g>
+      );
+    case "cross": // ブリッジゴースト: 吹き出しを持つおばけ
+      return (
+        <g>
+          <path d="M28 100V56a32 32 0 0 1 64 0v44l-10-8-11 8-11-8-11 8-11-8z" fill={p.body} stroke={p.shade} strokeWidth={3} strokeLinejoin="round" />
+          <Eyes y={58} gap={13} color={p.accent} />
+          <path d="M52 76q8 6 16 0" stroke={p.accent} strokeWidth={3} fill="none" strokeLinecap="round" />
+          <rect x={74} y={10} width={38} height={24} rx={8} fill="#fff" stroke={p.shade} strokeWidth={2} />
+          <path d="M82 34l-4 8 10-8" fill="#fff" stroke={p.shade} strokeWidth={2} strokeLinejoin="round" />
+          <text x={93} y={27} textAnchor="middle" fontSize={12} fontWeight={700} fill={p.accent}>なぜ</text>
         </g>
       );
     case "mixed":

@@ -6,7 +6,7 @@ import type { GameResult } from "./session";
  * submit_play_session に送る値（クライアントで組み立て、Server Action で検証する）。
  * WPM・正確率・XP などはサーバーが計算するので送らない。DB 側でも同じ範囲を検証している。
  */
-const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info"]);
+const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info", "cross"]);
 
 export const playPayloadSchema = z
   .object({

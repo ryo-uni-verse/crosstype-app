@@ -49,7 +49,11 @@ async function Dashboard({ studentId }: { studentId: string | null }) {
     getKeyStats(target.id),
     getRetentionSummary(target.id),
   ]);
-  const retentionRows = SUBJECTS.map((s) => {
+  // 教科横断は問題がまだ無いうちは表に出さない（0 問の行が並ばないように）
+  const shown = SUBJECTS.filter(
+    (s) => s.evaluation || retention.some((r) => r.subject === s.code) || mastery.some((m) => m.subject === s.code),
+  );
+  const retentionRows = shown.map((s) => {
     const r = retention.find((x) => x.subject === s.code);
     return { name: s.name, total: r?.total ?? 0, stages: r?.stages ?? [0, 0, 0, 0, 0, 0], dueToday: r?.dueToday ?? 0 };
   }) satisfies Parameters<typeof RetentionBars>[0]["rows"];
@@ -63,7 +67,7 @@ async function Dashboard({ studentId }: { studentId: string | null }) {
   const totalKeys = daily.reduce((n, d) => n + d.correctKeys, 0);
   const best = Math.max(0, ...daily.map((d) => d.bestEffectiveWpm));
   const recent = sessions.slice(0, RECENT_FOR_RADAR);
-  const masteryRows = SUBJECTS.map((s) => {
+  const masteryRows = shown.map((s) => {
     const row = mastery.find((m) => m.subject === s.code);
     const m = row ? masteryOf(row) : { score: 0, coverage: 0, retention: 0 };
     return { subject: s.code, name: s.name, practiced: (row?.attempts ?? 0) > 0, ...m };

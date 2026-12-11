@@ -556,3 +556,40 @@ RPG バトル（`rpg.ts`）:
 - `get_leaderboard` は利用者ごとに部分索引 `play_sessions_best_idx` から自己ベストを 1 件取る形にした（結果は旧版と同一）。
 - 生徒 1,000 人・プレイ 10 万件で、最も遅い処理が 2.9 秒 → 0.12 秒。
 
+
+## 12. 問題データの土台（Phase 7-A）
+
+目的: 学習指導要領の全科目の問題を「教科 › 科目 › 単元」に沿って登録し、先生（教科担当）の確認を経て公開できるようにする。
+7-A は DB とデータ形式だけを変え、画面の大きな変更は 7-B（管理画面）・7-C（生徒画面）で行う。データ形式の詳細は `docs/QUESTION_DATA.md`。
+
+### 12-1. 公式問題集の判定（不具合の修正）
+- これまで「公式」は `question_sets.created_by is null` で判定していた。`created_by` は先生のアカウント削除で null になる（on delete set null）ため、
+  削除した先生の問題集が公式扱いになり、管理画面の公式一覧・定着率／習熟度の母数・今日の復習の新しい問題に混ざっていた。
+- `question_sets.is_official`（既存の created_by is null の問題集を true にして移行）で判定するよう、RLS・`can_edit_set`・`save_question_set`・
+  `get_review_queue`・`get_retention_summary`・`get_class_retention`・`get_subject_mastery` と画面の読み込みを直した。
+- 作成者が消えた問題集（created_by is null・is_official = false）は「作成者なし」として管理者が引き継いで編集・削除できる。公式にはならない。
+
+### 12-2. 科目・単元マスタ（`courses` / `units`、`supabase/seed/curriculum.json`）
+- 科目 37: 国語 6・数学 6・英語 4 分野（語彙・熟語と会話表現・文法・構文と例文）・理科 9・地歴公民 8・情報 2・教科横断 2（語彙・説明テンプレート）。
+- 単元は学習指導要領の大項目（≒教科書の章）、小単元（parent_id）は節。2 段まで（トリガーで検査）。ID は `科目ID.名前`（例 `phys-basic.motion`）で、変えない。
+- 教科 `subject_code` に `cross`（教科横断）を追加。評価テスト・実施回の教科には出さない（`EVALUATION_SUBJECTS`）。
+- 誰でも（ログイン済みなら）読める。書き込みは seed（7-B で管理画面）だけ。
+
+### 12-3. 問題の追加情報
+| 列 | 意味 |
+|---|---|
+| `key` | 変わらない識別子（seed・CSV 取り込みで同じ問題を見分ける）。7-A より前の問題は `問題集key#並び順` で UUID も同じまま |
+| `course_id` / `unit_id` | 科目・単元。`unit_id` を入れるとトリガーが `course_id` と表示用の `unit`（「科目 > 単元」）を決める。`unit` の文字だけを変えると同じ表示の単元を探して付け直す |
+| `kind` | 形式: term 用語 / year 年代 / formula 化学式 / sentence 例文 / reorder 並べ替え / cloze 穴埋め / explain 説明文 / code |
+| `status` | draft 下書き / review 確認待ち / published 公開 / suspended 停止。**公開だけ**を出題・集計し、それ以外は編集できる人にしか見えない（RLS） |
+| `origin` | teacher / ai_draft / legacy（7-A より前からある問題。教科担当の確認はまだ） |
+| `source` | 出典（教科書・資料集名とページ。本文は入れない。200 字） |
+| `extra` | 形式ごとの追加情報（jsonb）。説明文の型・キーワード・模範解答、並べ替えの語群など。入力と採点は 7-D で設計 |
+| `reviewed_by` / `reviewed_at` | 確認した教科担当（7-B で使う） |
+
+- 化学式は外付けキーボードでそのまま打てるよう**半角英数字**で統一（`H2O`・`CO2`・`SO4^2-`）。DB の CHECK（`questions_formula_ascii`）と seed の検査の両方で下付き文字を拒否。
+- seed から消えた問題は削除せず `suspended` にする（生徒の成績・復習の段階を残す）。
+
+### 12-4. 未確定の点（7-B 以降）
+- 「お題を見て簡潔な説明文をタイピングする形式」（explain）の採点: 模範解答どおりに打つ「写し打ち」と、キーワードを含めて自分で書く「自由記述」のどちらにするか（`docs/QUESTION_DATA.md` 3 章）。
+- 教科担当の割り当て・確認待ちの画面・CSV 取り込みは 7-B。

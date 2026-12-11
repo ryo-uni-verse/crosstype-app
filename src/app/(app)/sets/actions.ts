@@ -8,7 +8,7 @@ import { draftsSchema, toDbRow, validateDraft } from "@/lib/sets/question";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth/roles";
 
-const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info"]);
+const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info", "cross"]);
 
 const metaSchema = z.object({
   title: z.string().trim().min(1, "タイトルを入力してください").max(100, "タイトルは 100 文字以内にしてください"),

@@ -58,8 +58,10 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
     supabase.rpc("admin_list_users", { p_query: q || undefined, p_role: role ?? undefined, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
     supabase
       .from("question_sets")
-      .select("id, subject, title, is_public, is_official_test_pool, questions(count)")
-      .is("created_by", null)
+      .select("id, subject, title, is_public, is_official, is_official_test_pool, questions(count)")
+      // 公式問題集と、作成した先生のアカウントが削除された問題集（管理者が引き継ぐ）
+      .or("is_official.eq.true,created_by.is.null")
+      .order("is_official", { ascending: false })
       .order("is_official_test_pool")
       .order("subject")
       .order("title"),
@@ -168,7 +170,7 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
 
       <Card>
         <CardTitle>公式問題集</CardTitle>
-        <p className="mt-1 text-sm text-slate-600">初期データとして入っている問題集です。管理者は内容を編集できます。</p>
+        <p className="mt-1 text-sm text-slate-600">初期データとして入っている問題集です。管理者は内容を編集できます。作成した先生のアカウントが削除された問題集も、ここに「作成者なし」として表示されます（公式にはなりません）。</p>
         <ul className="mt-3 divide-y divide-slate-100" data-testid="official-sets">
           {(sets.data ?? []).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -176,6 +178,9 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
                 <span className="mr-2 text-xs font-semibold text-slate-500">{getSubject(s.subject).name}</span>
                 <span className="font-semibold text-slate-800">{s.title}</span>
                 <span className="ml-2 text-xs text-slate-500">{s.questions[0]?.count ?? 0} 問</span>
+                {!s.is_official && (
+                  <span className="ml-2 rounded bg-slate-100 px-1.5 text-[11px] font-bold text-slate-700">作成者なし（非公式）</span>
+                )}
                 {s.is_official_test_pool && (
                   <span className="ml-2 rounded bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800">評価テスト用</span>
                 )}

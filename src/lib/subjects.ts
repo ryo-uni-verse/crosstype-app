@@ -12,6 +12,8 @@ export type SubjectMeta = {
   bgSoftClass: string;
   borderClass: string;
   dotClass: string;
+  /** 評価テスト（出題プール）がある教科。教科横断は練習だけ */
+  evaluation: boolean;
 };
 
 export const SUBJECTS: readonly SubjectMeta[] = [
@@ -23,6 +25,7 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-japanese-soft",
     borderClass: "border-subject-japanese",
     dotClass: "bg-subject-japanese",
+    evaluation: true,
   },
   {
     code: "math",
@@ -32,6 +35,7 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-math-soft",
     borderClass: "border-subject-math",
     dotClass: "bg-subject-math",
+    evaluation: true,
   },
   {
     code: "english",
@@ -41,6 +45,7 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-english-soft",
     borderClass: "border-subject-english",
     dotClass: "bg-subject-english",
+    evaluation: true,
   },
   {
     code: "science",
@@ -50,6 +55,7 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-science-soft",
     borderClass: "border-subject-science",
     dotClass: "bg-subject-science",
+    evaluation: true,
   },
   {
     code: "social",
@@ -59,6 +65,7 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-social-soft",
     borderClass: "border-subject-social",
     dotClass: "bg-subject-social",
+    evaluation: true,
   },
   {
     code: "info",
@@ -68,8 +75,22 @@ export const SUBJECTS: readonly SubjectMeta[] = [
     bgSoftClass: "bg-subject-info-soft",
     borderClass: "border-subject-info",
     dotClass: "bg-subject-info",
+    evaluation: true,
+  },
+  {
+    code: "cross",
+    name: "教科横断",
+    topics: "学習・探究の用語・説明の型（定義・比較・因果など）",
+    textClass: "text-subject-cross",
+    bgSoftClass: "bg-subject-cross-soft",
+    borderClass: "border-subject-cross",
+    dotClass: "bg-subject-cross",
+    evaluation: false,
   },
 ] as const;
+
+/** 評価テスト・実施回で選べる教科 */
+export const EVALUATION_SUBJECTS: readonly SubjectMeta[] = SUBJECTS.filter((s) => s.evaluation);
 
 export function getSubject(code: SubjectCode): SubjectMeta {
   const subject = SUBJECTS.find((s) => s.code === code);
