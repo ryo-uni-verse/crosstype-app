@@ -11,6 +11,7 @@ import {
   type SeedSet,
 } from "../../scripts/build-seed.mts";
 import { parseYear } from "@/lib/questions/kinds";
+import { exportOfficialCsv, parseOfficialCsv, type ExistingQuestion } from "@/lib/questions/official-csv";
 import { buildGraph, TypingMatcher } from "@/lib/typing";
 import { katakanaToHiragana } from "@/lib/typing/romaji/normalize";
 
@@ -42,6 +43,106 @@ describe("シードデータ", () => {
     for (const s of drafts) expect(sql).toContain(s.title.replace(/'/g, "''"));
     expect(sql).toMatch(/'ai_draft'/);
     expect(sql).not.toMatch(/'published', 'ai_draft'/);
+  });
+
+  describe("AI の下書き（7-E）", () => {
+    const drafts = sets
+      .filter((s) => !s.testPool)
+      .flatMap((s) =>
+        s.questions
+          .filter((q) => (q.origin ?? s.origin) === "ai_draft")
+          .map((q) => ({ ...q, kind: q.kind ?? s.kind ?? "term", inputType: q.inputType ?? s.inputType })),
+      );
+
+    it("7-E の下書きは「ai/科目/単元-番号」の key を持ち、どの下書きにもヒントと解説がある", () => {
+      const keyed = drafts.filter((q) => q.key?.startsWith("ai/"));
+      expect(keyed.length).toBeGreaterThan(200);
+      for (const q of keyed) expect(q.key).toMatch(/^ai\/[a-z0-9-]+\/[a-z-]+-\d{2}$/);
+      for (const q of drafts) {
+        expect(q.hint, q.display).toBeTruthy();
+        expect(q.explanation, q.display).toBeTruthy();
+      }
+    });
+
+    it("ヒント（クイズのお題）に答えがそのまま入っていない", () => {
+      for (const q of drafts) {
+        const hint = q.hint ?? "";
+        if (q.kind === "cloze" || q.kind === "explain") continue;
+        if (q.kind === "year") {
+          const y = parseYear(q.display, katakanaToHiragana(q.reading ?? ""))!;
+          // 「出来事 → 年」でも「年 → 出来事」でも答えが見えないように
+          expect(hint.includes(y.year), `${q.display} のヒントに年`).toBe(false);
+          expect(hint.includes(y.event), `${q.display} のヒントに出来事`).toBe(false);
+          continue;
+        }
+        expect(hint.toLowerCase().includes(q.display.toLowerCase()), `${q.display} のヒント`).toBe(false);
+        if (q.inputType === "romaji") expect(katakanaToHiragana(hint).includes(katakanaToHiragana(q.reading ?? "")), q.display).toBe(false);
+      }
+    });
+
+    it("説明文には必ずキーワードがあり、模範解答に入っている（将来の自由記述の判定に使う）", () => {
+      const explains = sets.flatMap((s) => s.questions.filter((q) => (q.kind ?? s.kind) === "explain"));
+      expect(explains.length).toBeGreaterThan(20);
+      for (const q of explains) {
+        const keywords = (q.extra as { keywords?: string[] } | undefined)?.keywords ?? [];
+        expect(keywords.length, q.display).toBeGreaterThanOrEqual(1);
+        for (const k of keywords) expect(q.display, k).toContain(k);
+        expect([...q.display].length, q.display).toBeLessThanOrEqual(100);
+      }
+    });
+
+    it("書き出した CSV を、先生の CSV 取り込みと同じ検査にかけてもエラーにならない", () => {
+      const byCourse = new Map<string, ExistingQuestion[]>();
+      for (const s of sets.filter((x) => !x.testPool)) {
+        s.questions.forEach((q, i) => {
+          if ((q.origin ?? s.origin) !== "ai_draft") return;
+          const unit = byId.get(q.unit ?? s.unit ?? "") ?? byLabel.get(q.unit ?? s.unit ?? "")!;
+          const inputType = q.inputType ?? s.inputType;
+          const list = byCourse.get(unit.courseId) ?? [];
+          list.push({
+            id: deterministicUuid(questionKey(s, q, i)),
+            key: questionKey(s, q, i),
+            course_id: unit.courseId,
+            unit_id: unit.id,
+            kind: q.kind ?? s.kind ?? "term",
+            display_text: q.display,
+            reading_kana: inputType === "romaji" ? katakanaToHiragana(q.reading ?? "") : null,
+            prompt_hint: q.hint ?? null,
+            explanation: q.explanation ?? null,
+            input_type: inputType,
+            difficulty: q.difficulty ?? autoDifficulty([...(inputType === "romaji" ? q.reading! : q.display)].length, inputType),
+            origin: "ai_draft",
+            source: q.source ?? null,
+            extra: q.extra ?? {},
+            status: "review",
+          });
+          byCourse.set(unit.courseId, list);
+        });
+      }
+      expect(byCourse.size).toBeGreaterThan(5);
+      for (const [courseId, qs] of byCourse) {
+        const c = curriculum.courses.find((x) => x.id === courseId)!;
+        const units = c.units.flatMap((u) => [u, ...(u.children ?? [])]).map((u) => ({ id: u.id, name: u.name }));
+        const course = { courseId, courseName: c.name, units };
+        const parsed = parseOfficialCsv(exportOfficialCsv(qs, course), course);
+        expect(parsed.errors, courseId).toEqual([]);
+        expect(parsed.rows).toHaveLength(qs.length);
+      }
+    });
+
+    it("穴埋めの答えは 1 語で、空欄に入れると文になる", () => {
+      for (const q of drafts.filter((d) => d.kind === "cloze")) {
+        expect(q.display, q.hint).toMatch(/^[A-Za-z'-]+$/);
+      }
+    });
+  });
+
+  it("seed を再実行しても、先生が確認・変更した状態を戻さない", () => {
+    const sql = buildSeedSql(sets.slice(0, 1), curriculum);
+    // 教科担当が確認した問題は上書きしない
+    expect(sql).toMatch(/where public\.questions\.reviewed_by is null;/);
+    // 内容が同じなら状態（公開・差し戻し・停止）を残す
+    expect(sql).toMatch(/status = case when \(public\.questions\.display_text, .*\) is not distinct from \(excluded\.display_text, .*\) then public\.questions\.status else excluded\.status end/);
   });
 
   it("問題集の key が重複しない", () => {

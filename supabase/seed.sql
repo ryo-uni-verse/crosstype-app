@@ -249,8 +249,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '6152a950-e880-5ef1-829a-7d3dc19e5012' and status <> 'suspended' and id not in ('a61c6d86-d5fa-5700-943f-1197286f5df6', 'ef476599-563e-5b8e-a3da-128024c8392c', 'fee794d8-9f0c-5b34-856c-bafaa8cc6ea6', 'd32b9a36-04ff-5787-8a93-d4dee22ff9a5', 'bf56eceb-20ed-5efb-9b4d-c64db9f779bd', 'e907ab96-899a-5aae-b0dd-26aa3d27bb92', '4f1275dc-2297-570a-8817-399883efcbe3', 'c41ca6a9-a40e-5ab9-bcc1-dab872e6e4c3', 'aadb7fff-46a8-52d7-b506-daf9029c1f7a', '57a62d40-3fdf-559b-bb11-c83b58600f08', '6061a927-fd7b-5239-b197-078335e97f9f', 'bc8a7048-5578-5b44-9039-c9816b4d1dc9');
 
 -- 説明テンプレート（AI 下書き）（5問）
@@ -273,9 +275,195 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5' and status <> 'suspended' and id not in ('28f1d316-20e0-5049-9850-59f43b511a55', '35814f4e-458c-5304-a700-d8988bfb6333', 'a2c42655-11a5-5b2e-9d8b-6bd246aed4d3', '594c749c-0e0d-5b3b-b7e9-8a339f207589', '0d374674-e5f6-5d53-bd63-8f58ac002c22');
+
+-- 英語 会話表現・熟語・構文・意見文（AI 下書き）（36問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('932ba2b8-ee00-51b7-bc46-c9d12447b083', 'english', '英語 会話表現・熟語・構文・意見文（AI 下書き）', '場面や和訳を見て英文を打つ。熟語の穴埋め・重要構文・意見を述べる文。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('b5fa8ed3-903b-5f67-85de-ea2d8b49e1a6', 'ai/en-expression/conversation-01', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Could you say that again?', null, 'もう一度言っていただけますか', '聞き取れなかったときの丁寧な頼み方。', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('56806666-f2e0-5562-8317-f57febf7c56f', 'ai/en-expression/conversation-02', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Can I take a message?', null, '（電話で）伝言をうかがいましょうか', '伝言を残したいときは Can I leave a message?', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('e5592076-faf7-5053-9007-2d9edb0f28bd', 'ai/en-expression/conversation-03', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Help yourself to the cookies.', null, 'クッキーを自由に取って食べてください', 'help yourself to ～「〜を自由に取って食べる」。', 'english', 4,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('f7de4003-d59f-50ae-a70b-44601451b1a0', 'ai/en-expression/conversation-04', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Why don''t we take a break?', null, '休憩しませんか', 'Why don''t we ～?「（一緒に）〜しませんか」。', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('be7c0318-e136-52ab-a769-5016c0c78e85', 'ai/en-expression/conversation-05', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'I''m sorry to hear that.', null, 'それはお気の毒に', '相手の悪い知らせに対して言う。', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('6f7b0907-7426-5ec5-8808-dfcbcebde225', 'ai/en-expression/conversation-06', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'That sounds great.', null, 'それはいいですね', 'sound ＋ 形容詞「〜に聞こえる・思える」。', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('ec555656-d0ec-5996-8c27-cb3c24ae7622', 'ai/en-expression/conversation-07', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'May I help you?', null, '（店員が）いらっしゃいませ。何かお探しですか', '店員が客に声をかけるときの決まった表現。', 'english', 2,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('d0078dc4-03e0-5a87-9f8f-cbc62feac9eb', 'ai/en-expression/conversation-08', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Here you are.', null, '（物を渡しながら）はい、どうぞ', 'Here it is. とも言う。', 'english', 2,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('54e494c0-f016-5865-b590-cffe69b002bc', 'ai/en-expression/conversation-09', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Let me think about it.', null, '少し考えさせてください', 'let ＋ 人 ＋ 動詞の原形「人に〜させる」。', 'english', 3,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('3a916ead-e5d7-5083-a9ae-b4e24bf798b7', 'ai/en-expression/conversation-10', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'It''s up to you.', null, 'あなた次第です', 'be up to ～「〜次第だ」。', 'english', 2,
+   'en-idiom.conversation', '英語（熟語・会話表現） > 会話表現', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('67bfd773-f57c-5ba1-8941-f68515094fec', 'ai/en-expression/phrase-01', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'of', null, 'She takes care ( ) her little brother.', 'take care of ～「〜の世話をする」（= look after）。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('8395197d-2f75-5e1f-9401-979db3287964', 'ai/en-expression/phrase-02', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'with', null, 'I came up ( ) a good idea.', 'come up with ～「〜を思いつく」。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('f54b89fb-bdb7-5dcf-bec1-8d80a91e5bab', 'ai/en-expression/phrase-03', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'up', null, 'He gave ( ) smoking last year.', 'give up ～ing「〜するのをやめる」。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('64da7e37-1eb9-5853-8ed1-f75f0dd3c2a7', 'ai/en-expression/phrase-04', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'off', null, 'The game was put ( ) because of the rain.', 'put off ～「〜を延期する」（= postpone）。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 13),
+  ('00710108-973b-5f3e-99b7-9af2953dea12', 'ai/en-expression/phrase-05', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'along', null, 'I get ( ) well with my classmates.', 'get along with ～「〜と仲よくやっていく」。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('a9890623-7b1f-5619-a2b7-59486c0ee6e7', 'ai/en-expression/phrase-06', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'part', null, 'Many students took ( ) in the volunteer activity.', 'take part in ～「〜に参加する」（= participate in）。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('2b4f4241-6d84-56d7-8a57-e2c0d811ade6', 'ai/en-expression/structure-01', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'It takes about an hour to get to the airport.', null, '空港に着くのに約1時間かかる', 'It takes ＋ 時間 ＋ to ～「〜するのに（時間が）かかる」。', 'english', 5,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('b99f57b2-fa3c-569f-ad19-2308b5308042', 'ai/en-expression/structure-02', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'It is said that he is a genius.', null, '彼は天才だと言われている', 'It is said that ～「〜と言われている」。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('31aa662d-5b84-5564-bd93-e98bd3fca8e3', 'ai/en-expression/structure-03', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Not all students like math.', null, 'すべての生徒が数学を好きなわけではない', 'not all ～「すべてが〜というわけではない」（部分否定）。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('47a61cdf-ea9c-5fb8-a4ff-642d9f30794d', 'ai/en-expression/structure-04', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'The problem was so difficult that nobody could solve it.', null, 'その問題はとても難しかったので、誰も解けなかった', 'so ～ that ...「とても〜なので…」。', 'english', 5,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 19),
+  ('41ebfda2-63cf-5a67-90e7-bb96327e8d14', 'ai/en-expression/structure-05', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'I found it easy to use this app.', null, 'このアプリは使うのが簡単だと分かった', 'find it ＋ 形容詞 ＋ to ～。it は to 以下を指す形式目的語。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('4d40a3bf-a01f-5b41-bdd9-a08ba04adfb2', 'ai/en-expression/structure-06', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'She spends a lot of time reading books.', null, '彼女は本を読むのに多くの時間を使う', 'spend ＋ 時間 ＋ ～ing「〜して時間を過ごす」。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('01e8f53c-adcd-5532-95b6-e5637e0f2ed1', 'ai/en-expression/structure-07', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'What makes you think so?', null, 'なぜそう思うのですか', '直訳は「何があなたにそう思わせるのか」。無生物主語の構文。', 'english', 3,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('1e9046bd-8a2b-5c68-aea7-ec11934d0f5f', 'ai/en-expression/structure-08', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'This is how I solved the problem.', null, 'このようにして私はその問題を解いた', 'This is how ～「このようにして〜」。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 23),
+  ('f153c297-7204-5f23-bce2-d5608a3828e8', 'ai/en-expression/structure-09', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'There is no doubt that he is right.', null, '彼が正しいことに疑いはない', 'There is no doubt that ～「〜ということに疑いはない」。', 'english', 4,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 24),
+  ('7ec182b3-83b1-53f8-917c-7c3d5a05765a', 'ai/en-expression/structure-10', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'Not only Tom but also his sister can swim.', null, 'トムだけでなく彼の妹も泳げる', 'not only A but also B「A だけでなく B も」。', 'english', 5,
+   'en-sentence.structure', '英語（構文・例文） > 重要構文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('89e6aa25-73a7-5f5a-a6ec-9419ddfd7630', 'ai/en-expression/opinion-01', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'In my opinion, school uniforms are necessary.', null, '私の意見では、制服は必要だ', '意見を述べるときの書き出し。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('88f10577-a1f1-5224-ad3d-3f2a2a8a8d23', 'ai/en-expression/opinion-02', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'I agree with you to some extent.', null, 'ある程度はあなたに賛成です', 'to some extent「ある程度」。部分的に賛成するときに使う。', 'english', 4,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('d3055235-c7f3-5db4-82c4-a4e0cda2d123', 'ai/en-expression/opinion-03', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'I think that we should use less plastic.', null, '私たちはプラスチックの使用を減らすべきだと思う', 'I think that ＋ 主張。should で提案を表す。', 'english', 4,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('faaf4b22-c2f8-5da7-8915-d06dab01af50', 'ai/en-expression/opinion-04', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'There are two reasons for this.', null, 'これには理由が二つある', '理由の数を先に示すと、読み手に伝わりやすい。', 'english', 4,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 29),
+  ('d95836a0-038f-5f98-bd04-5527fe8bbb8c', 'ai/en-expression/opinion-05', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'First, it is good for our health.', null, '第一に、それは私たちの健康によい', 'First, Second, ... で理由を順に挙げる。', 'english', 4,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 30),
+  ('5cddef8a-b8a6-5429-bccd-9140abe2b251', 'ai/en-expression/opinion-06', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'On the other hand, it costs a lot of money.', null, '一方で、それには多くのお金がかかる', 'on the other hand「一方で」。反対の面を示す。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 31),
+  ('554f238f-8b3c-5079-930b-c2526eb84b57', 'ai/en-expression/opinion-07', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'For these reasons, I believe that online classes are useful.', null, 'これらの理由から、オンライン授業は役に立つと考える', '結論で理由をまとめて、主張をくり返す。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 32),
+  ('5531bb41-a323-5f62-b15a-81dbb4cc16b8', 'ai/en-expression/opinion-08', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'I disagree with the idea that homework is unnecessary.', null, '宿題は不要だという考えに反対だ', 'the idea that ～「〜という考え」（同格の that）。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 33),
+  ('83921b72-5edf-5904-800d-38b97c6a829e', 'ai/en-expression/opinion-09', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'For example, many people use smartphones to study.', null, 'たとえば、多くの人が勉強にスマートフォンを使っている', 'for example で具体例を示す。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 34),
+  ('af0980ea-c0cc-5128-a154-aae17f2a2b4a', 'ai/en-expression/opinion-10', '932ba2b8-ee00-51b7-bc46-c9d12447b083', 'In conclusion, we should protect the environment.', null, '結論として、私たちは環境を守るべきだ', 'in conclusion「結論として」。最後のまとめで使う。', 'english', 5,
+   'en-sentence.opinion', '英語（構文・例文） > 意見を述べる文', 'sentence', 'review', 'ai_draft', null, '{}'::jsonb, 35)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = '932ba2b8-ee00-51b7-bc46-c9d12447b083' and status <> 'suspended' and id not in ('b5fa8ed3-903b-5f67-85de-ea2d8b49e1a6', '56806666-f2e0-5562-8317-f57febf7c56f', 'e5592076-faf7-5053-9007-2d9edb0f28bd', 'f7de4003-d59f-50ae-a70b-44601451b1a0', 'be7c0318-e136-52ab-a769-5016c0c78e85', '6f7b0907-7426-5ec5-8808-dfcbcebde225', 'ec555656-d0ec-5996-8c27-cb3c24ae7622', 'd0078dc4-03e0-5a87-9f8f-cbc62feac9eb', '54e494c0-f016-5865-b590-cffe69b002bc', '3a916ead-e5d7-5083-a9ae-b4e24bf798b7', '67bfd773-f57c-5ba1-8941-f68515094fec', '8395197d-2f75-5e1f-9401-979db3287964', 'f54b89fb-bdb7-5dcf-bec1-8d80a91e5bab', '64da7e37-1eb9-5853-8ed1-f75f0dd3c2a7', '00710108-973b-5f3e-99b7-9af2953dea12', 'a9890623-7b1f-5619-a2b7-59486c0ee6e7', '2b4f4241-6d84-56d7-8a57-e2c0d811ade6', 'b99f57b2-fa3c-569f-ad19-2308b5308042', '31aa662d-5b84-5564-bd93-e98bd3fca8e3', '47a61cdf-ea9c-5fb8-a4ff-642d9f30794d', '41ebfda2-63cf-5a67-90e7-bb96327e8d14', '4d40a3bf-a01f-5b41-bdd9-a08ba04adfb2', '01e8f53c-adcd-5532-95b6-e5637e0f2ed1', '1e9046bd-8a2b-5c68-aea7-ec11934d0f5f', 'f153c297-7204-5f23-bce2-d5608a3828e8', '7ec182b3-83b1-53f8-917c-7c3d5a05765a', '89e6aa25-73a7-5f5a-a6ec-9419ddfd7630', '88f10577-a1f1-5224-ad3d-3f2a2a8a8d23', 'd3055235-c7f3-5db4-82c4-a4e0cda2d123', 'faaf4b22-c2f8-5da7-8915-d06dab01af50', 'd95836a0-038f-5f98-bd04-5527fe8bbb8c', '5cddef8a-b8a6-5429-bccd-9140abe2b251', '554f238f-8b3c-5079-930b-c2526eb84b57', '5531bb41-a323-5f62-b15a-81dbb4cc16b8', '83921b72-5edf-5904-800d-38b97c6a829e', 'af0980ea-c0cc-5128-a154-aae17f2a2b4a');
+
+-- 英文法 単元別 穴埋め・並べ替え（AI 下書き）（40問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('b2412547-5351-5273-81ba-fa02345392c2', 'english', '英文法 単元別 穴埋め・並べ替え（AI 下書き）', '文法の単元ごとに、空欄に入る語を打つ・語群を正しい順に並べて打つ。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('b7a309ec-03db-571c-b932-7f7747fd7dea', 'ai/en-grammar/tense-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'goes', null, 'She usually ( ) to school by bus. (go)', 'いつもの習慣は現在形で表す。主語が三人称単数なので goes。', 'english', 1,
+   'en-grammar.tense', '英語（文法） > 時制', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('7f048c55-5b88-5127-b411-0fcad9074b01', 'ai/en-grammar/tense-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'was', null, 'I ( ) watching TV when he called me.', '過去のある時点で進行中の動作は過去進行形（was ～ing）。', 'english', 1,
+   'en-grammar.tense', '英語（文法） > 時制', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('44a38dff-3041-58ce-9d13-6deb8e07ae91', 'ai/en-grammar/tense-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'is', null, 'If it ( ) sunny tomorrow, we will go on a picnic.', '時・条件を表す副詞節では、未来のことも現在形で表す。', 'english', 1,
+   'en-grammar.tense', '英語（文法） > 時制', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('f5472011-512e-5da9-9311-1be648ee7991', 'ai/en-grammar/tense-04', 'b2412547-5351-5273-81ba-fa02345392c2', 'I was taking a bath when the phone rang', null, '電話が鳴ったとき、私はお風呂に入っていた', '過去進行形 ＋ when 節（過去形）。', 'english', 4,
+   'en-grammar.tense', '英語（文法） > 時制', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('8b96444e-a05f-5f5c-accc-d5cfd277e6ae', 'ai/en-grammar/perfect-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'since', null, 'I have known him ( ) we were children.', 'since ＋ 過去の時点「〜以来」。現在完了の継続。', 'english', 1,
+   'en-grammar.perfect', '英語（文法） > 完了形', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('74060c19-f266-5b27-890d-381b65d7ca4e', 'ai/en-grammar/perfect-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'had', null, 'When I arrived at the station, the train ( ) already left.', '過去のある時点より前に完了したことは過去完了（had ＋ 過去分詞）。', 'english', 1,
+   'en-grammar.perfect', '英語（文法） > 完了形', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('ab4354d6-ba08-5edd-9de6-cfef35f3b7f0', 'ai/en-grammar/perfect-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'Have you ever seen a koala', null, 'あなたは今までにコアラを見たことがありますか', '現在完了の経験の疑問文。ever は「今までに」。', 'english', 3,
+   'en-grammar.perfect', '英語（文法） > 完了形', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('4bc970c4-41ff-54ee-b88c-23825a020d40', 'ai/en-grammar/aux-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'used', null, 'There ( ) to be a big tree in front of the station.', 'used to ～「以前は〜だった（今は違う）」。', 'english', 1,
+   'en-grammar.aux', '英語（文法） > 助動詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('b95fc2bf-3491-52de-bd47-f28a665b3b1a', 'ai/en-grammar/aux-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'have', null, 'He must ( ) been tired after the long trip.', 'must have ＋ 過去分詞「〜したに違いない」（過去の推量）。', 'english', 1,
+   'en-grammar.aux', '英語（文法） > 助動詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('f59c6d84-bddc-5cec-ad7f-05d42c0896ff', 'ai/en-grammar/aux-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'You had better take an umbrella with you', null, '傘を持って行ったほうがいい', 'had better ＋ 動詞の原形「〜したほうがよい」。', 'english', 4,
+   'en-grammar.aux', '英語（文法） > 助動詞', 'reorder', 'review', 'ai_draft', null, '{"chunks":["You","had better","take","an umbrella","with you"]}'::jsonb, 9),
+  ('85ce7b9d-a44d-55c1-8d85-c9310d443518', 'ai/en-grammar/aux-04', 'b2412547-5351-5273-81ba-fa02345392c2', 'You don''t have to come to school tomorrow', null, '明日は学校に来なくてもよい', 'don''t have to ～「〜する必要はない」。must not（〜してはいけない）との違いに注意。', 'english', 5,
+   'en-grammar.aux', '英語（文法） > 助動詞', 'reorder', 'review', 'ai_draft', null, '{"chunks":["You","don''t have to","come","to school","tomorrow"]}'::jsonb, 10),
+  ('420f74e6-af0b-56f1-acda-e2a7a390af0e', 'ai/en-grammar/passive-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'by', null, 'This picture was painted ( ) Picasso.', '受動態で動作をした人は by ～ で表す。', 'english', 1,
+   'en-grammar.passive', '英語（文法） > 受動態', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('4c3a0bab-38c5-56f8-b7e2-deda564c9e79', 'ai/en-grammar/passive-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'with', null, 'The top of the mountain is covered ( ) snow.', 'be covered with ～「〜でおおわれている」。by 以外の前置詞をとる受動態。', 'english', 1,
+   'en-grammar.passive', '英語（文法） > 受動態', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('0caf35ed-5b1c-501c-80eb-8d6baaaf90dd', 'ai/en-grammar/passive-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'English is spoken in many countries', null, '英語は多くの国で話されている', '受動態（be ＋ 過去分詞）。', 'english', 4,
+   'en-grammar.passive', '英語（文法） > 受動態', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 13),
+  ('954b22f0-18d5-5926-8ca3-8d6f1b33f031', 'ai/en-grammar/infinitive-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'of', null, 'It is kind ( ) you to help me.', '人の性質を表す形容詞（kind・nice など）のときは It is ～ of 人 to ...。', 'english', 1,
+   'en-grammar.infinitive', '英語（文法） > 不定詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('d8b5a108-732c-50b5-a638-7855c9cd6a99', 'ai/en-grammar/infinitive-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'enough', null, 'He is old ( ) to drive a car.', '形容詞 ＋ enough to ～「〜するのに十分…」。enough は形容詞のあとに置く。', 'english', 1,
+   'en-grammar.infinitive', '英語（文法） > 不定詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('04546dda-64e6-5f0b-98ba-002d43130a43', 'ai/en-grammar/infinitive-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'I asked him to open the window', null, '私は彼に窓を開けるように頼んだ', 'ask 人 to ～「人に〜するように頼む」。', 'english', 4,
+   'en-grammar.infinitive', '英語（文法） > 不定詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('b711e378-5b9e-5c84-b8f1-f3ff2a63e3e5', 'ai/en-grammar/gerund-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'opening', null, 'Would you mind ( ) the window? (open)', 'mind のあとは動名詞。Would you mind ～ing?「〜していただけませんか」。', 'english', 1,
+   'en-grammar.gerund', '英語（文法） > 動名詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('124165e5-dcf0-51ed-bf70-e76a0b434c9e', 'ai/en-grammar/gerund-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'meeting', null, 'I remember ( ) her at the party last year. (meet)', 'remember ～ing「（過去に）〜したことを覚えている」。remember to ～ は「忘れずに〜する」。', 'english', 1,
+   'en-grammar.gerund', '英語（文法） > 動名詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('549026dd-b50d-5869-8335-b62b56770785', 'ai/en-grammar/gerund-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'writing', null, 'She finished ( ) the report. (write)', 'finish のあとは動名詞。finish to ～ とは言わない。', 'english', 1,
+   'en-grammar.gerund', '英語（文法） > 動名詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 19),
+  ('32ad180b-989b-54e8-a9be-189ae6d797a5', 'ai/en-grammar/gerund-04', 'b2412547-5351-5273-81ba-fa02345392c2', 'Thank you for inviting me to the party', null, 'パーティーに招待してくれてありがとう', '前置詞 for のあとは動名詞。', 'english', 4,
+   'en-grammar.gerund', '英語（文法） > 動名詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('712e58e6-70e4-549f-b965-86b4adec2715', 'ai/en-grammar/participle-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'broken', null, 'Don''t touch the ( ) glass. (break)', '「割られた → 割れた」という受け身の意味なので過去分詞。', 'english', 1,
+   'en-grammar.participle', '英語（文法） > 分詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('fe403664-35ec-52c3-9598-1aad34471cee', 'ai/en-grammar/participle-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'sitting', null, 'The girl ( ) under the tree is my sister. (sit)', '「座っている」という進行の意味なので現在分詞。後ろから名詞を修飾する。', 'english', 1,
+   'en-grammar.participle', '英語（文法） > 分詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('70a8db54-78cf-5aee-99ab-db00df34ea81', 'ai/en-grammar/participle-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'I heard my name called', null, '私は自分の名前が呼ばれるのを聞いた', 'hear ＋ 目的語 ＋ 過去分詞「〜が…されるのを聞く」。', 'english', 3,
+   'en-grammar.participle', '英語（文法） > 分詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 23),
+  ('4a32c13e-41c5-509d-8c09-a8f1b109b17b', 'ai/en-grammar/relative-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'where', null, 'This is the town ( ) I was born.', '場所を表す先行詞のあとで「そこで」の意味は関係副詞 where。', 'english', 1,
+   'en-grammar.relative', '英語（文法） > 関係詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 24),
+  ('f70fb044-fb92-5445-bdc2-fa5d2013656a', 'ai/en-grammar/relative-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'what', null, 'That is ( ) I want to say.', '関係代名詞 what「〜すること・もの」。先行詞を含む。', 'english', 1,
+   'en-grammar.relative', '英語（文法） > 関係詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('e80bec71-c52d-5cda-9193-ff918e3ed91f', 'ai/en-grammar/relative-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'This is the reason why I was late', null, 'これが私が遅れた理由です', 'the reason why ～「〜する理由」。', 'english', 4,
+   'en-grammar.relative', '英語（文法） > 関係詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('fcb6b08e-e3d5-5b0f-b764-75a8a97611d9', 'ai/en-grammar/comparison-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'as', null, 'This bag is twice ( ) heavy as that one.', '倍数 ＋ as ～ as ...「…の何倍〜」。', 'english', 1,
+   'en-grammar.comparison', '英語（文法） > 比較', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('e7e467e7-6f8f-5ba0-92a2-f6c28f8eb2d5', 'ai/en-grammar/comparison-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'higher', null, 'No other mountain in Japan is ( ) than Mt. Fuji. (high)', 'No other ～ is 比較級 than ...「…ほど〜なものはない」（最上級の意味）。', 'english', 1,
+   'en-grammar.comparison', '英語（文法） > 比較', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('012cc2fe-cc21-536b-b59a-fbf8318e7f13', 'ai/en-grammar/comparison-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'She runs faster than anyone else in her class', null, '彼女はクラスのほかの誰よりも速く走る', '比較級 ＋ than anyone else「ほかの誰よりも〜」。', 'english', 5,
+   'en-grammar.comparison', '英語（文法） > 比較', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 29),
+  ('7889364a-1b3c-5da5-85c5-399df8575c48', 'ai/en-grammar/subjunctive-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'were', null, 'If I ( ) a bird, I could fly to you.', '仮定法過去では be 動詞は主語にかかわらず were を使うのが基本。', 'english', 1,
+   'en-grammar.subjunctive', '英語（文法） > 仮定法', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 30),
+  ('ee9ab499-ad5b-5b5a-8848-ff228a9b2b5c', 'ai/en-grammar/subjunctive-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'had', null, 'I wish I ( ) more time. (have)', 'I wish ＋ 仮定法過去「〜ならいいのに」（現在の事実と違う願望）。', 'english', 1,
+   'en-grammar.subjunctive', '英語（文法） > 仮定法', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 31),
+  ('df24d733-1f56-5f70-b0ef-ee640698aeea', 'ai/en-grammar/subjunctive-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'I wish I had studied harder', null, 'もっと一生懸命勉強していればよかったのに', 'I wish ＋ 仮定法過去完了（過去の事実と違う願望）。', 'english', 4,
+   'en-grammar.subjunctive', '英語（文法） > 仮定法', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 32),
+  ('1d2a084d-2bb9-5d1f-a3b0-5ac501ff306b', 'ai/en-grammar/emphasis-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'that', null, 'It was in 2020 ( ) I visited Kyoto.', '強調構文 It is ～ that ...。強調するのが副詞句なので that。', 'english', 1,
+   'en-grammar.emphasis', '英語（文法） > 強調・倒置', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 33),
+  ('2e6e7b18-6c8e-5d71-b125-273f72c8ca02', 'ai/en-grammar/emphasis-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'did', null, 'Never ( ) I dream of winning the prize.', '否定語（never など）を文頭に出すと、疑問文と同じ語順に倒置する。', 'english', 1,
+   'en-grammar.emphasis', '英語（文法） > 強調・倒置', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 34),
+  ('b8e2a61d-0ebc-55d6-ad2a-fbb347444bbf', 'ai/en-grammar/emphasis-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'Little did I know about the plan', null, '私はその計画についてほとんど知らなかった', '否定の意味の little を文頭に出した倒置。', 'english', 4,
+   'en-grammar.emphasis', '英語（文法） > 強調・倒置', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 35),
+  ('b99866fd-9324-510e-9ddf-3dc58e6856b3', 'ai/en-grammar/conjunction-01', 'b2412547-5351-5273-81ba-fa02345392c2', 'unless', null, 'You will miss the bus ( ) you leave now.', 'unless「〜しない限り」（= if ... not）。', 'english', 1,
+   'en-grammar.conjunction', '英語（文法） > 接続詞・前置詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 36),
+  ('483d880c-ad4e-57d4-bda1-47540a10eb32', 'ai/en-grammar/conjunction-02', 'b2412547-5351-5273-81ba-fa02345392c2', 'during', null, 'I fell asleep ( ) the movie.', 'during ＋ 名詞「〜の間に」。while は後ろに主語と動詞が続く。', 'english', 1,
+   'en-grammar.conjunction', '英語（文法） > 接続詞・前置詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 37),
+  ('b0e89b5c-5d60-5673-bb27-62965a6578d1', 'ai/en-grammar/conjunction-03', 'b2412547-5351-5273-81ba-fa02345392c2', 'so', null, 'He was ( ) tired that he went to bed early.', 'so ～ that ...「とても〜なので…」。', 'english', 1,
+   'en-grammar.conjunction', '英語（文法） > 接続詞・前置詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 38),
+  ('5b63a20f-7510-50e6-86ab-53fccbd20cc0', 'ai/en-grammar/conjunction-04', 'b2412547-5351-5273-81ba-fa02345392c2', 'I will wait here until you come back', null, 'あなたが戻ってくるまでここで待っています', 'until「〜まで（ずっと）」。時を表す節なので未来のことも現在形。', 'english', 4,
+   'en-grammar.conjunction', '英語（文法） > 接続詞・前置詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 39)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = 'b2412547-5351-5273-81ba-fa02345392c2' and status <> 'suspended' and id not in ('b7a309ec-03db-571c-b932-7f7747fd7dea', '7f048c55-5b88-5127-b411-0fcad9074b01', '44a38dff-3041-58ce-9d13-6deb8e07ae91', 'f5472011-512e-5da9-9311-1be648ee7991', '8b96444e-a05f-5f5c-accc-d5cfd277e6ae', '74060c19-f266-5b27-890d-381b65d7ca4e', 'ab4354d6-ba08-5edd-9de6-cfef35f3b7f0', '4bc970c4-41ff-54ee-b88c-23825a020d40', 'b95fc2bf-3491-52de-bd47-f28a665b3b1a', 'f59c6d84-bddc-5cec-ad7f-05d42c0896ff', '85ce7b9d-a44d-55c1-8d85-c9310d443518', '420f74e6-af0b-56f1-acda-e2a7a390af0e', '4c3a0bab-38c5-56f8-b7e2-deda564c9e79', '0caf35ed-5b1c-501c-80eb-8d6baaaf90dd', '954b22f0-18d5-5926-8ca3-8d6f1b33f031', 'd8b5a108-732c-50b5-a638-7855c9cd6a99', '04546dda-64e6-5f0b-98ba-002d43130a43', 'b711e378-5b9e-5c84-b8f1-f3ff2a63e3e5', '124165e5-dcf0-51ed-bf70-e76a0b434c9e', '549026dd-b50d-5869-8335-b62b56770785', '32ad180b-989b-54e8-a9be-189ae6d797a5', '712e58e6-70e4-549f-b965-86b4adec2715', 'fe403664-35ec-52c3-9598-1aad34471cee', '70a8db54-78cf-5aee-99ab-db00df34ea81', '4a32c13e-41c5-509d-8c09-a8f1b109b17b', 'f70fb044-fb92-5445-bdc2-fa5d2013656a', 'e80bec71-c52d-5cda-9193-ff918e3ed91f', 'fcb6b08e-e3d5-5b0f-b764-75a8a97611d9', 'e7e467e7-6f8f-5ba0-92a2-f6c28f8eb2d5', '012cc2fe-cc21-536b-b59a-fbf8318e7f13', '7889364a-1b3c-5da5-85c5-399df8575c48', 'ee9ab499-ad5b-5b5a-8848-ff228a9b2b5c', 'df24d733-1f56-5f70-b0ef-ee640698aeea', '1d2a084d-2bb9-5d1f-a3b0-5ac501ff306b', '2e6e7b18-6c8e-5d71-b125-273f72c8ca02', 'b8e2a61d-0ebc-55d6-ad2a-fbb347444bbf', 'b99866fd-9324-510e-9ddf-3dc58e6856b3', '483d880c-ad4e-57d4-bda1-47540a10eb32', 'b0e89b5c-5d60-5673-bb27-62965a6578d1', '5b63a20f-7510-50e6-86ab-53fccbd20cc0');
 
 -- 英文法 穴埋め・並べ替え（AI 下書き）（10問）
 insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
@@ -307,9 +495,377 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '63cf6308-b0a3-597e-840f-efbeb93899ae' and status <> 'suspended' and id not in ('a9e1e449-49c9-55e4-91e3-bdc5252d8e70', '270b4fd5-f841-5522-a2bb-e27938343b15', 'abb7de96-d129-54c9-9788-c4642932b7ca', '08df6e54-a810-5329-80ef-acdf4a2466d3', '903c98af-4bfe-5bbb-9370-f1f9a22d0eb6', 'fad6c6b8-6afa-5250-a605-a94b001f1549', 'c66b1dee-b1fd-5959-ab26-9ca2a507657a', 'aa008be5-202c-5a5a-bc15-9f61591a0ec9', 'cf5fb0d9-9ed5-5279-b8d6-492cc51f1103', 'd23da22e-8fb9-5325-bbb8-4388dc550ac0');
+
+-- 英単語 発展・接頭辞と接尾辞（AI 下書き）（35問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'english', '英単語 発展・接頭辞と接尾辞（AI 下書き）', '意味を見て英単語を打つ。発展単語と、接頭辞・接尾辞で意味が変わる語。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('58fe1666-6e4c-5d84-8267-cee323268d57', 'ai/en-vocab/advanced-01', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'sustainable', null, '持続可能な', '形容詞。sustainable development（持続可能な開発）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('d8bc5819-01b1-51a1-be06-d3ecb2e97c6d', 'ai/en-vocab/advanced-02', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'diversity', null, '多様性', '名詞。形容詞は diverse（多様な）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('9967c6df-0192-523b-a9ee-d88a1ea1e1a1', 'ai/en-vocab/advanced-03', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'phenomenon', null, '現象', '名詞。複数形は phenomena。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('f14adb7f-6188-5c8e-99d3-2131fb8d1ffe', 'ai/en-vocab/advanced-04', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'hypothesis', null, '仮説', '名詞。複数形は hypotheses。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('e607c9c5-7ffd-5d13-8c12-d20d3782d980', 'ai/en-vocab/advanced-05', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'contemporary', null, '現代の・同時代の', '形容詞。contemporary art（現代美術）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('96d7ff80-7aa6-5e04-b19b-e25b8ad44397', 'ai/en-vocab/advanced-06', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'inevitable', null, '避けられない・必然的な', '形容詞。It is inevitable that ～（～は避けられない）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('e0a34564-4bea-5442-bee6-281d91408d9a', 'ai/en-vocab/advanced-07', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'consequence', null, '結果・影響', '名詞。as a consequence（その結果）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('767906de-0514-5945-bca2-027a9da6039f', 'ai/en-vocab/advanced-08', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'perspective', null, '観点・見方', '名詞。from a different perspective（違う見方から）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('6f11b150-5a18-557c-bbcc-523bf43aee61', 'ai/en-vocab/advanced-09', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'significant', null, '重要な・かなりの', '形容詞。名詞は significance（重要性）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('571c89c5-cecf-54e1-a188-5768039ffd46', 'ai/en-vocab/advanced-10', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'demonstrate', null, '実証する・はっきり示す', '動詞。名詞は demonstration（実演・デモ）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('4c1eb863-8fe8-50fd-982f-e1ba32c40857', 'ai/en-vocab/advanced-11', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'acknowledge', null, '認める', '動詞。事実や誤りを認めるときに使う。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('b1ef270c-e40d-5c57-b6e0-5590e0e95bee', 'ai/en-vocab/advanced-12', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'anticipate', null, '予想する・予期する', '動詞。名詞は anticipation。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('5dec2640-c906-559a-a96b-900537a61eb4', 'ai/en-vocab/advanced-13', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'emphasize', null, '強調する', '動詞。名詞は emphasis（強調）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('9af4eb49-d033-5198-ae4c-3b26dc1718b7', 'ai/en-vocab/advanced-14', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'distinguish', null, '区別する・見分ける', '動詞。distinguish A from B（A と B を区別する）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 13),
+  ('b44260a8-9be3-5a4e-9c4f-6bbe30d0084b', 'ai/en-vocab/advanced-15', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'fundamental', null, '基本的な・根本的な', '形容詞。fundamental human rights（基本的人権）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('9070a5c2-140d-560a-af6a-e96d21598f1e', 'ai/en-vocab/advanced-16', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'sufficient', null, '十分な', '形容詞。反対の意味は insufficient（不十分な）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('7b1878b8-cc90-54dd-ba83-bf73c02aa7ad', 'ai/en-vocab/advanced-17', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'obstacle', null, '障害・妨げ', '名詞。overcome an obstacle（障害を乗りこえる）。', 'english', 1,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('adc339d8-7652-5025-9347-f892a4fbfd84', 'ai/en-vocab/advanced-18', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'controversy', null, '論争', '名詞。形容詞は controversial（議論を呼ぶ）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('3c217f6b-a72d-57fe-86b2-714125b11ce6', 'ai/en-vocab/advanced-19', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'subsequent', null, 'その後の・次の', '形容詞。副詞は subsequently（その後）。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('db30d01d-9d21-53f7-af19-2ccbbda694b9', 'ai/en-vocab/advanced-20', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'comprehensive', null, '包括的な・総合的な', '形容詞。comprehend（理解する）とは意味が違うので注意。', 'english', 2,
+   'en-vocab.advanced', '英語（語彙） > 発展単語', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 19),
+  ('c7fed729-07f1-52b1-8959-d94af688b539', 'ai/en-vocab/affix-01', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'unbelievable', null, 'un-（否定）＋ believable「信じられる」→「信じられない」', 'un- は「〜でない」。unhappy・unusual なども同じ。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('91592ef4-19de-5614-909e-32b5fa85a102', 'ai/en-vocab/affix-02', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'impossible', null, 'im-（否定）＋ possible「可能な」→「不可能な」', 'p・b・m の前では in- が im- になる。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('85dd4903-fda8-5e51-84d3-60e4e31daa0f', 'ai/en-vocab/affix-03', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'irregular', null, 'ir-（否定）＋ regular「規則的な」→「不規則な」', 'r の前では in- が ir- になる。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('9ce03aea-03cb-5c18-9947-bb7eebce8a97', 'ai/en-vocab/affix-04', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'disagree', null, 'dis-（反対）＋ agree「賛成する」→「反対する」', 'dis- は反対の意味を表す。dislike なども同じ。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 23),
+  ('5062f5a6-1d91-5f16-aa09-cb20b7550441', 'ai/en-vocab/affix-05', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'misunderstand', null, 'mis-（誤って）＋ understand「理解する」→「誤解する」', 'mis- は「誤って」。mistake なども同じ。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 24),
+  ('52747151-bde4-5cb5-b53e-82f404741d62', 'ai/en-vocab/affix-06', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'rewrite', null, 're-（再び）＋ write「書く」→「書き直す」', 're- は「再び」。recycle・review なども同じ。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('d5840f71-351d-5e40-8665-30bd8287c79e', 'ai/en-vocab/affix-07', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'international', null, 'inter-（〜の間の）＋ national「国の」→「国際的な」', 'inter- は「〜の間」。internet も同じ。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('730f2ae7-6ebd-5768-98f7-8de5912ae03b', 'ai/en-vocab/affix-08', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'overestimate', null, 'over-（過度に）＋ estimate「見積もる」→「過大評価する」', '反対の意味は underestimate（過小評価する）。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('f5044bac-9927-5f2b-8a74-cda122c8f416', 'ai/en-vocab/affix-09', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'careless', null, 'care「注意」＋ -less（〜のない）→「不注意な」', '-less は「〜のない」。homeless・endless なども同じ。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('3b449934-f987-53f7-9681-cd05530476a2', 'ai/en-vocab/affix-10', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'kindness', null, 'kind「親切な」＋ -ness（名詞をつくる）→「親切」', '-ness は形容詞を名詞にする。happiness なども同じ。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 29),
+  ('5f525154-c6db-52df-af18-c2905931e57a', 'ai/en-vocab/affix-11', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'development', null, 'develop「発達する」＋ -ment（名詞をつくる）→「発達・開発」', '-ment は動詞を名詞にする。movement なども同じ。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 30),
+  ('e9b348b1-8055-5ef8-bd10-9cd5a71453b3', 'ai/en-vocab/affix-12', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'modernize', null, 'modern「近代的な」＋ -ize（〜にする）→「近代化する」', '-ize は「〜にする」という動詞をつくる。', 'english', 2,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 31),
+  ('8735eaf5-8645-5dd6-8955-fb1190142902', 'ai/en-vocab/affix-13', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'harmful', null, 'harm「害」＋ -ful（〜に満ちた）→「有害な」', '反対の意味は harmless（無害な）。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 32),
+  ('b1e0e9d4-5a48-5aee-9349-a27aac8172db', 'ai/en-vocab/affix-14', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'readable', null, 'read「読む」＋ -able（〜できる）→「読みやすい」', '-able は「〜できる」。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 33),
+  ('07014158-2ce5-5cea-8f2a-5083e6a61692', 'ai/en-vocab/affix-15', '5d022be5-be5a-5c14-8e76-a4110c3c02b4', 'employee', null, 'employ「雇う」＋ -ee（〜される人）→「従業員」', '雇う人（雇用者）は employer。', 'english', 1,
+   'en-vocab.affix', '英語（語彙） > 接頭辞・接尾辞', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 34)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = '5d022be5-be5a-5c14-8e76-a4110c3c02b4' and status <> 'suspended' and id not in ('58fe1666-6e4c-5d84-8267-cee323268d57', 'd8bc5819-01b1-51a1-be06-d3ecb2e97c6d', '9967c6df-0192-523b-a9ee-d88a1ea1e1a1', 'f14adb7f-6188-5c8e-99d3-2131fb8d1ffe', 'e607c9c5-7ffd-5d13-8c12-d20d3782d980', '96d7ff80-7aa6-5e04-b19b-e25b8ad44397', 'e0a34564-4bea-5442-bee6-281d91408d9a', '767906de-0514-5945-bca2-027a9da6039f', '6f11b150-5a18-557c-bbcc-523bf43aee61', '571c89c5-cecf-54e1-a188-5768039ffd46', '4c1eb863-8fe8-50fd-982f-e1ba32c40857', 'b1ef270c-e40d-5c57-b6e0-5590e0e95bee', '5dec2640-c906-559a-a96b-900537a61eb4', '9af4eb49-d033-5198-ae4c-3b26dc1718b7', 'b44260a8-9be3-5a4e-9c4f-6bbe30d0084b', '9070a5c2-140d-560a-af6a-e96d21598f1e', '7b1878b8-cc90-54dd-ba83-bf73c02aa7ad', 'adc339d8-7652-5025-9347-f892a4fbfd84', '3c217f6b-a72d-57fe-86b2-714125b11ce6', 'db30d01d-9d21-53f7-af19-2ccbbda694b9', 'c7fed729-07f1-52b1-8959-d94af688b539', '91592ef4-19de-5614-909e-32b5fa85a102', '85dd4903-fda8-5e51-84d3-60e4e31daa0f', '9ce03aea-03cb-5c18-9947-bb7eebce8a97', '5062f5a6-1d91-5f16-aa09-cb20b7550441', '52747151-bde4-5cb5-b53e-82f404741d62', 'd5840f71-351d-5e40-8665-30bd8287c79e', '730f2ae7-6ebd-5768-98f7-8de5912ae03b', 'f5044bac-9927-5f2b-8a74-cda122c8f416', '3b449934-f987-53f7-9681-cd05530476a2', '5f525154-c6db-52df-af18-c2905931e57a', 'e9b348b1-8055-5ef8-bd10-9cd5a71453b3', '8735eaf5-8645-5dd6-8955-fb1190142902', 'b1e0e9d4-5a48-5aee-9349-a27aac8172db', '07014158-2ce5-5cea-8f2a-5083e6a61692');
+
+-- 歴史総合 年代・用語・説明文（AI 下書き）（62問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('9e413163-1886-5538-98c0-bc19656083a5', 'social', '歴史総合 年代・用語・説明文（AI 下書き）', '歴史総合の年代（出来事 ⇄ 年）・歴史の扉の用語・説明文。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('9a38cd8a-0ba8-5a24-91ee-dbc1d0e4fb47', 'ai/hist-sogo/door-01', '9e413163-1886-5538-98c0-bc19656083a5', '一次史料', 'いちじしりょう', 'その時代の当事者が残した日記・手紙・公文書などの史料', '後の時代にまとめられた記録（二次史料）と区別する。', 'romaji', 2,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('c3fcf894-0484-57eb-9361-295f40275b00', 'ai/hist-sogo/door-02', '9e413163-1886-5538-98c0-bc19656083a5', '二次史料', 'にじしりょう', '後の時代の人が、元の史料などをもとに編集・記述した史料', '書き手の解釈が入っていることに注意する。', 'romaji', 2,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('9314d383-7487-5f6d-8ea3-7ddf1a39230d', 'ai/hist-sogo/door-03', '9e413163-1886-5538-98c0-bc19656083a5', '西暦', 'せいれき', 'キリストが生まれたと考えられた年を紀元とする、年の数え方', '100年ごとの区切りを世紀という。', 'romaji', 1,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('fe48c596-3e84-5312-b46e-7a42ffbcc265', 'ai/hist-sogo/door-04', '9e413163-1886-5538-98c0-bc19656083a5', '元号', 'げんごう', '「明治」「令和」のように、年に付ける名前', '日本では一世一元の制が明治から始まった。', 'romaji', 1,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('63a31a86-8e96-5f20-a98a-99ae8daf328f', 'ai/hist-sogo/door-05', '9e413163-1886-5538-98c0-bc19656083a5', '世紀', 'せいき', '100年を1つの単位とする年代の区切り', '例: 1901年から2000年までが20世紀。', 'romaji', 1,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('7dbe3192-86b1-570e-815f-c030e83b00c5', 'ai/hist-sogo/door-06', '9e413163-1886-5538-98c0-bc19656083a5', '時代区分', 'じだいくぶん', '歴史の流れを、古代・中世・近世・近代などに分けること', '何を基準に分けるかで区切り方が変わる。', 'romaji', 2,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('d13fbda2-a831-58a5-88bb-4079a38508ef', 'ai/hist-sogo/door-07', '9e413163-1886-5538-98c0-bc19656083a5', 'オーラルヒストリー', 'おーらるひすとりー', '体験した人への聞き取りをもとに、記録や歴史をまとめること', '文字の記録に残りにくい人々の経験を知ることができる。', 'romaji', 3,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('59c22ab0-fd1d-547a-bf92-1257b7c6a3bf', 'ai/hist-sogo/door-08', '9e413163-1886-5538-98c0-bc19656083a5', '年表', 'ねんぴょう', '出来事を、起きた年の順に並べて書いた表', '同じ時期に別の地域で起きた出来事を比べられる。', 'romaji', 2,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('9e0a2fb9-4cf4-5bf5-b21c-a6e9d9e93d76', 'ai/hist-sogo/door-09', '9e413163-1886-5538-98c0-bc19656083a5', '歴史を調べるときは複数の資料を比べるべきだと考える。なぜなら一つの資料には書き手の立場による偏りがあるからである。', 'れきしをしらべるときはふくすうのしりょうをくらべるべきだとかんがえる。なぜならひとつのしりょうにはかきてのたちばによるかたよりがあるからである。', '歴史を調べるときに大切なことを、根拠を示して述べる', '主張のあとに「なぜなら〜からである」で根拠を示す。', 'romaji', 5,
+   'hist-sogo.door', '歴史総合 > 歴史の扉', 'explain', 'review', 'ai_draft', null, '{"template":"evidence","keywords":["複数の資料","立場","偏り"]}'::jsonb, 8),
+  ('5141b8e4-8a75-5605-914c-28374cd3b865', 'ai/hist-sogo/modern-01', '9e413163-1886-5538-98c0-bc19656083a5', '1776年 アメリカ独立宣言', '1776ねんあめりかどくりつせんげん', 'イギリスの13植民地が、本国からの独立を宣言した', 'ジェファソンらが起草し、自然権や革命権をうたった。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('d898817b-2300-5abb-b8d2-5856c4a46a99', 'ai/hist-sogo/modern-02', '9e413163-1886-5538-98c0-bc19656083a5', '1789年 フランス革命', '1789ねんふらんすかくめい', 'パリの民衆がバスティーユ牢獄を襲ったことから本格化した市民革命', '同じ年に人権宣言が出された。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('2f79ad10-d04d-532f-bdf8-475d643b9204', 'ai/hist-sogo/modern-03', '9e413163-1886-5538-98c0-bc19656083a5', '1804年 ナポレオン法典', '1804ねんなぽれおんほうてん', '法の前の平等や私有財産の不可侵を定めた民法典が制定された', '近代的な民法のもととなり、各国に影響を与えた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('45d18126-3fd1-527b-925e-3da2c82f5980', 'ai/hist-sogo/modern-04', '9e413163-1886-5538-98c0-bc19656083a5', '1814年 ウィーン会議', '1814ねんうぃーんかいぎ', 'ナポレオンの没落後のヨーロッパの秩序を話し合う会議が始まった', '正統主義にもとづくウィーン体制がつくられた。', 'romaji', 3,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('961e0c43-9435-55f8-b2f5-bbbc691feb77', 'ai/hist-sogo/modern-05', '9e413163-1886-5538-98c0-bc19656083a5', '1840年 アヘン戦争', '1840ねんあへんせんそう', 'アヘンの取り締まりをきっかけに、清とイギリスの間で始まった戦争', '清は敗れ、1842年に南京条約を結んだ。', 'romaji', 3,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 13),
+  ('cde4cf2a-f70e-54ce-9a56-c1e447319a8d', 'ai/hist-sogo/modern-06', '9e413163-1886-5538-98c0-bc19656083a5', '1842年 南京条約', '1842ねんなんきんじょうやく', '清が香港島をイギリスに譲り、5つの港を開いた条約', 'アヘン戦争の講和条約。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('d83f90ba-f7cc-5bbf-821d-257aab30670e', 'ai/hist-sogo/modern-07', '9e413163-1886-5538-98c0-bc19656083a5', '1851年 太平天国の乱', '1851ねんたいへいてんごくのらん', '洪秀全らが清を倒そうとして起こした大規模な反乱', '「滅満興漢」を掲げ、南京を都とした。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('7f33db69-5167-58a8-9b18-9d5c13af66f8', 'ai/hist-sogo/modern-08', '9e413163-1886-5538-98c0-bc19656083a5', '1858年 日米修好通商条約', '1858ねんにちべいしゅうこうつうしょうじょうやく', '領事裁判権を認め、関税自主権のない不平等な条約が結ばれた', '大老井伊直弼が勅許を得ずに調印した。', 'romaji', 5,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('b6796a1d-642b-53ca-9425-9c44f6e7bfec', 'ai/hist-sogo/modern-09', '9e413163-1886-5538-98c0-bc19656083a5', '1861年 南北戦争', '1861ねんなんぼくせんそう', '奴隷制や貿易の方針をめぐり、アメリカの北部と南部が戦った内戦', 'リンカン大統領が奴隷解放宣言を出した。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('bac798cb-8987-59fb-925e-1c843152d4de', 'ai/hist-sogo/modern-10', '9e413163-1886-5538-98c0-bc19656083a5', '1868年 五箇条の御誓文', '1868ねんごかじょうのごせいもん', '明治天皇が神に誓う形で、新政府の方針を示した', '「広く会議を興し、万機公論に決すべし」などを掲げた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('01ca2681-467d-5583-8336-e05ab1335e01', 'ai/hist-sogo/modern-11', '9e413163-1886-5538-98c0-bc19656083a5', '1871年 廃藩置県', '1871ねんはいはんちけん', '藩を廃止して府県を置き、中央集権の体制を固めた', '府知事・県令を中央から派遣した。', 'romaji', 3,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 19),
+  ('4388b54e-9b65-5919-9c95-d92479b6077c', 'ai/hist-sogo/modern-12', '9e413163-1886-5538-98c0-bc19656083a5', '1871年 ドイツ帝国の成立', '1871ねんどいつていこくのせいりつ', 'プロイセン王を皇帝として、統一国家が成立した', 'ビスマルクが鉄血政策で統一を進めた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('2af868b1-2a03-52ed-9c10-c687359827a0', 'ai/hist-sogo/modern-13', '9e413163-1886-5538-98c0-bc19656083a5', '1873年 地租改正', '1873ねんちそかいせい', '土地の所有者に、地価の3%を現金で納めさせることにした', '政府の財政が安定した。のちに税率は2.5%に下げられた。', 'romaji', 3,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('b735918b-9c4d-553c-bdad-ff552b04137c', 'ai/hist-sogo/modern-14', '9e413163-1886-5538-98c0-bc19656083a5', '1889年 大日本帝国憲法の発布', '1889ねんだいにっぽんていこくけんぽうのはっぷ', '天皇が定めて国民に与える形の憲法が発布された', '伊藤博文らがドイツの憲法を参考に起草した。', 'romaji', 5,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('58736b67-e9e8-519c-b282-e6b196c0313c', 'ai/hist-sogo/modern-15', '9e413163-1886-5538-98c0-bc19656083a5', '1894年 日清戦争', '1894ねんにっしんせんそう', '朝鮮で起きた甲午農民戦争をきっかけに始まった戦争', '翌年、下関条約が結ばれた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 23),
+  ('a58e959a-83a2-5811-b0da-46bb2105bb2d', 'ai/hist-sogo/modern-16', '9e413163-1886-5538-98c0-bc19656083a5', '1895年 下関条約', '1895ねんしものせきじょうやく', '清が朝鮮の独立を認め、遼東半島・台湾などを日本に譲った講和条約', '直後に三国干渉で遼東半島を返還した。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 24),
+  ('d9406eb1-48d3-533b-9230-a911fbe9ceb3', 'ai/hist-sogo/modern-17', '9e413163-1886-5538-98c0-bc19656083a5', '1902年 日英同盟', '1902ねんにちえいどうめい', 'ロシアの南下に対抗するため、日本とイギリスが結んだ同盟', '1923年に解消された。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('1a7b6076-519e-53ea-847f-f06f185a6ac7', 'ai/hist-sogo/modern-18', '9e413163-1886-5538-98c0-bc19656083a5', '1904年 日露戦争', '1904ねんにちろせんそう', '韓国や満州をめぐって、日本とロシアが戦った戦争', '翌年、ポーツマス条約が結ばれた。', 'romaji', 3,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('9e9a9188-5898-53d1-a32e-924bccfe740a', 'ai/hist-sogo/modern-19', '9e413163-1886-5538-98c0-bc19656083a5', '1905年 ポーツマス条約', '1905ねんぽーつますじょうやく', 'アメリカの仲介で結ばれた、日本とロシアの講和条約', '賠償金が得られず、日比谷焼き打ち事件が起きた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('cd3b8955-5d8c-51ce-b1c6-ea82564ff975', 'ai/hist-sogo/modern-20', '9e413163-1886-5538-98c0-bc19656083a5', '1910年 韓国併合', '1910ねんかんこくへいごう', '日本が大韓帝国を併合し、朝鮮総督府を置いた', '1945年まで植民地支配が続いた。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('0714770e-2a82-51c8-98a5-9e75c78f9d24', 'ai/hist-sogo/modern-21', '9e413163-1886-5538-98c0-bc19656083a5', '1911年 辛亥革命', '1911ねんしんがいかくめい', '武昌での蜂起から始まり、翌年に清が倒れた革命', '1912年に孫文を臨時大総統とする中華民国が成立した。', 'romaji', 4,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 29),
+  ('8f91cf6c-e6cf-520a-aff8-a1292a8e6f4d', 'ai/hist-sogo/modern-22', '9e413163-1886-5538-98c0-bc19656083a5', '産業革命で機械による大量生産が始まったため、原料と市場を求めて欧米諸国が海外へ進出した。', 'さんぎょうかくめいできかいによるたいりょうせいさんがはじまったため、げんりょうとしじょうをもとめておうべいしょこくがかいがいへしんしゅつした。', '産業革命が欧米諸国の海外進出につながった理由', '原因と結果を「ため」でつなぐ。', 'romaji', 5,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["大量生産","原料","市場"]}'::jsonb, 30),
+  ('a9e08ab4-5867-5f43-8e5f-d4042a50e317', 'ai/hist-sogo/modern-23', '9e413163-1886-5538-98c0-bc19656083a5', '関税自主権がなかったため、日本は輸入品に自由に関税をかけられず、国内の産業を守りにくかった。', 'かんぜいじしゅけんがなかったため、にほんはゆにゅうひんにじゆうにかんぜいをかけられず、こくないのさんぎょうをまもりにくかった。', '関税自主権がないことで日本が困った理由', '何ができず、その結果どうなったかまで書く。', 'romaji', 5,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["関税自主権","輸入品","産業"]}'::jsonb, 31),
+  ('5272efb2-853f-5f56-81ff-360d2b3567a7', 'ai/hist-sogo/modern-24', '9e413163-1886-5538-98c0-bc19656083a5', '国民国家とは、国境で区切られた領域に住む人々が、一つの国民としてまとまる国家である。', 'こくみんこっかとは、こっきょうでくぎられたりょういきにすむひとびとが、ひとつのこくみんとしてまとまるこっかである。', '国民国家とは何か', '「〇〇とは、△△である。」の形で定義する。', 'romaji', 5,
+   'hist-sogo.modern', '歴史総合 > 近代化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["国境","国民"]}'::jsonb, 32),
+  ('013def01-b645-58eb-b77a-d95f2535e8ad', 'ai/hist-sogo/mass-01', '9e413163-1886-5538-98c0-bc19656083a5', '1914年 第一次世界大戦', '1914ねんだいいちじせかいたいせん', 'サラエボ事件をきっかけに始まった、ヨーロッパを中心とする大戦争', '国の力をすべて注ぐ総力戦となった。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 33),
+  ('7efc6ee4-468c-51ab-8991-b0ca6a503360', 'ai/hist-sogo/mass-02', '9e413163-1886-5538-98c0-bc19656083a5', '1917年 ロシア革命', '1917ねんろしあかくめい', 'レーニンらの指導で、世界で初めての社会主義政権が生まれた', '1922年にソヴィエト社会主義共和国連邦が成立した。', 'romaji', 3,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 34),
+  ('c305c6cc-868e-54ed-96f5-f0eef064b9c0', 'ai/hist-sogo/mass-03', '9e413163-1886-5538-98c0-bc19656083a5', '1919年 ヴェルサイユ条約', '1919ねんゔぇるさいゆじょうやく', 'パリ講和会議で結ばれた、連合国とドイツの講和条約', 'ドイツは植民地を失い、巨額の賠償金を課された。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 35),
+  ('3df2b435-ce32-58a0-883c-867a4992ba38', 'ai/hist-sogo/mass-04', '9e413163-1886-5538-98c0-bc19656083a5', '1920年 国際連盟の発足', '1920ねんこくさいれんめいのほっそく', 'アメリカのウィルソン大統領の提案をもとに、最初の国際平和機構ができた', '提案したアメリカは加盟しなかった。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 36),
+  ('1af47959-6e76-5fb9-bfaa-dcec72a8d6d7', 'ai/hist-sogo/mass-05', '9e413163-1886-5538-98c0-bc19656083a5', '1925年 普通選挙法', '1925ねんふつうせんきょほう', '満25歳以上のすべての男性に選挙権を認めた法律が成立した', '同じ年に治安維持法も成立した。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 37),
+  ('149ccddf-5c49-5ed0-b3a9-42f5dfb797b8', 'ai/hist-sogo/mass-06', '9e413163-1886-5538-98c0-bc19656083a5', '1929年 世界恐慌', '1929ねんせかいきょうこう', 'ニューヨークの株式市場での株価の暴落から始まった世界的な不況', '各国はニューディール政策やブロック経済で対応した。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 38),
+  ('ce4417c8-de3a-503f-9dcd-a8df1b50d87d', 'ai/hist-sogo/mass-07', '9e413163-1886-5538-98c0-bc19656083a5', '1931年 満州事変', '1931ねんまんしゅうじへん', '柳条湖での鉄道爆破事件をきっかけに、関東軍が軍事行動を起こした', '翌年に満州国が建国された。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 39),
+  ('f5387ded-c84f-55a2-87d0-39f8fe20a3c6', 'ai/hist-sogo/mass-08', '9e413163-1886-5538-98c0-bc19656083a5', '1937年 日中戦争', '1937ねんにっちゅうせんそう', '盧溝橋事件をきっかけに、日本と中国の全面的な戦争が始まった', '長期戦となり、国家総動員法が制定された。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 40),
+  ('468c1e75-1bf1-51c0-94ae-c13006f9aeab', 'ai/hist-sogo/mass-09', '9e413163-1886-5538-98c0-bc19656083a5', '1939年 第二次世界大戦', '1939ねんだいにじせかいたいせん', 'ドイツのポーランド侵攻をきっかけに始まった世界規模の戦争', 'イギリス・フランスがドイツに宣戦した。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 41),
+  ('fa258060-e854-5e64-a0d7-f128d61b3d70', 'ai/hist-sogo/mass-10', '9e413163-1886-5538-98c0-bc19656083a5', '1941年 太平洋戦争', '1941ねんたいへいようせんそう', '日本軍のハワイ真珠湾への攻撃やマレー半島への上陸で始まった戦争', '1945年8月、日本はポツダム宣言を受け入れた。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 42),
+  ('85a2da43-b3a0-5ba1-9e83-ea5e5ee928e7', 'ai/hist-sogo/mass-11', '9e413163-1886-5538-98c0-bc19656083a5', '1945年 国際連合の発足', '1945ねんこくさいれんごうのほっそく', '安全保障理事会を中心に、世界の平和を守ることをめざす国際機構ができた', '本部はニューヨークに置かれた。', 'romaji', 4,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 43),
+  ('36789801-410e-5d0c-8986-a8beb5dc93e0', 'ai/hist-sogo/mass-12', '9e413163-1886-5538-98c0-bc19656083a5', '第一次世界大戦は国の力をすべて注ぐ総力戦となったため、女性の社会進出が進み、参政権の拡大につながった。', 'だいいちじせかいたいせんはくにのちからをすべてそそぐそうりょくせんとなったため、じょせいのしゃかいしんしゅつがすすみ、さんせいけんのかくだいにつながった。', '第一次世界大戦が女性の社会進出につながった理由', '総力戦とはどのような戦争かを入れて書く。', 'romaji', 5,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["総力戦","女性","参政権"]}'::jsonb, 44),
+  ('fc33383d-9d83-5ebd-95db-09dc5ec6979d', 'ai/hist-sogo/mass-13', '9e413163-1886-5538-98c0-bc19656083a5', '世界恐慌に対して各国がブロック経済をとったため、ほかの国との貿易が減り、国どうしの対立が深まった。', 'せかいきょうこうにたいしてかっこくがぶろっくけいざいをとったため、ほかのくにとのぼうえきがへり、くにどうしのたいりつがふかまった。', '世界恐慌のあと国どうしの対立が深まった理由', '原因と結果を「ため」でつなぐ。', 'romaji', 5,
+   'hist-sogo.mass', '歴史総合 > 国際秩序の変化や大衆化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["世界恐慌","ブロック経済","対立"]}'::jsonb, 45),
+  ('780f3976-7ccd-5ce5-a94a-b8175de49a03', 'ai/hist-sogo/global-01', '9e413163-1886-5538-98c0-bc19656083a5', '1950年 朝鮮戦争', '1950ねんちょうせんせんそう', '北朝鮮が韓国に侵攻して始まった戦争', '日本では特需景気が起こった。1953年に休戦協定が結ばれた。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 46),
+  ('c4b8c7f0-f4e9-5756-b300-b244c2ca9e3f', 'ai/hist-sogo/global-02', '9e413163-1886-5538-98c0-bc19656083a5', '1955年 アジア・アフリカ会議', '1955ねんあじあ・あふりかかいぎ', 'インドネシアのバンドンで開かれ、平和十原則が採択された', '第三世界の国々が結びつきを強めた。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 47),
+  ('bf52444c-4b37-5f99-bb59-d1764124c347', 'ai/hist-sogo/global-03', '9e413163-1886-5538-98c0-bc19656083a5', '1956年 日ソ共同宣言', '1956ねんにっそきょうどうせんげん', 'ソ連との国交が回復し、日本の国際連合加盟につながった', '平和条約は今も結ばれていない。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 48),
+  ('d28d94d1-8542-5f01-9c93-ab4edfd86c19', 'ai/hist-sogo/global-04', '9e413163-1886-5538-98c0-bc19656083a5', '1962年 キューバ危機', '1962ねんきゅーばきき', 'ソ連のミサイル基地の建設をめぐり、米ソが核戦争の寸前まで対立した', 'その後、米ソの首脳を結ぶ直通の通信線が設けられた。', 'romaji', 3,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 49),
+  ('4cb3f7ce-8cac-5e3f-af1a-12ec2b038264', 'ai/hist-sogo/global-05', '9e413163-1886-5538-98c0-bc19656083a5', '1965年 日韓基本条約', '1965ねんにっかんきほんじょうやく', '日本と大韓民国の国交が正常化した', '韓国政府を朝鮮半島の唯一の合法的な政府とした。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 50),
+  ('aeec8031-9353-5963-a92e-28e4c6db3ac6', 'ai/hist-sogo/global-06', '9e413163-1886-5538-98c0-bc19656083a5', '1972年 沖縄返還', '1972ねんおきなわへんかん', 'アメリカの施政権下にあった沖縄が日本に復帰した', 'アメリカ軍の基地は残された。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 51),
+  ('7c2be490-48ac-54c6-9eae-5a30c5a6b21e', 'ai/hist-sogo/global-07', '9e413163-1886-5538-98c0-bc19656083a5', '1972年 日中共同声明', '1972ねんにっちゅうきょうどうせいめい', '田中角栄首相が訪中し、中華人民共和国との国交が正常化した', '1978年に日中平和友好条約が結ばれた。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 52),
+  ('92607d33-6c9f-5867-aa71-4c9133e4f6a5', 'ai/hist-sogo/global-08', '9e413163-1886-5538-98c0-bc19656083a5', '1973年 石油危機', '1973ねんせきゆきき', '第四次中東戦争をきっかけに原油の価格が大きく上がった', '日本の高度経済成長が終わるきっかけとなった。', 'romaji', 3,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 53),
+  ('f213d64b-0e0b-510f-827e-4a57294f82e2', 'ai/hist-sogo/global-09', '9e413163-1886-5538-98c0-bc19656083a5', '1989年 ベルリンの壁の崩壊', '1989ねんべるりんのかべのほうかい', '東西に分かれていた都市を隔てる壁が、市民によって壊された', '翌1990年に東西ドイツが統一された。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 54),
+  ('3b1df7f4-9571-5b3f-986f-6c5827a2c358', 'ai/hist-sogo/global-10', '9e413163-1886-5538-98c0-bc19656083a5', '1989年 マルタ会談', '1989ねんまるたかいだん', '米ソの首脳が地中海の島で会談し、冷戦の終結を宣言した', 'ブッシュ大統領とゴルバチョフ書記長が会談した。', 'romaji', 3,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 55),
+  ('30318662-ec41-5000-a558-69d5687437c9', 'ai/hist-sogo/global-11', '9e413163-1886-5538-98c0-bc19656083a5', '1991年 ソ連の解体', '1991ねんそれんのかいたい', 'ロシアなど15の共和国に分かれ、世界最初の社会主義国家が消滅した', '独立国家共同体（CIS）がつくられた。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 56),
+  ('b270a5a0-f87b-5496-b41d-7d6f35f945c2', 'ai/hist-sogo/global-12', '9e413163-1886-5538-98c0-bc19656083a5', '1993年 ヨーロッパ連合の発足', '1993ねんよーろっぱれんごうのほっそく', 'マーストリヒト条約の発効によって、ヨーロッパの統合を進める組織ができた', '1999年に共通通貨ユーロが導入された。', 'romaji', 4,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 57),
+  ('502945ca-720b-5837-805b-caa05a3ee88e', 'ai/hist-sogo/global-13', '9e413163-1886-5538-98c0-bc19656083a5', '2015年 持続可能な開発目標の採択', '2015ねんじぞくかのうなかいはつもくひょうのさいたく', '国連で、2030年までに達成をめざす17の目標が採択された', 'SDGs ともいう。', 'romaji', 5,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'year', 'review', 'ai_draft', null, '{}'::jsonb, 58),
+  ('38ebccc7-6acd-5a76-937b-b045aa13a7e4', 'ai/hist-sogo/global-14', '9e413163-1886-5538-98c0-bc19656083a5', '冷戦では、アメリカが資本主義の陣営を率いたのに対し、ソ連は社会主義の陣営を率いた。', 'れいせんでは、あめりかがしほんしゅぎのじんえいをひきいたのにたいし、それんはしゃかいしゅぎのじんえいをひきいた。', '冷戦の二つの陣営を比べる', '「Aは〜のに対し、Bは〜」で違いをはっきりさせる。', 'romaji', 5,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"compare","keywords":["資本主義","社会主義"]}'::jsonb, 59),
+  ('c0311bc8-bb0d-5ad2-9920-966c8293c24b', 'ai/hist-sogo/global-15', '9e413163-1886-5538-98c0-bc19656083a5', 'グローバル化とは、人やもの、お金、情報が国境をこえて地球規模で行き交うようになることである。', 'ぐろーばるかとは、ひとやもの、おかね、じょうほうがこっきょうをこえてちきゅうきぼでいきかうようになることである。', 'グローバル化とは何か', '何が、どのように動くのかを書く。', 'romaji', 5,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["国境","地球規模"]}'::jsonb, 60),
+  ('5ea0a2a3-04cf-5f5b-a75c-16629f2de855', 'ai/hist-sogo/global-16', '9e413163-1886-5538-98c0-bc19656083a5', '高度経済成長で工業化が急速に進んだため、各地で公害が深刻な問題となった。', 'こうどけいざいせいちょうでこうぎょうかがきゅうそくにすすんだため、かくちでこうがいがしんこくなもんだいとなった。', '高度経済成長の時期に公害が深刻になった理由', '原因と結果を「ため」でつなぐ。', 'romaji', 5,
+   'hist-sogo.global', '歴史総合 > グローバル化と私たち', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["高度経済成長","公害"]}'::jsonb, 61)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = '9e413163-1886-5538-98c0-bc19656083a5' and status <> 'suspended' and id not in ('9a38cd8a-0ba8-5a24-91ee-dbc1d0e4fb47', 'c3fcf894-0484-57eb-9361-295f40275b00', '9314d383-7487-5f6d-8ea3-7ddf1a39230d', 'fe48c596-3e84-5312-b46e-7a42ffbcc265', '63a31a86-8e96-5f20-a98a-99ae8daf328f', '7dbe3192-86b1-570e-815f-c030e83b00c5', 'd13fbda2-a831-58a5-88bb-4079a38508ef', '59c22ab0-fd1d-547a-bf92-1257b7c6a3bf', '9e0a2fb9-4cf4-5bf5-b21c-a6e9d9e93d76', '5141b8e4-8a75-5605-914c-28374cd3b865', 'd898817b-2300-5abb-b8d2-5856c4a46a99', '2f79ad10-d04d-532f-bdf8-475d643b9204', '45d18126-3fd1-527b-925e-3da2c82f5980', '961e0c43-9435-55f8-b2f5-bbbc691feb77', 'cde4cf2a-f70e-54ce-9a56-c1e447319a8d', 'd83f90ba-f7cc-5bbf-821d-257aab30670e', '7f33db69-5167-58a8-9b18-9d5c13af66f8', 'b6796a1d-642b-53ca-9425-9c44f6e7bfec', 'bac798cb-8987-59fb-925e-1c843152d4de', '01ca2681-467d-5583-8336-e05ab1335e01', '4388b54e-9b65-5919-9c95-d92479b6077c', '2af868b1-2a03-52ed-9c10-c687359827a0', 'b735918b-9c4d-553c-bdad-ff552b04137c', '58736b67-e9e8-519c-b282-e6b196c0313c', 'a58e959a-83a2-5811-b0da-46bb2105bb2d', 'd9406eb1-48d3-533b-9230-a911fbe9ceb3', '1a7b6076-519e-53ea-847f-f06f185a6ac7', '9e9a9188-5898-53d1-a32e-924bccfe740a', 'cd3b8955-5d8c-51ce-b1c6-ea82564ff975', '0714770e-2a82-51c8-98a5-9e75c78f9d24', '8f91cf6c-e6cf-520a-aff8-a1292a8e6f4d', 'a9e08ab4-5867-5f43-8e5f-d4042a50e317', '5272efb2-853f-5f56-81ff-360d2b3567a7', '013def01-b645-58eb-b77a-d95f2535e8ad', '7efc6ee4-468c-51ab-8991-b0ca6a503360', 'c305c6cc-868e-54ed-96f5-f0eef064b9c0', '3df2b435-ce32-58a0-883c-867a4992ba38', '1af47959-6e76-5fb9-bfaa-dcec72a8d6d7', '149ccddf-5c49-5ed0-b3a9-42f5dfb797b8', 'ce4417c8-de3a-503f-9dcd-a8df1b50d87d', 'f5387ded-c84f-55a2-87d0-39f8fe20a3c6', '468c1e75-1bf1-51c0-94ae-c13006f9aeab', 'fa258060-e854-5e64-a0d7-f128d61b3d70', '85a2da43-b3a0-5ba1-9e83-ea5e5ee928e7', '36789801-410e-5d0c-8986-a8beb5dc93e0', 'fc33383d-9d83-5ebd-95db-09dc5ec6979d', '780f3976-7ccd-5ce5-a94a-b8175de49a03', 'c4b8c7f0-f4e9-5756-b300-b244c2ca9e3f', 'bf52444c-4b37-5f99-bb59-d1764124c347', 'd28d94d1-8542-5f01-9c93-ab4edfd86c19', '4cb3f7ce-8cac-5e3f-af1a-12ec2b038264', 'aeec8031-9353-5963-a92e-28e4c6db3ac6', '7c2be490-48ac-54c6-9eae-5a30c5a6b21e', '92607d33-6c9f-5867-aa71-4c9133e4f6a5', 'f213d64b-0e0b-510f-827e-4a57294f82e2', '3b1df7f4-9571-5b3f-986f-6c5827a2c358', '30318662-ec41-5000-a558-69d5687437c9', 'b270a5a0-f87b-5496-b41d-7d6f35f945c2', '502945ca-720b-5837-805b-caa05a3ee88e', '38ebccc7-6acd-5a76-937b-b045aa13a7e4', 'c0311bc8-bb0d-5ad2-9920-966c8293c24b', '5ea0a2a3-04cf-5f5b-a75c-16629f2de855');
+
+-- 情報I 用語・説明文（AI 下書き）（62問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('c9985397-0a96-5703-a2d4-c1b70387a5f7', 'info', '情報I 用語・説明文（AI 下書き）', '情報Iの単元ごとの用語と、説明の型に沿った説明文。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('7933d79a-a930-519d-8f8c-6fb7716bbc4b', 'ai/info-1/society-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '残存性', 'ざんぞんせい', '情報は人に伝えても、元の持ち主の手元から消えずに残るという特性', '物は渡すと手元から無くなるが、情報は無くならない。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('006233de-26d0-55b7-979d-d0850e71677b', 'ai/info-1/society-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '複製性', 'ふくせいせい', '情報は簡単に、ほとんど劣化させずにコピーできるという特性', 'デジタルの情報では特に複製が容易になる。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('d95593b3-d452-5fba-aae8-00651e7b0e34', 'ai/info-1/society-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '伝播性', 'でんぱせい', '情報は短い時間で広い範囲に伝わるという特性', 'インターネットによって、伝わる速さと範囲が大きくなった。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('a00e4bc9-f822-517c-8ec5-ed80c2435ebf', 'ai/info-1/society-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'メディアリテラシー', 'めでぃありてらしー', 'メディアから得た情報を主体的に読み解き、批判的に評価して活用する能力', '発信者の意図や情報の根拠を確かめる姿勢が大切。', 'romaji', 3,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('1b5b00d0-8d23-5ef2-bc0a-9a0c465a3748', 'ai/info-1/society-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '一次情報', 'いちじじょうほう', '自分で直接見聞きしたり、調査・実験したりして得た情報', '他人がまとめた情報（二次情報）より、元の情報に近い。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('87a9050d-78a7-5221-81d2-aec87f7e490e', 'ai/info-1/society-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'クロスチェック', 'くろすちぇっく', '複数の情報源を照らし合わせて、情報が正しいかを確かめること', '一つの情報源だけを信じないようにする。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('fa84fa6f-4682-594c-949a-01823b48c8df', 'ai/info-1/society-07', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ブレーンストーミング', 'ぶれーんすとーみんぐ', '批判をせず、量を重視して自由にアイデアを出し合う発想法', '他人のアイデアに便乗して発展させてもよい。', 'romaji', 3,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('7ce1dafe-60d4-5cfc-bafc-2276f93af57d', 'ai/info-1/society-08', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'KJ法', 'けーじぇーほう', 'アイデアをカードに書き出し、似たものどうしをグループにまとめて整理する方法', '考案者の川喜田二郎の頭文字から名付けられた。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('0f1da14e-4f6f-5953-8225-460518abee8a', 'ai/info-1/society-09', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'PDCAサイクル', 'ぴーでぃーしーえーさいくる', '計画・実行・評価・改善を繰り返して、活動を少しずつ良くしていく手法', 'Plan・Do・Check・Action の頭文字。', 'romaji', 3,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('4e260e94-58b4-50a7-86af-3d5a5b098107', 'ai/info-1/society-10', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'トレードオフ', 'とれーどおふ', '一方を良くすると、もう一方が悪くなるという関係', '例: 画質を上げるとデータ量が増える。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('1bd92e69-bda0-507d-954c-7691f41fe714', 'ai/info-1/society-11', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ソーシャルメディア', 'そーしゃるめでぃあ', '利用者どうしが情報を発信・共有し、交流できるメディア', 'SNS・動画共有サイト・ブログなど。', 'romaji', 3,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('43f2753b-0c38-5289-8397-0854c643cd9e', 'ai/info-1/society-12', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '人工知能', 'じんこうちのう', '学習・推論・判断など、人間の知的な働きをコンピュータで実現する技術', 'AI（Artificial Intelligence）ともいう。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('c4029624-185b-5185-9f8f-156ea81969c0', 'ai/info-1/society-13', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'IoT', 'あいおーてぃー', '家電や機械など、さまざまなモノがインターネットにつながって情報をやりとりするしくみ', 'Internet of Things（モノのインターネット）の略。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('93646d65-b018-5af3-9091-94f31d27abdf', 'ai/info-1/society-14', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '問題解決では、まず問題を明確にし、次に情報を集めて解決策を考えて実行し、最後に結果を評価して改善する。', 'もんだいかいけつでは、まずもんだいをめいかくにし、つぎにじょうほうをあつめてかいけつさくをかんがえてじっこうし、さいごにけっかをひょうかしてかいぜんする。', '問題解決の手順を説明する', '「まず・次に・最後に」で順序をはっきりさせる。', 'romaji', 5,
+   'info-1.society', '情報I > 情報社会の問題解決', 'explain', 'review', 'ai_draft', null, '{"template":"procedure","keywords":["明確","解決策","評価","改善"]}'::jsonb, 13),
+  ('48b6264c-a186-52c8-9bac-1e8071098632', 'ai/info-1/law-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '著作者人格権', 'ちょさくしゃじんかくけん', '公表権・氏名表示権・同一性保持権からなる、著作者の人格的な利益を守る権利', '他人に譲渡することはできない。', 'romaji', 3,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('423869f7-fc9c-59bc-9a15-fd4a743aac05', 'ai/info-1/law-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '著作隣接権', 'ちょさくりんせつけん', '実演家・レコード製作者・放送事業者などに認められる権利', '著作物を伝える役割を果たす人を保護する。', 'romaji', 3,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('2fb5f173-9a84-52cb-ad4e-9be2b8e53a71', 'ai/info-1/law-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '実用新案権', 'じつようしんあんけん', '物品の形状や構造などに関する考案を保護する権利', '産業財産権の一つ。存続期間は出願から10年。', 'romaji', 3,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('87204b37-a108-53e7-beb2-23c05ea0cdee', 'ai/info-1/law-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '意匠権', 'いしょうけん', '製品の形・模様・色などのデザインを保護する権利', '産業財産権の一つ。存続期間は出願から25年。', 'romaji', 2,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('4145cd05-87b4-50a5-93a1-383214f32d3b', 'ai/info-1/law-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'パブリシティ権', 'ぱぶりしてぃけん', '有名人の氏名や肖像がもつ、客を引きつける経済的な価値を守る権利', '肖像権の一部として考えられることが多い。', 'romaji', 2,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('b5b4b579-4bf0-56cb-a290-ed86de9edc85', 'ai/info-1/law-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '情報は複製が簡単なため、著作物を無断でコピーして配布すると、権利の侵害が一気に広がりやすい。', 'じょうほうはふくせいがかんたんなため、ちょさくぶつをむだんでこぴーしてはいふすると、けんりのしんがいがいっきにひろがりやすい。', '著作物を無断でコピーすると問題が大きくなりやすい理由', '原因（複製が簡単）と結果（侵害が広がる）を「ため」でつなぐ。', 'romaji', 5,
+   'info-1.law', '情報I > 情報社会と法', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["複製","無断","侵害"]}'::jsonb, 19),
+  ('3bf9ebdf-f5eb-594e-ac74-e4bcd498f5fb', 'ai/info-1/digital-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '量子化ビット数', 'りょうしかびっとすう', '標本化した値を何段階で表すかを、ビットの数で表したもの', 'ビット数が大きいほど元の波に近くなるが、データ量は増える。', 'romaji', 3,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('407b3168-15f8-5819-82e7-8aebdce82222', 'ai/info-1/digital-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '可逆圧縮', 'かぎゃくあっしゅく', '圧縮したデータを、元のデータに完全に戻すことができる圧縮', '文書やプログラムの圧縮に使う。例: ZIP、PNG。', 'romaji', 3,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('12de8703-d5ef-5130-9eeb-2b32f17b7577', 'ai/info-1/digital-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '非可逆圧縮', 'ひかぎゃくあっしゅく', '元のデータに完全には戻せないが、データ量を大きく減らせる圧縮', '画像・音声・動画で使う。例: JPEG、MP3。', 'romaji', 3,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('9961856a-588c-56d3-890a-05c956d4a64a', 'ai/info-1/digital-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '標本化とは、連続したアナログの波を一定の時間間隔で区切り、その時点の値を取り出すことである。', 'ひょうほんかとは、れんぞくしたあなろぐのなみをいっていのじかんかんかくでくぎり、そのじてんのあたいをとりだすことである。', '標本化とは何か', '「〇〇とは、△△である。」の形で定義する。', 'romaji', 5,
+   'info-1.digital', '情報I > 情報のデジタル化', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["一定の時間間隔","値"]}'::jsonb, 23),
+  ('27a6f130-6f0f-5f55-82b4-bd54c213a510', 'ai/info-1/digital-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '可逆圧縮は元のデータに完全に戻せるのに対し、非可逆圧縮は完全には戻せないがデータ量を大きく減らせる。', 'かぎゃくあっしゅくはもとのでーたにかんぜんにもどせるのにたいし、ひかぎゃくあっしゅくはかんぜんにはもどせないがでーたりょうをおおきくへらせる。', '可逆圧縮と非可逆圧縮を比べる', '「Aは〜のに対し、Bは〜」で違いをはっきりさせる。', 'romaji', 5,
+   'info-1.digital', '情報I > 情報のデジタル化', 'explain', 'review', 'ai_draft', null, '{"template":"compare","keywords":["元のデータ","完全","データ量"]}'::jsonb, 24),
+  ('988f712f-2a8b-5ad5-9b44-3b05eb239998', 'ai/info-1/infodesign-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'アフォーダンス', 'あふぉーだんす', '物の形や見た目が、その使い方を人に自然に示していること', '例: 取っ手の形を見ると「引く」と分かる。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('b3c58c95-52df-577c-a557-493eba21891f', 'ai/info-1/infodesign-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'カラーユニバーサルデザイン', 'からーゆにばーさるでざいん', '色の見え方が異なる人にも情報が正しく伝わるように、配色や表示を工夫すること', '色だけでなく、形や文字でも区別できるようにする。', 'romaji', 3,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('6232dab8-2495-59d1-a5ca-98790186fedd', 'ai/info-1/infodesign-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'インフォグラフィックス', 'いんふぉぐらふぃっくす', '情報やデータを、図・イラスト・グラフなどを使って視覚的に表したもの', 'ひと目で内容が伝わるようにする。', 'romaji', 3,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('f9f8be19-394c-5264-9f78-1270f7afb664', 'ai/info-1/infodesign-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ペルソナ', 'ぺるそな', '製品やサービスの典型的な利用者像を、具体的な一人の人物として設定したもの', '誰のためのデザインかをはっきりさせる。', 'romaji', 1,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('c9ff382c-303a-5cff-b61d-d1809bfd0fc0', 'ai/info-1/infodesign-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'プロトタイプ', 'ぷろとたいぷ', '本番の前に、使い勝手や見た目を確かめるためにつくる試作品', '試して改善することを繰り返す。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 29),
+  ('c3912e0a-0045-50b3-9bcc-66a315c92da3', 'ai/info-1/infodesign-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'コントラスト', 'こんとらすと', '文字と背景などの明るさや色の差。大きいほど読みやすくなる', '見やすさ（アクセシビリティ）に関わる。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 30),
+  ('f284791f-0804-511b-bf51-04f77735d634', 'ai/info-1/infodesign-07', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ユニバーサルデザインとは、年齢や障害の有無などにかかわらず、だれもが使いやすいように工夫したデザインである。', 'ゆにばーさるでざいんとは、ねんれいやしょうがいのうむなどにかかわらず、だれもがつかいやすいようにくふうしたでざいんである。', 'ユニバーサルデザインとは何か', '誰にとっての使いやすさかまで書く。', 'romaji', 5,
+   'info-1.infodesign', '情報I > 情報デザイン', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["年齢","障害","だれもが"]}'::jsonb, 31),
+  ('82dcb58f-a271-5101-ad81-9e2339fe06f1', 'ai/info-1/computer-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '演算装置', 'えんざんそうち', '計算や比較などの処理を行う装置', '制御装置とともに CPU を構成する。', 'romaji', 2,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 32),
+  ('f63df661-c734-5dff-8f26-22faa399bb13', 'ai/info-1/computer-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '制御装置', 'せいぎょそうち', '命令を解読して、ほかの装置に動作の指示を出す装置', '演算装置とともに CPU を構成する。', 'romaji', 2,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 33),
+  ('b87efecb-59b4-5b66-9c9d-4577ffc79925', 'ai/info-1/computer-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '出力装置', 'しゅつりょくそうち', '処理した結果を、人に分かる形で外に出す装置', 'ディスプレイ・プリンタ・スピーカーなど。', 'romaji', 3,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 34),
+  ('816b5c28-ea81-5ee3-bc06-2af6d8fb94df', 'ai/info-1/computer-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '排他的論理和', 'はいたてきろんりわ', '2つの入力が異なるときだけ1を出力する論理演算', 'XOR ともいう。', 'romaji', 3,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 35),
+  ('ffab4a8c-ea56-57dd-89fd-3a0ad3529d5c', 'ai/info-1/computer-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '半加算器', 'はんかさんき', '2進数1桁どうしを足して、和と桁上がりを出力する回路', '論理積と排他的論理和の回路を組み合わせてつくる。', 'romaji', 2,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 36),
+  ('8395470b-dfda-5f7e-b6c7-834773662af9', 'ai/info-1/computer-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '浮動小数点数', 'ふどうしょうすうてんすう', '実数を、仮数部と指数部に分けて表す表し方', 'とても大きい数や小さい数を表せるが、誤差が出ることがある。', 'romaji', 3,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 37),
+  ('04f61ca9-c5b5-52f3-bf33-b06636b8918f', 'ai/info-1/computer-07', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '機械語', 'きかいご', 'CPUが直接読み取って実行できる、0と1で表された命令', 'プログラミング言語で書いたプログラムは機械語に変換して実行する。', 'romaji', 1,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 38),
+  ('097392ad-ca4d-502b-a8b7-37fbcab4fab6', 'ai/info-1/computer-08', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'CPUとは、主記憶装置からプログラムの命令を読み込んで解読し、計算や制御を行う装置である。', 'しーぴーゆーとは、しゅきおくそうちからぷろぐらむのめいれいをよみこんでかいどくし、けいさんやせいぎょをおこなうそうちである。', 'CPUとは何か', '何をする装置かを、命令の流れに沿って書く。', 'romaji', 5,
+   'info-1.computer', '情報I > コンピュータの仕組み', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["命令","解読","制御"]}'::jsonb, 39),
+  ('9b13798f-b205-5261-8515-ea66bb3cab75', 'ai/info-1/algorithm-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'バブルソート', 'ばぶるそーと', '隣り合う値を比べて、順序が逆なら入れ替えることを繰り返す整列の方法', '大きい値が泡のように端へ移っていくことから名付けられた。', 'romaji', 2,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 40),
+  ('2d32204c-b5b2-5021-a4bf-64e6ab4f8c6f', 'ai/info-1/algorithm-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '計算量', 'けいさんりょう', 'アルゴリズムの処理の手間が、データの量に対してどのくらい増えるかを表したもの', '線形探索より二分探索のほうが少ない。', 'romaji', 2,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 41),
+  ('ef5055ee-9a88-5982-8647-e5b45251e649', 'ai/info-1/algorithm-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'トレース', 'とれーす', 'プログラムの処理を1行ずつ追って、変数の値の変化を確かめること', 'トレース表に書き出して確かめる。', 'romaji', 1,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 42),
+  ('b47e2b2c-15b8-5a75-b976-1c8f9005dd62', 'ai/info-1/algorithm-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '二分探索では、まず整列したデータの中央の値と比べ、次に探す値がある側へ範囲を半分に絞り、最後に見つかるまでこれを繰り返す。', 'にぶんたんさくでは、まずせいれつしたでーたのちゅうおうのあたいとくらべ、つぎにさがすあたいがあるがわへはんいをはんぶんにしぼり、さいごにみつかるまでこれをくりかえす。', '二分探索の手順を説明する', 'データが整列していることが前提になる。', 'romaji', 5,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'explain', 'review', 'ai_draft', null, '{"template":"procedure","keywords":["整列","中央","半分"]}'::jsonb, 43),
+  ('8699db2d-3037-5c68-a1c6-78a74bb03a29', 'ai/info-1/model-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '静的モデル', 'せいてきもでる', '時間がたっても変化しない対象を表したモデル', '例: 地図・設計図・路線図。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 44),
+  ('311572ed-12db-543e-a097-fee9e3c21d0e', 'ai/info-1/model-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '動的モデル', 'どうてきもでる', '時間の経過とともに変化する対象を表したモデル', '例: 人口の変化や物体の運動のモデル。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 45),
+  ('44981a1c-a90e-57c2-8f3a-035d35cb3956', 'ai/info-1/model-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '物理モデル', 'ぶつりもでる', '実物を拡大・縮小したり、形を似せたりして表したモデル', '例: 模型・風洞実験の模型。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 46),
+  ('b539024c-63df-5f48-aba4-2f629d214f80', 'ai/info-1/model-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '数式モデル', 'すうしきもでる', '対象の性質や要素の関係を、式で表したモデル', '表計算ソフトで計算してシミュレーションできる。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 47),
+  ('1de81ce6-2adb-577b-ba7b-83d463c83c65', 'ai/info-1/model-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '図的モデル', 'ずてきもでる', '対象の要素どうしの関係を、図を使って表したモデル', '例: フローチャート・状態遷移図。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 48),
+  ('75211e77-017e-5bab-9587-330de1168452', 'ai/info-1/model-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'モンテカルロ法', 'もんてかるろほう', '乱数を使った試行を何度も繰り返して、近似的な答えを求める方法', '例: 円周率の近似値を求める。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 49),
+  ('3689b421-4863-5723-b980-6d3910d965e7', 'ai/info-1/model-07', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '待ち行列', 'まちぎょうれつ', '窓口などでサービスを待つ人の列。到着の間隔とサービスの時間からモデル化する', 'レジの台数を決めるときなどに使う。', 'romaji', 2,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 50),
+  ('fd333fa7-9dd4-5165-a839-619b1da59333', 'ai/info-1/model-08', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'シミュレーションとは、モデルを使って現象の変化を試し、その結果を予測することである。', 'しみゅれーしょんとは、もでるをつかってげんしょうのへんかをためし、そのけっかをよそくすることである。', 'シミュレーションとは何か', 'モデルとの関係まで書く。', 'romaji', 5,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["モデル","予測"]}'::jsonb, 51),
+  ('ff419e27-74fd-529e-820f-b93869dc3b05', 'ai/info-1/security-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ソーシャルエンジニアリング', 'そーしゃるえんじにありんぐ', '人の心理のすきや油断につけこんで、パスワードなどを盗み出す手口', '例: 電話で管理者を名乗ってパスワードを聞き出す。', 'romaji', 3,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 52),
+  ('e6e4931c-244a-5e1d-995b-fc3546c58a77', 'ai/info-1/security-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'ランサムウェア', 'らんさむうぇあ', 'ファイルを暗号化して使えなくし、元に戻すことと引き換えに金銭を要求するマルウェア', 'バックアップを取っておくことが対策になる。', 'romaji', 2,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 53),
+  ('bf45dbf5-1b4d-5857-a519-cc8b6af8808d', 'ai/info-1/security-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '生体認証', 'せいたいにんしょう', '指紋・顔・静脈など、体の特徴を使って本人かどうかを確かめる方法', 'バイオメトリクス認証ともいう。', 'romaji', 3,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 54),
+  ('608d80f3-b487-54ec-883c-523ea89c9531', 'ai/info-1/security-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '共通鍵暗号方式は暗号化と復号に同じ鍵を使うのに対し、公開鍵暗号方式は対になる異なる鍵を使う。', 'きょうつうかぎあんごうほうしきはあんごうかとふくごうにおなじかぎをつかうのにたいし、こうかいかぎあんごうほうしきはついになることなるかぎをつかう。', '共通鍵暗号方式と公開鍵暗号方式を比べる', '鍵の使い方の違いに注目する。', 'romaji', 5,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'explain', 'review', 'ai_draft', null, '{"template":"compare","keywords":["同じ鍵","異なる鍵"]}'::jsonb, 55),
+  ('70385a17-079c-5b2c-8f46-97503ff54ba7', 'ai/info-1/security-05', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '回線交換方式は通信中の回線を占有するのに対し、パケット交換方式はデータを分割して回線を共有する。', 'かいせんこうかんほうしきはつうしんちゅうのかいせんをせんゆうするのにたいし、ぱけっとこうかんほうしきはでーたをぶんかつしてかいせんをきょうゆうする。', '回線交換方式とパケット交換方式を比べる', '回線の使い方の違いに注目する。', 'romaji', 5,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'explain', 'review', 'ai_draft', null, '{"template":"compare","keywords":["占有","分割","共有"]}'::jsonb, 56),
+  ('9c51f1df-5934-5596-956c-57762cd890e2', 'ai/info-1/security-06', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'パスワードは使い回すべきではないと考える。なぜなら一つのサービスから漏れると、ほかのサービスにも不正にログインされるおそれがあるからである。', 'ぱすわーどはつかいまわすべきではないとかんがえる。なぜならひとつのさーびすからもれると、ほかのさーびすにもふせいにろぐいんされるおそれがあるからである。', 'パスワードを使い回してよいか、根拠を示して述べる', '主張のあとに「なぜなら〜からである」で根拠を示す。', 'romaji', 5,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'explain', 'review', 'ai_draft', null, '{"template":"evidence","keywords":["使い回す","不正"]}'::jsonb, 57),
+  ('586bad9d-4bef-5b3b-88f8-978623f02628', 'ai/info-1/data-01', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '標準偏差', 'ひょうじゅんへんさ', '分散の正の平方根。データの散らばりを、元のデータと同じ単位で表す', '値が大きいほど、平均値のまわりに広く散らばっている。', 'romaji', 3,
+   'info-1.data', '情報I > データの活用', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 58),
+  ('e221aef6-0a96-5452-9b32-071b95f8f4fb', 'ai/info-1/data-02', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', 'クロス集計', 'くろすしゅうけい', '2つ以上の項目を組み合わせて、データを表に集計すること', '例: 学年ごと・男女ごとの回答の数。', 'romaji', 2,
+   'info-1.data', '情報I > データの活用', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 59),
+  ('ed04bab0-b1b5-5d59-8c6e-138f478a1b31', 'ai/info-1/data-03', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '欠損値', 'けっそんち', '調査や測定で、値が記録されていないデータ', '分析の前に、除くか補うかを決める。', 'romaji', 2,
+   'info-1.data', '情報I > データの活用', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 60),
+  ('6e6ba462-e757-5144-aa36-ca95d2e1832b', 'ai/info-1/data-04', 'c9985397-0a96-5703-a2d4-c1b70387a5f7', '相関があっても因果関係があるとは限らないため、ほかの要因が影響していないかを確かめる必要がある。', 'そうかんがあってもいんがかんけいがあるとはかぎらないため、ほかのよういんがえいきょうしていないかをたしかめるひつようがある。', '相関関係を見つけたときに注意すること', '相関と因果の違いを押さえる。', 'romaji', 5,
+   'info-1.data', '情報I > データの活用', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["相関","因果関係","要因"]}'::jsonb, 61)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = 'c9985397-0a96-5703-a2d4-c1b70387a5f7' and status <> 'suspended' and id not in ('7933d79a-a930-519d-8f8c-6fb7716bbc4b', '006233de-26d0-55b7-979d-d0850e71677b', 'd95593b3-d452-5fba-aae8-00651e7b0e34', 'a00e4bc9-f822-517c-8ec5-ed80c2435ebf', '1b5b00d0-8d23-5ef2-bc0a-9a0c465a3748', '87a9050d-78a7-5221-81d2-aec87f7e490e', 'fa84fa6f-4682-594c-949a-01823b48c8df', '7ce1dafe-60d4-5cfc-bafc-2276f93af57d', '0f1da14e-4f6f-5953-8225-460518abee8a', '4e260e94-58b4-50a7-86af-3d5a5b098107', '1bd92e69-bda0-507d-954c-7691f41fe714', '43f2753b-0c38-5289-8397-0854c643cd9e', 'c4029624-185b-5185-9f8f-156ea81969c0', '93646d65-b018-5af3-9091-94f31d27abdf', '48b6264c-a186-52c8-9bac-1e8071098632', '423869f7-fc9c-59bc-9a15-fd4a743aac05', '2fb5f173-9a84-52cb-ad4e-9be2b8e53a71', '87204b37-a108-53e7-beb2-23c05ea0cdee', '4145cd05-87b4-50a5-93a1-383214f32d3b', 'b5b4b579-4bf0-56cb-a290-ed86de9edc85', '3bf9ebdf-f5eb-594e-ac74-e4bcd498f5fb', '407b3168-15f8-5819-82e7-8aebdce82222', '12de8703-d5ef-5130-9eeb-2b32f17b7577', '9961856a-588c-56d3-890a-05c956d4a64a', '27a6f130-6f0f-5f55-82b4-bd54c213a510', '988f712f-2a8b-5ad5-9b44-3b05eb239998', 'b3c58c95-52df-577c-a557-493eba21891f', '6232dab8-2495-59d1-a5ca-98790186fedd', 'f9f8be19-394c-5264-9f78-1270f7afb664', 'c9ff382c-303a-5cff-b61d-d1809bfd0fc0', 'c3912e0a-0045-50b3-9bcc-66a315c92da3', 'f284791f-0804-511b-bf51-04f77735d634', '82dcb58f-a271-5101-ad81-9e2339fe06f1', 'f63df661-c734-5dff-8f26-22faa399bb13', 'b87efecb-59b4-5b66-9c9d-4577ffc79925', '816b5c28-ea81-5ee3-bc06-2af6d8fb94df', 'ffab4a8c-ea56-57dd-89fd-3a0ad3529d5c', '8395470b-dfda-5f7e-b6c7-834773662af9', '04f61ca9-c5b5-52f3-bf33-b06636b8918f', '097392ad-ca4d-502b-a8b7-37fbcab4fab6', '9b13798f-b205-5261-8515-ea66bb3cab75', '2d32204c-b5b2-5021-a4bf-64e6ab4f8c6f', 'ef5055ee-9a88-5982-8647-e5b45251e649', 'b47e2b2c-15b8-5a75-b976-1c8f9005dd62', '8699db2d-3037-5c68-a1c6-78a74bb03a29', '311572ed-12db-543e-a097-fee9e3c21d0e', '44981a1c-a90e-57c2-8f3a-035d35cb3956', 'b539024c-63df-5f48-aba4-2f629d214f80', '1de81ce6-2adb-577b-ba7b-83d463c83c65', '75211e77-017e-5bab-9587-330de1168452', '3689b421-4863-5723-b980-6d3910d965e7', 'fd333fa7-9dd4-5165-a839-619b1da59333', 'ff419e27-74fd-529e-820f-b93869dc3b05', 'e6e4931c-244a-5e1d-995b-fc3546c58a77', 'bf45dbf5-1b4d-5857-a519-cc8b6af8808d', '608d80f3-b487-54ec-883c-523ea89c9531', '70385a17-079c-5b2c-8f46-97503ff54ba7', '9c51f1df-5934-5596-956c-57762cd890e2', '586bad9d-4bef-5b3b-88f8-978623f02628', 'e221aef6-0a96-5452-9b32-071b95f8f4fb', 'ed04bab0-b1b5-5d59-8c6e-138f478a1b31', '6e6ba462-e757-5144-aa36-ca95d2e1832b');
 
 -- 英熟語 基本（30問）
 insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
@@ -381,8 +937,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '6fae821b-33b1-5f2f-92de-e67111917e32' and status <> 'suspended' and id not in ('7ecaef79-4146-5eec-aa00-8d5768720978', '95564415-5581-56b7-b59f-84b7d0839893', '8af928bc-a433-5494-9a65-d293396a65e4', '49951314-d724-5da8-a6ce-770cbf6de8ab', '11bc69e4-a28e-5418-8791-49df862640bb', 'c146cd4e-314c-5cac-a5d0-0dabae7247f7', '7322ad0c-2fbb-5c91-9565-0df22a703654', 'e76c26b7-2a7c-57fa-8b5b-6284a96caa11', 'a604891a-4631-58b3-9d0d-bfc6657f281a', '333d3b12-f2fc-5419-8ccb-cb01f2b0b7b3', '44108622-489e-5d3d-8eb6-2063c8567e4b', 'e8aaedd4-f342-5604-a536-9d8241d44cbd', '2fdb69d8-3d7e-5cfe-90a0-c4336a1e80b3', '76d7e1eb-c1dd-5e93-af43-07d24145af3f', 'e69350f5-0509-5739-a6e1-6d8cbdf38b33', '98b025d1-390c-5436-a29f-6482585b2a10', 'c52ac898-b642-50b3-a8bf-aeeb70b06d74', 'df25475d-7cce-5560-a98c-014b6f4eae8e', 'a7d3922b-297e-59df-9856-290c75c6f6c9', 'c6f6b94e-28c8-5e69-9f47-daa71af9e670', 'cdb924b6-f382-5c31-8595-83377d8490e8', '7b67fa69-9079-5d6d-8bdd-1322e617ad6c', 'f25a9219-625f-56c2-be66-05aa63c566bc', '336c7059-4220-52de-8ac4-415518c89a47', '3562151e-5542-56e3-ba7e-cccd74e98dc2', 'be720572-9873-511f-9670-4b6b08c32292', 'c350d621-2f3c-5b60-8908-8e172f9fd25b', '5bc9c21f-eeef-5388-ba29-76723ab533ae', 'a4e06751-6b11-54bf-a356-a9a38a262ab2', '5d34109e-5ba2-5172-85dc-45f8c0573fc9');
 
 -- 英語 例文 2（文法別）（20問）
@@ -435,8 +993,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '549dc649-cb5e-5817-a03a-04e848cab0f3' and status <> 'suspended' and id not in ('d8cff163-3181-5e52-a5a5-cac3e711993e', '6dc6c77f-b402-5f9d-ae54-db9d46290074', 'a071181b-cdcb-5d0f-8856-f10fe9c2d337', 'e9963ede-e5cf-5fb3-b541-d7501a54748b', '5abd65ba-5a53-5bbe-aaff-09eb23de0864', 'a89ca1cd-48bc-54e9-939d-f6d81376d0bf', 'cc5a3084-36ab-513f-bbc0-d5b62b3696f6', '91a5193a-9ff1-5dbd-bdfc-24acc18f7d04', '47f28a63-088e-5552-bdf2-c1308be3cc18', '0b822a12-7dda-5e07-a292-853d2cdf024a', '8e3d2fec-3221-539c-8e9f-63f28eb15a39', '17597ae5-3e4a-5ac6-912f-3afb90856bdd', 'e3e66189-00ad-5797-8271-b5fda3de471f', 'ce834849-a390-5307-9598-be57217f0cf5', '3cae993a-61c1-5dcd-a354-b9dbd90770dc', '0e4dbd0c-1472-540f-8ef4-eb0d72010313', '874e5caf-32fa-5f92-98c8-bdf0c3d82f0e', '40ed213f-f4fb-55f0-99b1-ff9cc884c059', '43676111-fbf5-51ae-be97-89f0bc487816', 'aa9ffdab-b3cf-5abd-b208-d2ba158e3cd1');
 
 -- 英語 基本例文（12問）
@@ -473,8 +1033,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '6e66d68b-8f47-5c02-8187-f31f6252f3d6' and status <> 'suspended' and id not in ('44b257a4-f1e5-5c22-beaf-8f845aa68b98', 'b1ed0cca-bdc4-5b0d-ac14-52c1c9d66b8d', '5e800570-f4aa-57f6-9577-08303e833e89', '7c8885b9-e773-53a5-80e2-188c6b9ea3f4', '42ce821c-550d-5d17-93f7-9a511bab5c60', '4f6782c2-af1b-5f00-b68e-1ae1295509e4', '7c76492a-2ab1-5461-8a17-57f371f7d67b', 'f60a18ff-b4bc-5b65-a74a-515e0ad9947f', '8e977cc3-990d-5087-8910-ebbdce536031', '6cf2ca15-5c3b-55ae-94c1-1034d5f06ff0', '001955fb-fe53-508e-bef9-c0407d6d0674', '67fd5d2b-4cb4-5436-bcaa-f0966b491bcd');
 
 -- 英単語 頻出 2（50問）
@@ -587,8 +1149,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '401b2ee3-75cf-50f5-b226-6c5c555b5b24' and status <> 'suspended' and id not in ('df9c8533-060d-50e9-8a7f-4b23ebf7c4e4', 'f72cc915-57b8-560a-aa7f-af30a6b76375', '8f1aaa07-acdb-5a71-9c12-6df4bad6669a', 'd6d695af-e9f5-54d1-b56c-cdf5bb9956e3', '735f7585-63ff-5e87-b292-b2d036b54e51', '98fdc1fa-fa10-5fb2-a415-e3439c915ef8', '2ec6579e-a98a-524e-a521-ba2e5139ceed', '44b610d6-1d0a-5e40-9a7e-528467aa8527', '9537d013-d02e-575c-8b61-0d80a2d5fb2b', '32e947ad-6b75-5c30-95e0-a8de3eb90d7f', 'e6f1cbe9-16a9-55be-a87c-05b8c5989e98', 'a17e6bc7-68e3-57af-b31b-f4fe65bd50cc', '51083969-3d1d-5b70-960c-b4285a3dcc1d', '7b124b03-e89f-51d4-a959-beb8696baee9', 'ad0e81a6-bda3-542e-b19c-331292313c25', '3a193f47-9935-590b-badc-7c0ae41bdb3c', 'f8d36e17-7ef1-5e1a-ae5e-130ca1f1e951', '7b511cae-f783-57d4-9d05-1aeacb9dea31', 'bf8f4540-40db-5227-a901-6f057facc938', 'd53f53a2-be07-5049-ac8f-2a85bda000b0', '3f3b681e-1c28-556a-b029-2c8b0638ac48', '5d84a0c7-5cd2-550d-8a06-47a67d37ab27', 'f13d019b-6d54-5e3c-90e0-054e78b7ac1b', '42fb6761-1c26-518a-8975-478f745caa2c', '43462fd2-bdf9-5f81-a71c-6f9cd1e6ad3a', 'bd26d62a-0cc8-54e3-a605-619189da684b', '22f5e287-9739-5292-b614-c65e8d393e29', '21e9d46b-4660-5522-a730-cd859a46f8a4', 'e7edbeaa-afdd-5094-a2c0-d3f15ac1fe9a', 'eacf13e3-408f-55cb-b2cf-e7c1a5425765', 'e8b747c3-0cb2-59b6-91c1-7cf550f0e2e0', 'd8e15255-6ccc-55d0-9ec4-6ebc94ab4179', 'bb87ecb3-294e-5198-8204-d0538c793ab6', '3a0aa7c4-ce27-522f-b5d4-5eab5054ce23', '29809ae2-fdc8-5012-9418-af78e7765ff9', '8c3e5bfb-02e4-5afb-8d15-213f702f6eec', '3c5d8d76-28e6-57ca-82f1-7e382f062e07', '2c6bae2c-bc4a-5a79-b787-534c1b613d25', '2157eb59-f2dd-515a-bc10-2f2ebdd4fb6e', 'a8320f0f-ad20-5258-8efe-dbc4d95f7f16', '50704ed2-4b62-5f06-ae34-6c7c043e798b', '9f947f3a-827f-51cb-b507-76b14bc33918', 'ceba2cad-52e4-547f-b606-fea825182727', 'f3fb0e5d-38b4-5e27-bd5b-bdd783869f53', 'd30fae95-48e2-582a-9f05-74cce32dc295', '62e4a0af-82e8-538b-9061-ffaf35e41b7c', '8be14a31-40df-5532-9c3b-062dcda3dfbc', 'cb618199-1f81-5fd1-8c79-3c50a3b48915', '4122be99-23d0-53e0-8ec0-1dd3abc094d7', '82f8fb51-ac81-5f92-b5ef-9987c1581a62');
 
 -- 英単語 基本（22問）
@@ -645,8 +1209,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '85bda5c5-b64d-5a6e-81cd-ace60f5a97f9' and status <> 'suspended' and id not in ('1b8b7a8f-a47f-5bb9-904c-b2b3992f8507', '8e5543ef-56c5-56bb-b6ab-a7f029a281c0', 'd0044644-83ea-5041-adbf-bcda0b4b357a', '37f57853-8b93-5753-ae22-ffa6016660c7', '1f228d3e-58c0-57c5-83ec-b4e78f498670', '9658a0ed-7f11-5531-84da-733d9f616891', 'fe399dc0-7ed2-5995-99f1-d436e38cc74d', '8046d80f-979d-5cbe-85fc-c252748fba7b', '4dfdb318-a4d9-5651-a06d-bd8940cab5b9', '0841db0e-89ce-5acf-9f4e-e7ae1770e82a', '5e0ca284-0f6e-566e-b2e8-03e03dfa6165', 'e607565e-799b-5b40-b101-7e3dd1a4ee23', 'd62c1436-21b5-50a8-8897-5b6acde87fae', '2a38281b-767b-50c2-97ca-6b8bc23b1e4c', '3745043a-2a7a-5b8e-8f4a-cb12a9c71ade', '0b43cfa6-f4f2-5eaa-b73a-452b1964248c', '1101e961-f91a-5278-aa98-2d83ee6e8331', '236ca1de-b342-5ad8-9c2a-97e4bc64423e', '9f1a030c-6f94-5974-a5ba-12fa7cd9af5f', '4179c079-538f-5140-b561-94b64aa37aad', 'c66468a3-0096-5196-8c7c-8212e1e84779', 'cfb6f1b7-ee26-56ce-9ee4-bf1718efa5e5');
 
 -- 地理総合 用語（30問）
@@ -719,8 +1285,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'fc2d52cf-a826-5e8c-8bfe-2b40de40f6ee' and status <> 'suspended' and id not in ('b4011aa6-7545-539e-b109-d52e0aed1914', 'b497d40e-3966-5df2-a136-d101f2588369', 'f74254f0-d0c5-5d46-a1ff-40a48ba1d8b3', '6e0106ae-3327-5cfc-b5ba-3b7a3d61b38e', 'e3986ed2-8a4d-544f-9adc-cd98990c7379', 'cf425383-354e-5a42-8eea-e7090ab7e512', 'accec97c-0969-5903-94b9-5d912bc2ebad', '717ce037-295c-501b-b2cf-ef8249364197', '8b00965a-aa08-5f3a-baba-dee44906709f', 'dcb9129e-9c56-57ac-bb0e-45d90268fe36', '6daaffc1-0d9b-5a03-a79a-b1e484dcf07a', '8f073939-b109-5f8a-92cb-17ae2f986a0f', '21906fff-5c68-5a00-95b8-d0b96a496e95', '44a97be8-269e-5033-aed4-79787f45b06a', '0bf1e6c3-0e10-5330-9f13-8a56bd8ceecc', '411b8aa6-97a3-585a-9cee-2a629714dd35', '7e1ba16c-2e8d-5477-bcfc-2b5532138282', '1635c31e-4dd3-507c-907e-875341de19fa', '084a5cc2-abaf-5943-aa15-cf5c9cdfd4d8', 'b379fb1e-42f2-582f-86dd-f118bf376311', '92da34df-fcdd-5472-8ea3-aa8acbafc208', 'e9def1b5-b471-559d-a32c-0fdb91c2f52a', '75d1552e-48b8-57b6-aa8c-0281c6507e34', '2ecc4426-fa74-56c9-ae7a-666db116c3a2', '17d41867-8a36-5b28-bc54-567a53aeeff4', 'eae3f48b-9979-541a-8620-d2b3ef341b06', '450dd650-8743-549e-9809-85e2c3883e9c', '28e5ad8e-fcd8-54d6-8737-d60f4ed81e51', '5b19a7b1-69da-55c0-bdc0-86324ba790b9', '9f44b729-51d5-5491-a244-cbd586a287d2');
 
 -- 歴史総合 用語（79問）
@@ -891,8 +1459,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '8ccb4305-1d7e-56ed-8d40-248d6a8cf1cd' and status <> 'suspended' and id not in ('cc251db0-1d17-58c0-a2f1-d9f37035e0a5', '2d2528f2-0e35-59c6-80e6-ec76803a252b', '7d944a14-a407-5dd6-99a6-003400f0174c', '80343be1-0d76-57dd-bf83-dc5423555b8a', 'f4bcbfda-641b-56d0-a22a-a55b13caac40', 'b8b17705-5a42-5e0f-935e-96fe49451f0e', '50cdca03-852e-5da1-9907-119aa1514adb', '7028a88d-1137-5bfa-b33d-291bf435d9ef', 'dea3df6c-3e0e-5046-b99e-abce422bbe98', '74430331-b6af-5057-a906-71a4b816cf76', '261ab0f5-33d1-5444-8793-646064e1d644', '793c7624-f7a5-59be-8e83-71c07d7afe63', '1952b9de-e213-5a12-bdb6-023afa9f4550', 'dd2a3f3a-0921-5985-b23f-1b2ee5d1def9', 'f1918a41-56f9-5b42-8b02-3c42a4bec67d', '924b5b6e-8956-53fb-abde-47530879035d', 'db119276-2a90-5c40-b4c8-6193dafb5435', 'e1c1e196-5ea7-55e8-a187-892a115a4c45', '6436a497-2305-593a-bb28-f41eb544ffb9', '8f04776e-3035-5da4-95e1-32ecbccbd0dd', '2f3169bd-6109-5761-bcd6-f561c117358f', '75d5e50e-cac6-53b7-8cd6-b615bda206e4', '80443020-f314-58c2-86e0-8f438e0312f8', 'f1035fdf-0bc7-592b-813a-34a2a7ddaa9a', 'f72952aa-7dc2-504c-91c6-44b827351902', '6b29bfb6-eda5-54b0-a3b9-37198a733160', 'e1d9e6ec-1485-5730-bea5-7ab8e418b0d9', 'fb05df6d-1bea-514a-91f0-6dac9881bb3b', '219f7608-2bd1-5ec7-b20d-772f6114b07b', '22fac85b-87d9-54f0-b849-815f180156a4', '37319685-0556-5328-9bae-19c91a1b0d6e', '64eb4b8e-9565-5256-81d4-e3a9003e9f36', '70d62212-8405-542b-bb0d-4e0c8d4a7919', '5d1aab7a-5011-5337-907a-1a0e31ffbdba', 'de9932b4-61e9-570d-85d0-27851c4b081f', '8a607523-2f49-5c95-a5d9-42046c02de99', 'bd040109-c0d3-5861-ab5b-5b8dadc10197', '436d29d7-1ff0-53f9-970c-22a7ccec86ee', '0b685223-0381-569c-8135-9a679a055807', 'cb163c37-139f-5b7f-b538-f7904212c145', '4bf77906-35bb-5bef-9038-3718ea590fde', '9157b40f-6af8-5a64-8da1-34588b04e41c', 'beb9c1f9-7fea-55ed-a557-82fc29f2b47f', '8bceae35-db3e-570f-b9f6-9ed74ca560e5', '816cbdfc-bff9-5397-9682-fe0baa457350', 'ac353a18-71aa-5bb0-942b-2ba76ce8563e', '08a813fc-28ef-5196-b4cb-9ea700f4ca05', 'c46dcf1d-a905-52d2-9124-795b8e710fa3', '80d0bb68-41fe-586d-98a7-15ca2e6195f2', '41d96bb6-6770-5b74-bc4c-7fd2f3dc943b', 'fce6e716-390f-59c2-879e-c5a60aea8440', '11ac480b-04f6-5ec1-8c0e-bb5b666e8990', '18cdd889-0ef6-5da7-80d7-6cc305d30c84', '923993b5-dabb-5856-9c53-7f8dd77793fd', 'f03aa68b-8f5f-5d85-a0fe-ba5e254a7cf7', 'd4d99a1b-ba6b-5f34-a871-ada41c33b317', '24d14330-b820-5388-b4ad-01e48b623784', '36048571-45e2-51f5-b239-6c585e21a0f5', '6e7325a2-75d8-571e-a169-69e489ef2a5a', '8b484f0b-6f8a-5ab3-a56f-9799c727e0b1', '91b06919-abc1-53c9-b79b-87e30a0dd66c', '844dd7f1-7a43-5fa3-ad20-203c2641d62a', '0d9911c8-2903-583d-8b1c-d8f0f641610d', '7808651e-adc5-5cd1-bd61-a868f72572da', 'd591572b-d807-5ed8-85ae-b2713dac68e8', 'd4cc0b52-47a1-53e1-8ba8-78723d642a69', '2155a6d0-5228-5443-bda7-cd139f0970df', '10eb491c-1dc4-5621-9a09-e5abfae90213', '762e67ff-f28e-5d1c-be5c-a8a072558136', '00410d65-07e8-55fb-9b18-ca5f83121059', 'c2848102-ebb7-569e-b2e4-995e6cdac9f4', 'f31d1fd0-dc42-5e98-8699-06d14d793d92', 'd2baa412-3edf-5d88-a5d7-57871e970b6b', '0496b77d-feef-56fc-a412-15738b843753', '37fd5136-701d-5637-b4a8-7558a75e4cb9', 'b91122ba-a5a5-5d8d-ba0b-cad9112f9d69', '1fc90b1f-b5fb-5a66-aa28-434baac42e13', '6f741481-f4fe-5442-b445-0df217bae161', '3910bdca-3ed6-5f7e-a15c-8bd98238dfbf');
 
 -- Python 基本構文（20問）
@@ -953,8 +1523,10 @@ else:
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'd401bb2a-e983-592e-8744-63dce381f3fc' and status <> 'suspended' and id not in ('f9c61444-ea76-5d85-8977-3a6f033bc8d3', '7072236a-f450-54ef-bad4-46c6aa45ebf8', '86d3808e-ac5e-5c65-9c53-2173a31de6cd', '8f913bf4-214a-5268-b53c-705b51fd3bc9', 'c7ebda52-6f49-599f-b250-b9de2c65b69e', 'f0b59332-355b-591c-9f1b-e33c2b37ba7d', '381ae95c-4dcb-560e-887d-6f7289165bac', 'd49631f0-f3ab-58b5-8071-d9985a386d9e', '22000e4f-bb78-5301-87f7-36d4271febfd', 'aef2144e-bf55-5808-9bbc-9b6f5854aba8', '090ad4c1-fcfe-5497-b790-171940f07a57', '612063ea-1c26-52c8-8b45-14507b0f2a52', 'f5d1bda7-c78f-5156-8864-05a23f1a70eb', 'b550e755-8b1d-53f7-b216-55745c0523bb', '0d6233ca-48f1-5b19-84a9-cc062c1d19a1', '70251ae6-3058-5429-8ae8-3af0e5c4bd8e', '447f4cb8-0dfb-5e2c-9dc5-4281f73f1135', 'b0e55cf0-b1bf-52f9-9003-a14947a5aea5', 'b0fadad4-260f-5406-ac8c-38723fc17828', '22ee6102-3290-5d19-8b30-7705d94f3bc8');
 
 -- 情報I 用語 2（情報社会・デジタル化・ネットワーク・データの活用）（85問）
@@ -1137,8 +1709,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '10b6be06-5066-5395-ac1b-d8c27426fc29' and status <> 'suspended' and id not in ('d2319079-1205-5f52-8b6d-0b0465cc9f2f', '321e9cb2-2ced-564f-b3db-2a796f229e92', '3e99b33d-0451-5401-9822-01bb1da14328', '5cbea284-08f9-5113-b9b4-4be9b8787a7a', '6a9f279e-e526-5f62-a68a-5c75ee0462af', 'f0de2a7d-9320-5584-848a-7de44bd81c54', '0721f04a-b4b3-5f75-bf21-35ba1491cb16', '19cc4e3f-c6fc-5fe4-b34f-f4929eb8686e', '3fb63409-6274-535a-8cbe-6ebcb2386f92', '5489ef6f-62a9-5232-8d5a-191f09b6bb4a', '0062d3e2-618f-575c-812a-be2330b18b22', '11790a76-5110-54da-8f67-12282bf9d90b', 'a97ffa66-9dde-574d-9563-9f6812d170b4', 'e9408b16-3f97-5ade-a32d-c41bc487f2a5', 'a20fb3a7-094e-5668-9ffe-003fb447bcb7', '23ccf252-4514-54a1-85ba-8fd9e0c75507', '117231ca-11d5-5540-9665-97ec5051f8db', '68ea90a8-4b9b-5028-8eb8-a17c0854683c', 'c3ddd217-26b7-5835-bd78-c49c81bafd24', '3e98f28b-fa05-5809-917b-84b3f6ada92e', '39762c7b-8162-54d1-a083-2b16356fa5cf', '022664c2-c83f-5acb-a3be-bc521947da85', 'f65d36ca-5291-51fd-9de1-26a36c92360f', 'f235de0c-abbb-5953-8b8c-0ae2813a617e', '91aa3c77-3fcb-5060-a31b-1a702a6f5b91', '57c45588-946c-5794-b36c-957f18715bdb', '8894a0a0-160c-5fdd-9a22-3407ba0a2956', 'd441b5df-6f9a-54cf-99d2-7612787d27ca', '2fc0a861-ef3d-50d7-9e1a-eb6ef775bc00', 'be535491-df72-5ced-9c76-fa1622498cdd', '03759ecf-b923-53d1-a53f-15d645c9d9c1', '2c80eab0-cfbd-5583-998f-1c0cf039548f', '10c0d56e-a1dc-5431-8b0d-d3656caf4f1e', '00548293-1195-5267-89cc-3043cc2408a5', 'c882c5d6-78fc-55db-a751-b0eac674cfc7', '0c219ed8-e198-52f8-a8f3-b046ae2b9544', '167805ff-c4b8-5e77-ab21-387e3d280d30', '77ed916b-3f38-50bb-9e8b-24188314a300', '277d601f-4ff6-5af7-a26a-f26b8cc6d0ef', '229370bf-35e7-5320-949e-ee9ca0ba0a86', '1f583769-85ab-57ae-8cf2-e9f951d25db0', '995bfb6f-5595-5b9d-a3d5-7c59502dcb66', '33e9aa3f-b289-557c-b391-8db173dcec92', 'fd43d74e-8eaf-596e-afe4-fa526964eccc', '88a8b75c-34ac-5712-8ec1-5c9d9d155de4', '80a96aee-d35f-5659-a28a-dff4afe07747', '744c0357-d7bf-5fea-9135-bfe156fc2d43', 'be57ff2a-0a66-5213-bd04-7a5d82ebe9e1', '98e11a4d-5b71-540d-a4b3-1e046aa80d75', '3b61e715-3022-50cc-a15e-104f05d23070', '7239f9a7-f29f-5682-9b1e-67b3d5e29035', '70bec1a6-8dc3-5dba-9bfb-ab93a981f8f4', '0d8da646-3320-5f42-a394-77dc54e2adeb', '4f7d4342-235b-50fa-a968-51e36207831b', '705f8d6c-a64e-53ac-9a57-f3774e46e134', 'bbe8337f-24a6-5e72-b56c-2618c21bc6f0', '0818721b-29ae-5d15-ac86-6fb71a8de16f', '71dd1799-7d9d-5845-8858-007927545aee', 'efeb904d-831e-5db5-b2d2-8d8e85003613', '00524656-ea23-5a21-93a7-39f3b3a84262', '13810a52-bc19-559b-9cd9-6f975fbefbf6', '4ce748a6-7cc9-5dd7-900e-7ccd2a526060', 'def7464a-59ff-586b-8795-7786530fb017', '711927ff-b74b-55d0-9cae-9cbdae943989', '00ba952a-d3c6-57c2-90b8-9b38118b74b9', '5aeebf93-19ef-5e2e-9d93-6d291352ba8d', '90e12d06-1e9a-5db0-af83-ce309fec0cae', 'fe8daffb-cbed-5597-855f-b803149f6fa7', '9a07d89f-9ed1-5b1e-af1f-f86d9398f338', 'e3f9147a-71df-54d3-84c3-8c1910a30cb7', 'afb52318-7ff8-50b3-bc58-d20007d1dfe8', 'a75ab09b-2f69-5408-bbd8-5bd1ffea7b44', 'f309bee0-de08-594a-a473-5a0faead833a', 'eb1121b2-b376-5bbf-a01b-5dc5ce7f0cb6', '3963950c-033f-5748-86d1-d076a81f10dd', 'aea013ad-cb29-59b5-bd57-97a848d6ca64', '9595d44a-84e4-5104-a14a-15e00fd2ab7d', 'a0f36bfb-0fb3-5091-b2db-7fc55f1c881e', '10257e31-149c-56dc-a3ca-5b8c4884a551', '794b708d-5fb9-5f5c-b4b7-499070a8edfe', 'fe2d26c1-aef5-5e84-a7d6-957f88bef691', '283eccee-3c4c-5d28-89a2-1fac4a055207', '55a2bd28-e6de-539b-b075-34bfe538f03c', 'accd92ae-be4c-5f56-8655-a9e8fa585258', '3c8f17a4-62ad-53e4-9013-499330def2ed');
 
 -- 情報I 用語（情報デザイン・ネットワーク・データ活用）（29問）
@@ -1209,8 +1783,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'f706cbea-8ec9-55c3-b7cb-0bf1a232fe7f' and status <> 'suspended' and id not in ('39553fd3-3598-51ed-91ee-783ee509083d', '5e6d355b-446f-5b49-b175-eeecd3ab8588', 'd20b4318-af3f-547d-9ef6-536b27383284', '8b228107-6c91-50d5-8bc8-a7589aeadc08', 'e2ac2be1-3741-5b76-87cf-64df374439f5', 'd44e5382-25f1-512a-9fa7-00e1e1edaf2b', 'd0fe2a36-dc5a-55a9-afee-efd73f2b654a', '395e4ae7-d0bc-5cb2-bf64-233459d692d0', 'f8da48da-fa58-5170-901f-bd8fdb60131e', '29506310-c795-595b-98e9-51c3de5e22b9', 'f41b1022-1b39-50dd-b34d-0715831d3fd1', '2f82653b-fbc6-5b99-83b6-e36c2c4dcf44', '22344ba4-c260-589c-8070-83f6a5d4ca02', '2c64e98b-b4e6-5d35-9aaa-e8273ed34a3c', '28cf74a5-3c17-552d-a75c-966084719913', 'be13f3b3-b476-59d7-89e0-3910c08416c4', '00b91144-c0cb-521a-ba27-bb7c33ee93b3', '6d735e72-88a8-5725-8099-3c3525c75050', '373c7922-0b19-5c55-8e4c-b5d953261a37', '123db3d1-a685-5749-a848-8ae853b4d82d', '5acaf5ae-d489-5815-a6e3-d14e1705a1db', 'b903aa44-9aac-5f26-bcad-86401bfdf9e0', '66f70072-c552-5ca3-80d4-765794e68eb7', '25076f9b-1770-572c-8145-23715c6546f0', 'df900be7-ff8d-5d14-9b7a-5ceb69188233', 'd9945f38-1152-5ec9-8582-0356bd12c0e3', '297cba60-98ce-58f7-8c45-d3b3bb91c3e0', 'a98655bb-65f9-5517-a22f-704020aac09b', 'aa27bf41-bb82-567f-908d-57904da1e705');
 
 -- 評論語彙（22問）
@@ -1267,8 +1843,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'd7a8107f-45aa-5de5-a0dd-7fd65550e1b0' and status <> 'suspended' and id not in ('5b5a1050-4eb4-51f0-8bb9-a348e20a9acb', 'eee51dc1-1053-5587-82a5-7cb936dbd2e9', '91ff2fb9-dd78-5aad-90fd-88089a2a6cf4', '79a1f3bb-15f5-5da3-a5bc-c5ffc4e718d8', '6a616628-6774-5f51-9248-cb6174dde729', '9767dce6-a806-57de-8023-27206f5ee94f', '475949c0-364b-5f5f-b2d3-46c5a17a2b4e', 'f6ff04a6-262b-51f9-8811-92607fa77947', 'ea4e255f-bf00-511d-bf6c-ade86066ccf2', '59a6ecb2-5c62-5eec-8d23-e879560c1827', 'c1376161-0cbd-548e-a0a9-0266e059fc19', '9cf18967-5ebb-5981-b64d-e30f77442c4c', '7df0f1b0-a9e1-5891-83c4-9d4ce7aec2dc', '4014d470-ff18-5a67-b349-b4b47abf8e6b', '87a2fe69-f7de-5d6d-becf-700e576cdb70', 'fec9a9ed-71fe-5d61-a658-76f871336eb0', '795b62c5-03f8-5e7b-9c4c-e6d53b3c9ac8', '33fcb698-76a1-5d95-b121-9a5ce026f20d', 'e2755194-303a-5c08-910f-373fc5d4ed58', '11e7f465-c0f8-5907-8a1c-fe8c2f0f7cc9', '191c367d-4a1f-56ff-bfe3-30a8a41ed89d', '0bd95609-8e2b-5be5-bd57-9d545115f614');
 
 -- 古文単語 基本（24問）
@@ -1329,8 +1907,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '0c3cbb49-dbfc-5855-aff4-c4559abfe12e' and status <> 'suspended' and id not in ('bb00ccd1-5982-5ef2-b953-ac01a508de3f', '5fba075f-3c37-5f7d-8b9a-abefa378aa9b', '0ccea7de-9dfd-59b5-abe5-2e98566e988c', '72c60b25-5dad-5c8a-a4cf-dd8fa4d8ce58', '25eb36ab-f2ea-59aa-a747-9bb375269d6f', '840d84ca-8806-5092-8157-c8eac98bd8ea', 'cb177062-9bb0-583a-8fbd-d06676af557f', '38ce467a-3424-5372-9f2f-3d0603463929', '4811fb33-d1e3-5a77-9aba-58fca498d18b', 'ef96ae2a-b022-5bce-87cf-47076e845d64', '05f8ef85-0519-56e9-b6ba-22d64db88fa3', '9033fd3d-8857-5328-b978-d8fe6a56a1e5', '2ad64acc-427c-57fb-b556-1b5b238c5f14', '4bac2d16-ee8e-56f5-bf86-0e219da23e3e', '3623942d-001a-5d15-a2da-308368db040b', '2d4dd5dd-bdc3-5714-8acc-b17991a5f3e5', '7d137bea-b664-5352-9835-616e89eb7c5a', '1d742b2b-9d6c-5857-85b8-d0e2848f5643', '6f1ae473-75cb-5632-b30d-0d9d129a68a6', 'a10b60ba-1312-5ddb-8617-6c60e3001bb5', 'ae040794-3da5-5b66-9a3a-1cf28c430286', 'fccecce3-e5eb-5226-9b3e-4aa5a957c172', '89be135b-fa88-55eb-97c8-f4d8259ae803', '417dadd4-3e4f-5333-b71f-a05dff4b0818');
 
 -- 数学 用語 2（数学I・A の基本）（31問）
@@ -1405,8 +1985,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '0afc1268-f084-534b-a3a4-40e54ee6ba16' and status <> 'suspended' and id not in ('a46f3e17-59c8-5980-a162-ffe4ea4c2f7c', '7cb987a1-bf7a-56c2-b424-1a507efd465b', '886a3620-4cc2-56a1-85c1-08d6b986d611', '9bdfbbca-321f-502f-8e0b-10eb2c3ddbd0', '7f8aef06-8c45-56dd-a276-74df04476059', 'ab5e487a-f951-5a70-b1eb-42fad8869a94', '66dc5abf-582f-5981-896f-c43082ba74da', 'e75606b8-4578-59f2-bd87-20d4b8e47c7b', 'f0c3a1f7-8fc9-5392-9297-c5c5a2452be6', 'caf9e5b5-cf3c-58c2-9031-b091b1ee5713', '6ac1ab1e-50be-5da3-a38d-f534762850f8', 'a796f2f7-fb17-58d5-9fdb-ee90ddf92e8b', 'e7090dce-6969-59ee-83ac-99feefc21de5', '831830b5-01f5-52d8-8af4-00b47bbffd21', 'df290410-806f-5029-b2ba-9a0773cd5712', '5c05c71e-0f45-56a4-b30b-7b4e16ca35ab', 'b6e0caa1-3b33-5aec-8f19-0e6ed6a3e1d8', 'b7f79326-c185-504f-a3bb-7bd9d6345378', 'c1633dfe-86a0-5a20-a9fc-d0e8333bfd7a', '44d88f43-e211-5eb8-a8b6-5575ef8a4e44', 'c655f13a-9a4a-5040-b164-be1eb95c56ae', 'ed42ad89-02a1-5ec0-9194-afc484a2877b', 'b697a57d-724c-572f-a064-32062709f66d', '6983e3f2-4364-5d0d-b16d-66225c79fcfc', '7534359e-59a4-58ff-bab7-695f7383b0ad', '651efeb1-7215-5e5f-a271-963af33422cf', '08c38aee-ef41-55b6-9b7b-ab6c98e845f2', 'a730630c-c1b2-55d9-b721-354aab02e224', '45b83b3e-3a53-57c6-8a08-6a0c3b941ee0', 'd20bcf13-a313-541c-9df1-ee56d6601e85', 'e8de79a8-fcf3-562e-8068-7594105797a2');
 
 -- 数学 用語・公式名（25問）
@@ -1469,8 +2051,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '5c5e74cf-6bb3-571c-b2d3-9b28be4a5a65' and status <> 'suspended' and id not in ('ef67a225-4552-554c-9f34-a0d3da42ca52', '45c78798-19bb-5d2e-aa6d-a18a9e23d937', '6d0741ce-da75-5da5-ae43-eae42f7f558f', '5d11b0a4-2101-5a61-be95-ecbb3429aa61', '73814ba1-b94f-5cbe-90c4-438aa9998257', 'bf2e404f-f886-5e5c-8a36-e07e3240fc7d', '85d4ebdf-1853-50c8-8e31-468204143381', '6f828784-213e-5a02-872f-6239b4d71b59', '8cb60bbe-da53-52fc-9d6e-4b2466640184', '90109e8c-1003-55ee-99a7-0e772d4b3afb', 'dac0dc56-8893-55d4-86c3-8e8b7005ff34', '032aacd0-1318-5ecf-b51c-9ee348d9f627', '0c7acbfe-b792-5d1a-a645-2339ec66412a', '4e7ac396-bc89-50d4-86df-625db20ad460', '8ca4cdd1-6e37-5a46-b8c9-97f00f637d0f', '970d4bd4-abfd-556e-834d-e575e462c9f0', '1285555d-b40b-5d24-a4a1-32fb0a48d252', '96bf2e9b-f55d-5fba-8070-d377ec143e1c', '620fcca5-47db-5e1c-bcce-aeb80dba8641', '87b400ea-3383-598f-8681-811e41e1f945', 'a1c70835-5bf9-5430-8b2f-51941dea93e4', 'dac15aeb-8be9-5ce2-8c22-a1cd46aac4d6', '24eb0598-fbcd-5b44-9503-408426bf45e6', '6f54f3fc-62a0-5815-9c24-d99095f3bd47', 'c533f05f-57a5-587c-8594-4851d02284cb');
 
 -- 理科 基本用語 2（基礎科目）（47問）
@@ -1577,8 +2161,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'ca305e78-17cb-57b7-ae54-53e579e9242a' and status <> 'suspended' and id not in ('0ce01814-1537-54bf-aa06-1215aa754cdd', '4b77cb8f-a942-5d0c-ae8c-12a200c0fae3', '733e13c7-5e82-5376-8f62-0186593809b9', '45c0d115-6693-5b7e-ad88-57cd5b60d034', '6cf64a6b-29f4-5303-9ff3-0583692302bc', '0bedfdf2-4a1a-5a36-a01c-1fd155ae3551', 'f372e526-5fdf-5b2f-9c48-f250faad5bf9', '6b84004b-835b-55c9-bdb5-9786a5ad86ef', '97ee7f16-9b18-5bd8-8836-b6245942c2ee', '06b186c7-30d8-53b2-a0d6-123ec9704461', 'bf237d02-6d21-5d71-a861-a8c404237ac5', '466cb329-4159-58b8-ab3a-182b955e5c77', 'b211f587-1b54-552b-9deb-b4af1b72216b', 'c48c4158-e211-58d1-a87a-6c6d3aa4f4da', 'ed327d83-97fa-55f4-8cf4-4ed5d0ed0542', '1b34aa7a-2c04-51b0-9ffb-30d4b60b2bd8', 'c9253918-3b97-5552-9810-9281711a97df', 'fee6140a-aea6-522a-9a35-b8a4c09e247f', '9bdb7fbf-c805-5b75-8bdb-10af6e2f35ab', 'd9619545-72df-56e7-ad32-d02d18bb5dfa', '352c9193-5dcb-5946-a0d9-34f51436cd27', 'd59cd3f8-6e5b-51ab-b238-90401dca7072', '9f0e132e-b505-5276-9742-052c9f5890e2', '22db8685-3659-57dd-a40d-ac4f8148272e', '57203bee-efdd-54bd-8a31-f38cff12bc9d', 'f447d4b9-a12e-5f6f-a468-5f9f373fab57', '0cfe9014-a02c-5092-a5c8-4d4cbab45ef8', 'c3a16f00-36bd-52ea-8ecf-bf0a37f4e54d', 'd2d94842-a743-5a50-9642-158591d00a4e', 'a58015b4-7928-5882-a7b0-c676204fad61', 'b5356c46-f2a9-51ec-b663-c7a2c2e1772b', 'fdfadfee-6782-5fa3-b1f6-e4cfe2e43714', 'c2c23597-3adb-5448-b4f1-6115580cdfa5', '52ef7adc-d42d-5223-b81a-fae13457f4ff', '6e89020e-a136-570b-93fb-42917ddf6705', '8e8cbf71-40de-508b-b23d-83789251d4e5', '03d81c29-2ed2-54eb-90db-b44dcb665309', '83723749-b45e-5c99-9339-40fcb77d74cf', '85936794-897f-530f-996b-e10e9407eec3', 'a31d3cb3-c6c0-59b7-aa5b-b766707f7a98', 'c5eed307-c650-5f6a-b4f6-c38b4c3939c4', '6c197617-c887-5cf9-a966-fe89a8d45a0f', '9ca2f37a-da90-5823-91d5-a06c8f1578d5', '80e16b06-6c9f-551f-b976-5b68df15ed13', 'c3945823-b346-57ba-a0bf-0fd3318b7f1f', 'd8b2c3af-6c43-5837-bd8c-6e664c5f794d', '2372dc16-5b77-5e52-8f10-99e9ffbcdcc6');
 
 -- 理科 基本用語（物理・化学・生物・地学）（26問）
@@ -1643,8 +2229,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '9bb7b37e-4699-5b9a-a22f-a9ccb52ebe90' and status <> 'suspended' and id not in ('d44f04fd-2fd9-54d4-a7ef-7b952486fda1', '060128b3-8023-5d10-b0f9-96abe6459643', 'a049fcff-7895-5b31-9f69-82b291fc465f', '6957e574-a768-59bb-a192-f0acad4705a4', '228ab70c-625f-506f-a61b-f2a7866f7bfe', 'f9f2ec70-b831-5326-902a-703839e80487', '098d812b-fad4-5335-a9b3-bc4f732b3181', 'e8a4c4ca-fc40-51dd-a77f-c5bf658d7a6a', 'c15d2409-b5e6-5296-832e-2d5552e887e6', 'a2d18413-e9c0-53b0-99c3-0d16a1a464a2', 'c0ee1f65-3137-5955-a22c-21a1c06b4ffc', 'dea21ff6-cb38-5e49-9e28-5d1e2bb329de', '453a9345-fab9-5a7b-80e8-ebede3caec7d', 'c2101096-af44-5cff-8ee5-d87fdeed9020', '816975c8-ebb3-5500-9ce8-37708743ceec', '62536d91-951e-5811-b658-2354b195651d', 'b7159fa4-2d1c-5b96-ba84-7e9ddaddee83', 'b8dab350-3ebe-521e-a7ca-588c4d89f7d5', '05a38650-7c86-586e-80d8-f38669707a42', '7081c6a3-1756-5119-97b8-4d518e9817b6', 'f0d348f5-9e15-509e-9284-e6690d8c7aeb', 'c0ee6218-683e-51d9-8327-6c77fdd45e99', '00ed4073-747b-5c1d-92e6-171f4fdd9eff', '9dee6474-cb87-5fa1-8927-468b3ef357fd', '3d5fccb9-0e06-52a6-a914-03506bb4c5b1', 'd7f13998-b918-59c5-b974-9bb47213e355');
 
 -- 政治・経済 基本用語（14問）
@@ -1685,8 +2273,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '6776c1d3-151b-5ee6-9009-311f1a9e1eaf' and status <> 'suspended' and id not in ('ed52849b-4598-502b-83db-99185c0406a3', 'd502539a-86b6-5d3d-a57c-ea5f6647fdb5', 'd5313da2-9239-5bbe-b9de-9cb08ed64497', 'dceff76b-da4e-5c85-877b-1cd5434d3071', 'd776a161-c6d3-5a39-85c6-e567db140c2f', 'ceca7a38-fad2-5fa1-a775-d8885d717882', '88ba0438-9f44-5f2a-809b-31dba938364c', '849ca515-cede-5587-bf29-9e9026aeb070', '1704ca9f-9d24-57d1-9006-15abae04adbe', '64de0ae1-dd67-5b9f-a6c8-cd58bfd0ecc6', '7a94f775-1d0c-5ca4-b5ae-9eef0ac8f2aa', '72d7dc5a-3eed-54ec-9120-ee743ebb7bc1', 'cdcd2620-a4a7-50cc-8d5b-fd7b60711f51', '0fff06b8-c2ba-571b-a9b6-f57327d36f05');
 
 -- 日本史 用語・年号（18問）
@@ -1735,8 +2325,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '59759b98-e646-582b-86e4-bc2a6b535e1c' and status <> 'suspended' and id not in ('b790b634-d107-5a50-8e02-b30ec8f8ec32', '27c263da-9fc2-5e8d-aba0-cd8b1fe97d82', '8d245d1f-ea4b-528c-a2ee-fc98719450aa', '60ea1816-222c-5ed6-a0ff-49d63919e192', '90eb9c31-ea41-58a8-a9ac-6c4d4295dbf6', 'dc0286e1-b520-5ba7-81ee-72cabcb38733', 'e8db968c-b7f1-5309-a565-296d6daefd5b', 'd330cf44-ec62-5d22-a9b3-926056d56342', 'e2808153-7b09-5fe3-92ed-ad8b4acba08d', 'c021cfca-222d-523e-a30e-fad8dccc95dd', '1fba039f-8f6f-5b0d-a266-122971a23e82', '4704e472-731f-53d2-a286-644f8c4d8418', 'f6b72076-be37-5c4c-9e9a-14b90fa86a58', '5eca6dcc-3e44-561f-b619-eff2de899b55', '29253957-4a9d-5f34-9c1c-72410ee2c1b6', '7291d434-933d-50aa-83c9-baf4a77eb415', '6048fc55-487d-5284-803d-8d6395524f36', 'e596f99c-fe48-54aa-9121-3b2e148f800b');
 
 -- 評価テスト出題プール（英語）（20問）
@@ -1789,8 +2381,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'e65e9c9b-c939-5b0a-832d-f9e5a30ca5b2' and status <> 'suspended' and id not in ('e801bd26-d6cc-561d-ac92-f8b7804178a7', '7a56612a-5526-55ac-87f7-1ebee0dde329', 'cbcd1203-ea93-5969-8212-bb3e6695f9ec', '75800007-4227-5fec-ae9c-8adbdffe1e61', '5c2c823d-97d8-59e2-a7ae-d0a88df8eecf', '18c13334-ee03-5fa2-9cf4-1062676f7494', '08cf5df5-b308-5524-9582-a4e0c09446fb', '37559088-bc98-5662-b2fe-a5e69d16be7f', 'ea47d55a-17dc-5a4f-b221-158ea129d100', 'acd27c08-b68c-5bf6-a5e1-98f2da5400e4', 'fe5ada5d-8f74-5a86-b696-2b89a450fe25', 'aad8e2fd-3a01-588e-85a8-194106429e6a', 'e12bc3c5-65e8-5bc0-9a5b-0dd2bc640d73', '43d6e5d6-f8f6-50ce-b60f-5f194d116927', '4d7f2e46-6fc1-5363-a51d-de8d630aff32', '4372808d-98b8-58b6-a9ff-aa9b59ecfa83', 'e2b05c45-ca12-5763-a9aa-746c62d9cee3', '104860e2-dfaf-51c5-8d7d-7cf12167bec0', '26a7a685-3718-5129-b443-9c455c7a837c', '9dac32fc-825e-5be9-8d5b-6cceb968b82b');
 
 -- 評価テスト出題プール（情報）（20問）
@@ -1843,8 +2437,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '443166d6-6135-5e51-b5c3-01c6f92615f9' and status <> 'suspended' and id not in ('59f73dcd-ccb6-5aca-8077-2e7de51ffac0', '76ff9409-3c7e-5ca1-a90b-6daf4a465c53', 'c3ce962b-830f-5af8-b93d-edb68abf99a5', '2be3ccb4-a502-54b8-b68d-34252134bb83', '78c91dbb-ca2e-5072-9b0e-e0533b845f6f', '4c60397f-70c6-5bdd-863a-c28cb51e3cef', '7ea3a4d7-c767-5cdc-98aa-2d91501d05f8', '1cc8bd1e-bceb-5144-b7a7-ba782d84a2b1', '16cdc3af-6509-5b26-905d-ba276dc7a4ea', '6b6df14a-2ac0-5ca4-9420-1c25e8c0df0d', 'c944264e-6e71-5f69-a4df-3ad02131caa9', '60b71d04-8c98-53be-9e59-ea89dff2cddc', 'ed724092-9816-5cc2-8793-5d6d2dc254e7', '22467200-764c-5137-9564-87afdc5eecde', '648f3b47-d53f-539c-aaf7-019f5bb5c7e3', '3b8bebb3-7fab-5e2f-9601-da8572d78b27', '20a8dd74-9e49-56d3-b01c-91f72c2e537a', '50244573-8288-547f-8e25-e7a04d6e7c87', 'bd32959a-b777-5aa1-9185-4e8f6d574068', '5823f738-b45c-599e-843e-5ba8f9513918');
 
 -- 評価テスト出題プール（国語）（20問）
@@ -1897,8 +2493,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'ab1a38ac-78fd-5f25-8e67-ff093c613569' and status <> 'suspended' and id not in ('75b268db-010e-5826-ac90-f8dff226334e', '190e5bb3-f04d-5415-9a87-093b37dc41ac', '584b61e5-b990-5d6b-a68d-72670beb9cb4', '4612e864-5ebc-519a-8f8b-34d172ebcc84', '5bf3c625-ee3b-586b-ba9e-2ac5a17c988d', 'c96e6f76-8d55-5c88-82cc-cb3abb73c4ad', 'c4fa69b6-3e81-57a3-90df-fa37017b790d', 'f20454b6-e244-57ee-8b16-2577b5cd0958', 'cbad2a74-4a2e-5e9f-919c-dfbe7f9295b6', 'f7073447-3ff1-5c54-85a5-7ea09270905f', '0c3fd2ec-71a5-5411-b085-9e196c32a6ec', 'a6686174-3d25-5af3-a120-dad421e6b021', '6299ea9a-2ab0-57da-a3ed-51478b8a0ec1', '4e2ddd0e-b4a9-5770-9ec8-c99520fbd7df', 'cf68f420-8937-5b66-9ae1-a0eb6fc289d0', '5e9c84eb-d70d-5b26-b248-9794da98ccee', '20795874-3607-57e7-a931-61ee42f5733a', 'a51558f3-8d2f-5780-824a-73390355bb5c', '804cc5cb-c885-5567-b247-7660680c8f4c', 'ba0b8282-dff3-53ab-bf8f-134829ce7f5e');
 
 -- 評価テスト出題プール（数学）（21問）
@@ -1953,8 +2551,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'cdbe59df-bd00-5239-a3a7-406b5701093a' and status <> 'suspended' and id not in ('f90ffae7-2778-5a88-b470-7248f10289d8', '752a3683-6b35-58e7-b922-3179506c42ed', 'c2b06c23-2681-5b27-9268-acb263a97ef5', '6630ac13-3ed8-5a2a-9cb8-0adf177d4e33', '562c0311-f9c7-528f-b5c8-96db517a0cca', '18aa3a2f-5c46-57e9-b1ac-ef74d5bad2b3', '2b7189b7-e42d-59fc-84c9-a081ded8ca57', 'a2239118-4fdc-584f-851d-c929b06a2417', '8f78c0fd-e700-5129-a172-e7d8f3e551bc', '2f7cc804-7770-5a1c-8d50-af9600d890c1', '46d374ef-637c-51c0-b7e1-264b9bc0c626', 'a31f0373-1a61-54d1-8abb-68ce9e678122', '02760514-8883-59e6-bbc9-2239db282774', 'e60e6ee2-b91b-5ade-a6da-17d45f8f606c', 'd87f6237-da10-517e-9d4c-2a5dbbb6cdd0', '975280cc-7760-590e-9e82-8f051cb1141a', '9ce88d79-10e7-5b2f-9560-7342e1197aa0', '46e7c856-9dec-5d22-8453-ae56421a529d', 'b131d0c7-39e5-5a20-9685-041274c40213', '7bf03c6f-81a8-5efa-ba5e-3779c713bfa9', 'e6a9259f-981a-5767-9dc3-5808444a795c');
 
 -- 評価テスト出題プール（理科）（21問）
@@ -2009,8 +2609,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = 'f778b672-ce5d-5189-a664-be075fcb2124' and status <> 'suspended' and id not in ('0853cf83-0277-5eaa-816f-bd15cfeb9804', 'eebc6896-13f5-5309-afff-5788a175c7e7', '68db29b0-e34f-57ea-b23c-b9ea6f800b66', 'e1b5f1f6-9e4a-555a-9343-716fb8caad60', 'a3b3883f-bd64-5d9c-886f-ab5dd5302603', '763968ab-0b4a-53cd-abc2-ed8eba22bf95', '8f38564c-024b-562f-a2f1-1d889b28a010', 'a36690e6-6897-5bd5-9761-53845f0d7254', '1cb30e2e-17d3-5ad6-a116-1bf5199ff67f', 'c159c11c-5fdd-5858-86d3-a4ab301f9987', '18d944f8-aa0d-551d-a1a3-64f8a2c44966', '3eff0a74-269d-583f-baad-5dfaa65b24c9', '13e9184b-7654-5f69-9a53-a6296ce8049f', '577f462d-8b1b-598c-ab7f-7f220a0ddff0', '6e534e74-cae7-557e-b5a9-7a11e91ad405', '721059d4-74ac-5662-9a0a-c0db3ee63dfd', 'cd103073-6a85-59c4-a1cc-8e5f1cedd2a1', 'e5f9d39a-fc1e-5858-8282-245ee35ac034', '18e7eb73-948f-57eb-a5b6-2ce19cb497b8', '7389c127-fdff-5d4b-8d61-9cecc9ecec8b', '115b0b4f-d3b4-583d-88f3-a38b8e005378');
 
 -- 評価テスト出題プール（地歴・公民）（20問）
@@ -2063,8 +2665,10 @@ insert into public.questions (id, key, set_id, display_text, reading_kana, promp
 on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
   reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
   input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
-  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
-  extra = excluded.extra, sort_order = excluded.sort_order;
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
 update public.questions set status = 'suspended' where set_id = '6d90800d-268a-539c-8824-a12cbbc8966a' and status <> 'suspended' and id not in ('f5d13f49-14c5-5932-8cda-5b85a6b2a75e', '7e08af04-dc61-5a08-b54d-dd083b2ed714', '68084f34-2437-5585-8598-741a71c1d9be', '6ce9c47e-ee06-5c34-9391-4dfb16752108', '8cc83ecb-2c33-57c8-bf5b-55f4ff3ffa0c', 'd696c1b6-cc1d-5a88-b283-931ff386028e', '7d081a13-c942-59c6-94a0-1e4559b7aacf', '584fec73-8ad9-5727-ac41-a98f8a621b2a', 'ec2fa876-b104-5a64-b242-213d9fe3931a', '4ef58e6e-0cee-5acc-995a-40f23a7fb444', '387c3907-c2d4-5ab6-b96d-79f819f21557', 'b5f0afc9-9be2-5361-a7cb-64fa90c03f26', '98ca9358-7188-5ca5-8aa5-3b7a7c35b7d7', 'bdb57580-e2e0-51fc-bb16-11e6ac0988ff', '609aa802-c9df-546b-8166-5cad24c7e856', '6a775b43-7752-55a8-8a6b-e1acd39302f5', '188b6f15-518b-580f-960a-0bf5109fd6c2', '349ae296-7805-5b52-ad09-e4d19b8b251f', '81685b37-6931-5a6e-8c7d-9c65f3da7728', 'a1debca6-7688-5c1e-86e8-cbfa0b35bc26');
 
 commit;

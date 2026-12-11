@@ -140,5 +140,11 @@ describe("checkKind", () => {
     expect(checkKind({ ...ok, kind: "cloze", display: "to", hint: "look forward to it" }).errors).toHaveLength(1);
     expect(checkKind({ ...ok, kind: "explain", display: "光で糖をつくる", extra: { template: "define", keywords: ["光"] } }).errors).toEqual([]);
     expect(checkKind({ ...ok, kind: "explain", display: "光で糖をつくる", extra: { template: "x", keywords: ["水"] } }).errors).toHaveLength(2);
+    // キーワードは必須（将来の自由記述でキーワードを含むかを判定するため）
+    expect(checkKind({ ...ok, kind: "explain", display: "光で糖をつくる", extra: { template: "define" } }).errors).toHaveLength(1);
+    expect(checkKind({ ...ok, kind: "explain", display: "光で糖をつくる", extra: { template: "define", keywords: [] } }).errors[0]).toMatch(/キーワード/);
+    expect(
+      checkKind({ ...ok, kind: "explain", display: "あいうえおか", extra: { template: "define", keywords: ["あ", "い", "う", "え", "お", "か", "あ"] } }).errors,
+    ).toHaveLength(1);
   });
 });

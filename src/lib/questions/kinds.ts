@@ -143,6 +143,9 @@ export function checkKind({ kind, display, reading, input, hint, extra }: KindCh
         errors.push(`説明の型（template）は ${EXPLAIN_TEMPLATES.join(" / ")} のどれかにしてください`);
       }
       const { keywords } = explainInfo(extra);
+      // キーワードは必須（将来「自由記述」でキーワードを含むかを判定できるように。7-E）
+      if (keywords.length === 0) errors.push("説明文にはキーワード（追加情報の keywords）を 1 つ以上書いてください（模範解答の大事な語）");
+      else if (keywords.length > 6) errors.push("キーワードは 6 個までにしてください");
       const missing = keywords.filter((k) => !display.includes(k));
       if (missing.length > 0) errors.push(`キーワードが模範解答に入っていません: ${missing.join("・")}`);
       if ([...display].length > 100) warnings.push("説明文が長めです（1〜2 文・100 字以内を目安に）");

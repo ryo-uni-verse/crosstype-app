@@ -291,7 +291,8 @@ export function parseOfficialCsv(text: string, course: CourseUnits): ParseResult
     }
     if (!draft.explanation) warn("解説が空です（学習モードで表示されます）");
 
-    const dupKey = `${kind}\u0000${draft.display_text}`;
+    // 穴埋めは答え（空欄の語）が同じでも文が違えば別の問題なので、文（ヒント）も含めて比べる
+    const dupKey = `${kind}\u0000${draft.display_text}${kind === "cloze" ? `\u0000${draft.prompt_hint}` : ""}`;
     const prevDisplay = seenDisplay.get(dupKey);
     if (prevDisplay) err(`${prevDisplay} 行目と同じ問題です: ${draft.display_text}`);
     else seenDisplay.set(dupKey, line);
