@@ -94,3 +94,19 @@ export async function adminDeleteUser(userId: string): Promise<{ ok: boolean; me
   refresh();
   return { ok: true, message: "削除しました。" };
 }
+
+const subjectsSchema = z.array(z.enum(["japanese", "math", "english", "science", "social", "info", "cross"])).max(7);
+
+/** 教科担当の設定（教員・管理者だけ） */
+export async function setSubjectEditors(userId: string, subjects: string[]): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  const parsed = subjectsSchema.safeParse(subjects);
+  if (!UUID_RE.test(userId) || !parsed.success) return { ok: false, message: "対象が見つかりません。" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_subject_editors", { p_user: userId, p_subjects: parsed.data });
+  if (error) {
+    return { ok: false, message: error.message.includes("only teachers") ? "教員・管理者だけが教科担当になれます。" : "保存に失敗しました。" };
+  }
+  refresh();
+  return { ok: true, message: parsed.data.length ? "担当教科を保存しました。" : "担当教科を外しました。" };
+}

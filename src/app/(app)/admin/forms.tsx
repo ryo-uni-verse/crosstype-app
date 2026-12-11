@@ -8,7 +8,8 @@ import { Field } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ROLE_LABEL, type Role } from "@/lib/auth/roles";
 import { initialFormState } from "@/lib/auth/validation";
-import { adminDeleteUser, createStaffAccount, setRole, type CreateStaffState } from "./actions";
+import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
+import { adminDeleteUser, createStaffAccount, setRole, setSubjectEditors, type CreateStaffState } from "./actions";
 
 export function CreateStaffForm({ disabled }: { disabled: boolean }) {
   const [state, action] = useActionState<CreateStaffState, FormData>(createStaffAccount, initialFormState);
@@ -117,5 +118,81 @@ export function UserRowActions({
         </p>
       )}
     </div>
+  );
+}
+
+/** 教科担当の設定（教員・管理者の行に出す） */
+export function SubjectEditorsControl({
+  userId,
+  name,
+  subjects,
+}: {
+  userId: string;
+  name: string;
+  subjects: readonly SubjectCode[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState<Set<SubjectCode>>(new Set(subjects));
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const label = subjects.length ? SUBJECTS.filter((s) => subjects.includes(s.code)).map((s) => s.name).join("・") : "なし";
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-slate-700" data-testid="subject-editors">{label}</span>
+        <button
+          type="button"
+          className="rounded-md border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-100"
+          onClick={() => setOpen(true)}
+          aria-label={`${name} さんの担当教科を変更`}
+        >
+          変更
+        </button>
+        {notice && <span className={cn("text-xs", notice.ok ? "text-success" : "text-danger")}>{notice.text}</span>}
+      </div>
+    );
+  }
+  return (
+    <form
+      className="space-y-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const r = await setSubjectEditors(userId, [...value]);
+          setNotice({ ok: r.ok, text: r.message });
+          if (r.ok) setOpen(false);
+        });
+      }}
+    >
+      <fieldset className="flex flex-wrap gap-x-3 gap-y-1">
+        <legend className="sr-only">{name} さんの担当教科</legend>
+        {SUBJECTS.map((s) => (
+          <label key={s.code} className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              checked={value.has(s.code)}
+              onChange={() =>
+                setValue((v) => {
+                  const n = new Set(v);
+                  if (n.has(s.code)) n.delete(s.code);
+                  else n.add(s.code);
+                  return n;
+                })
+              }
+            />
+            {s.name}
+          </label>
+        ))}
+      </fieldset>
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} className="rounded-md bg-brand px-2 py-0.5 text-xs font-semibold text-white">
+          保存
+        </button>
+        <button type="button" className="rounded-md px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100" onClick={() => setOpen(false)}>
+          やめる
+        </button>
+      </div>
+      {notice && !notice.ok && <p className="text-xs text-danger">{notice.text}</p>}
+    </form>
   );
 }

@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { FORMULA_RE } from "../src/lib/questions/kinds.ts";
 import { katakanaToHiragana } from "../src/lib/typing/romaji/normalize.ts";
 
 export type SubjectCode = "japanese" | "math" | "english" | "science" | "social" | "info" | "cross";
@@ -69,8 +70,7 @@ const OUT = join(ROOT, "supabase/seed.sql");
 
 const KINDS: readonly QuestionKind[] = ["term", "year", "formula", "sentence", "reorder", "cloze", "explain", "code"];
 const KEY_RE = /^[a-z0-9][a-z0-9._#/-]{0,119}$/;
-/** 化学式は半角英数字と記号だけ（例: H2O, CO2, NH4+, SO4^2-）。DB の questions_formula_ascii と同じ */
-export const FORMULA_RE = /^[A-Za-z0-9()+\-^. ]{1,60}$/;
+export { FORMULA_RE };
 
 /** DB の questions_romaji_needs_kana と同じ条件 */
 const KANA_RE = /^[ぁ-ゖゝゞー、。・「」！？!?,.0-9A-Za-z ]{1,200}$/;

@@ -8,10 +8,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/auth/dal";
 import { ROLE_LABEL, type Role } from "@/lib/auth/roles";
+import { getSubjectEditorMap } from "@/lib/data/official-questions";
 import { getSubject } from "@/lib/subjects";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { CreateStaffForm, UserRowActions } from "./forms";
+import { CreateStaffForm, SubjectEditorsControl, UserRowActions } from "./forms";
 
 export const metadata: Metadata = { title: "管理" };
 
@@ -31,6 +32,11 @@ const ACTION_LABEL: Record<string, string> = {
   reset_display_name: "ニックネームの初期化",
   review_record: "ランキング記録の確認",
   create_exam: "評価テスト実施回の作成",
+  subject_editor_set: "教科担当の設定",
+  question_import: "問題の CSV 取り込み",
+  question_publish: "問題の公開",
+  question_reject: "問題の差し戻し",
+  question_suspend: "問題の停止",
   delete_exam: "評価テスト実施回の削除",
 };
 
@@ -54,7 +60,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 async function AdminContent({ q, role, page }: { q: string; role: Role | null; page: number }) {
   const me = await requireAdmin();
   const supabase = await createClient();
-  const [users, sets, logs] = await Promise.all([
+  const [users, sets, logs, editors] = await Promise.all([
     supabase.rpc("admin_list_users", { p_query: q || undefined, p_role: role ?? undefined, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
     supabase
       .from("question_sets")
@@ -66,6 +72,7 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
       .order("subject")
       .order("title"),
     supabase.from("audit_logs").select("id, actor_label, action, target_count, created_at").order("created_at", { ascending: false }).limit(30),
+    getSubjectEditorMap(),
   ]);
   const configured = isAdminConfigured();
   const total = users.data?.[0]?.total_count ?? 0;
@@ -121,14 +128,16 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
           </form>
         </div>
         {users.error && <Alert tone="error" className="mt-3">読み込みに失敗しました。</Alert>}
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm" data-testid="admin-users">
+        {/* 横に長い表はキーボードでもスクロールできるようにする */}
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="利用者の一覧">
+          <table className="w-full min-w-[1040px] text-sm" data-testid="admin-users">
             <thead className="bg-slate-50 text-xs text-slate-600">
               <tr>
                 <th className="px-3 py-2 text-left">ログインID / メール</th>
                 <th className="px-3 py-2 text-left">ニックネーム</th>
                 <th className="px-3 py-2 text-left">ロール</th>
                 <th className="px-3 py-2 text-left">クラス</th>
+                <th className="px-3 py-2 text-left">担当教科（問題の確認）</th>
                 <th className="px-3 py-2 text-left">最終ログイン</th>
                 <th className="px-3 py-2" />
               </tr>
@@ -140,6 +149,15 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
                   <td className="px-3 py-2">{u.display_name}</td>
                   <td className="px-3 py-2">{ROLE_LABEL[u.role]}</td>
                   <td className="px-3 py-2 text-xs text-slate-600">{u.class_names.join("、") || "—"}</td>
+                  <td className="px-3 py-2">
+                    {u.role === "student" ? (
+                      <span className="text-xs text-slate-500">—</span>
+                    ) : u.role === "admin" ? (
+                      <span className="text-xs text-slate-600">すべて（管理者）</span>
+                    ) : (
+                      <SubjectEditorsControl userId={u.user_id} name={u.display_name} subjects={editors.get(u.user_id) ?? []} />
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-xs tabular-nums text-slate-600">{fmt(u.last_sign_in_at)}</td>
                   <td className="px-3 py-2">
                     {u.user_id !== me.id && (

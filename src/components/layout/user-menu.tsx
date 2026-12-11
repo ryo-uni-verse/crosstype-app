@@ -46,6 +46,11 @@ export async function UserMenu() {
           </div>
         </div>
       </div>
+      {user.role !== "student" && (
+        <Link href="/questions" className={buttonClass("secondary", "sm")}>
+          問題管理
+        </Link>
+      )}
       {user.role === "admin" && (
         <Link href="/admin" className={buttonClass("secondary", "sm")}>
           管理

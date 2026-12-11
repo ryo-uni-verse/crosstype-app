@@ -53,7 +53,15 @@ test("教員・管理者の画面", async ({ page }) => {
   const t = await createUser("admin", "点検 管理者");
   await admin.from("classes").insert({ name: "点検クラス", teacher_id: t.id });
   await login(page, t.email, t.password);
-  for (const path of ["/classes", "/ranking/review", "/admin", "/sets"]) {
+  for (const path of [
+    "/classes",
+    "/ranking/review",
+    "/admin",
+    "/sets",
+    "/questions",
+    "/questions/review?scope=unreviewed&course=info-1",
+    "/questions/import",
+  ]) {
     await page.goto(path);
     await expectNoViolations(page, path);
   }

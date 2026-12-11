@@ -231,17 +231,23 @@ isOneToOne: false
                   ]
                 },"question_sets": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string,"id": string,"is_official": boolean,"is_official_test_pool": boolean,"is_public": boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at": string
+                    "course_id": string | null,"created_at": string,"created_by": string | null,"description": string,"id": string,"is_official": boolean,"is_official_test_pool": boolean,"is_public": boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official"?: boolean,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at"?: string
+                    "course_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official"?: boolean,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official"?: boolean,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject"?: Database["public"]['Enums']["subject_code"],"title"?: string,"updated_at"?: string
+                    "course_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official"?: boolean,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject"?: Database["public"]['Enums']["subject_code"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "question_sets_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "question_sets_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -251,14 +257,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "course_id": string | null,"created_at": string,"difficulty": number,"display_text": string,"explanation": string | null,"extra": NonNullable<Json>,"id": string,"input_type": Database["public"]['Enums']["input_type"],"key": string | null,"kind": Database["public"]['Enums']["question_kind"],"origin": Database["public"]['Enums']["question_origin"],"prompt_hint": string | null,"reading_kana": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"set_id": string,"sort_order": number,"source": string | null,"status": Database["public"]['Enums']["question_status"],"target_length": number | null,"unit": string | null,"unit_id": string | null,"updated_at": string
+                    "course_id": string | null,"created_at": string,"difficulty": number,"display_text": string,"explanation": string | null,"extra": NonNullable<Json>,"id": string,"input_type": Database["public"]['Enums']["input_type"],"key": string | null,"kind": Database["public"]['Enums']["question_kind"],"origin": Database["public"]['Enums']["question_origin"],"prompt_hint": string | null,"reading_kana": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"set_id": string,"sort_order": number,"source": string | null,"status": Database["public"]['Enums']["question_status"],"target_length": number | null,"unit": string | null,"unit_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id"?: string | null,"created_at"?: string,"difficulty"?: number,"display_text": string,"explanation"?: string | null,"extra"?: NonNullable<Json>,"id"?: string,"input_type": Database["public"]['Enums']["input_type"],"key"?: string | null,"kind"?: Database["public"]['Enums']["question_kind"],"origin"?: Database["public"]['Enums']["question_origin"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"set_id": string,"sort_order"?: number,"source"?: string | null,"status"?: Database["public"]['Enums']["question_status"],"target_length"?: never,"unit"?: string | null,"unit_id"?: string | null,"updated_at"?: string
+                    "course_id"?: string | null,"created_at"?: string,"difficulty"?: number,"display_text": string,"explanation"?: string | null,"extra"?: NonNullable<Json>,"id"?: string,"input_type": Database["public"]['Enums']["input_type"],"key"?: string | null,"kind"?: Database["public"]['Enums']["question_kind"],"origin"?: Database["public"]['Enums']["question_origin"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"set_id": string,"sort_order"?: number,"source"?: string | null,"status"?: Database["public"]['Enums']["question_status"],"target_length"?: never,"unit"?: string | null,"unit_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "course_id"?: string | null,"created_at"?: string,"difficulty"?: number,"display_text"?: string,"explanation"?: string | null,"extra"?: NonNullable<Json>,"id"?: string,"input_type"?: Database["public"]['Enums']["input_type"],"key"?: string | null,"kind"?: Database["public"]['Enums']["question_kind"],"origin"?: Database["public"]['Enums']["question_origin"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"set_id"?: string,"sort_order"?: number,"source"?: string | null,"status"?: Database["public"]['Enums']["question_status"],"target_length"?: never,"unit"?: string | null,"unit_id"?: string | null,"updated_at"?: string
+                    "course_id"?: string | null,"created_at"?: string,"difficulty"?: number,"display_text"?: string,"explanation"?: string | null,"extra"?: NonNullable<Json>,"id"?: string,"input_type"?: Database["public"]['Enums']["input_type"],"key"?: string | null,"kind"?: Database["public"]['Enums']["question_kind"],"origin"?: Database["public"]['Enums']["question_origin"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"set_id"?: string,"sort_order"?: number,"source"?: string | null,"status"?: Database["public"]['Enums']["question_status"],"target_length"?: never,"unit"?: string | null,"unit_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -284,6 +290,32 @@ isOneToOne: false
       columns: ["unit_id"]
 isOneToOne: false
       referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"subject_editors": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"subject": Database["public"]['Enums']["subject_code"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"subject": Database["public"]['Enums']["subject_code"],"user_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"subject"?: Database["public"]['Enums']["subject_code"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subject_editors_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subject_editors_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -405,6 +437,9 @@ isOneToOne: false
 "admin_set_role":
 { Args: { "p_role": Database["public"]['Enums']["user_role"],"p_user": string }; Returns: undefined
                            },
+"admin_set_subject_editors":
+{ Args: { "p_subjects": (Database["public"]['Enums']["subject_code"])[],"p_user": string }; Returns: undefined
+                           },
 "apply_srs":
 { Args: { "p_format": Database["public"]['Enums']["play_format"],"p_stats": Json,"p_user": string }; Returns: Json
                            },
@@ -413,6 +448,9 @@ isOneToOne: false
                            },
 "can_manage_user":
 { Args: { "p_user": string }; Returns: boolean
+                           },
+"can_review_set":
+{ Args: { "p_set": string }; Returns: boolean
                            },
 "class_deletion_plan":
 { Args: { "p_class_id": string }; Returns: {
@@ -453,6 +491,11 @@ isOneToOne: false
               "accuracy": number,"achieved_at": string,"can_review": boolean,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"session_id": string,"wpm": number
             }[]
                            },
+"get_question_coverage":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "course_id": string,"draft": number,"published": number,"published_unreviewed": number,"review": number,"suspended": number,"unit_id": string
+            }[]
+                           },
 "get_retention_summary":
 { Args: { "p_user_id"?: string }; Returns: {
               "due_today": number,"stage_0": number,"stage_1": number,"stage_2": number,"stage_3": number,"stage_4": number,"stage_5": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number
@@ -468,6 +511,9 @@ isOneToOne: false
               "attempts": number,"practiced_questions": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number,"wrong_attempts": number
             }[]
                            },
+"import_official_questions":
+{ Args: { "p_course_id": string,"p_rows": Json,"p_suspend_missing"?: boolean }; Returns: Json
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -476,6 +522,9 @@ isOneToOne: false
                            },
 "is_class_teacher":
 { Args: { "cid": string }; Returns: boolean
+                           },
+"is_subject_editor":
+{ Args: { "p_subject": Database["public"]['Enums']["subject_code"] }; Returns: boolean
                            },
 "is_teacher":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -513,6 +562,9 @@ isOneToOne: false
                            },
 "reset_display_name":
 { Args: { "p_user": string }; Returns: string
+                           },
+"review_questions":
+{ Args: { "p_action": string,"p_ids": (string)[],"p_note"?: string }; Returns: number
                            },
 "save_question_set":
 { Args: { "p_questions": Json,"p_set_id": string }; Returns: number
