@@ -1,0 +1,27 @@
+{
+  "key": "draft-chem-formulas-2",
+  "subject": "science",
+  "inputType": "english",
+  "kind": "formula",
+  "title": "化学基礎 化学式 酸・塩基・塩（AI 下書き）",
+  "description": "酸・塩基・塩やイオンの名前から化学式を半角で打つ。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {"key": "ai/chem-basic/change-formula-01", "display": "HNO3", "hint": "硝酸", "explanation": "強酸。光で分解しやすいので褐色びんで保存する。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-02", "display": "CH3COOH", "hint": "酢酸", "explanation": "弱酸。食酢の主成分。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-03", "display": "H3PO4", "hint": "リン酸", "explanation": "3価の酸。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-04", "display": "KOH", "hint": "水酸化カリウム", "explanation": "強塩基。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-05", "display": "Ba(OH)2", "hint": "水酸化バリウム", "explanation": "2価の強塩基。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-06", "display": "NH4Cl", "hint": "塩化アンモニウム", "explanation": "アンモニアと塩化水素からできる塩。水溶液は弱い酸性。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-07", "display": "Na2CO3", "hint": "炭酸ナトリウム", "explanation": "水溶液は塩基性を示す。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-08", "display": "CaCO3", "hint": "炭酸カルシウム", "explanation": "石灰石や大理石の主成分。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-09", "display": "CuSO4", "hint": "硫酸銅(II)", "explanation": "無水物は白色。水和物（五水和物）は青色。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-10", "display": "H2O2", "hint": "過酸化水素", "explanation": "酸化剤としても還元剤としてもはたらく。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-11", "display": "KMnO4", "hint": "過マンガン酸カリウム", "explanation": "強い酸化剤。水溶液は赤紫色。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-12", "display": "NO3^-", "hint": "硝酸イオン", "explanation": "1価の陰イオン。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-13", "display": "CO3^2-", "hint": "炭酸イオン", "explanation": "2価の陰イオン。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-14", "display": "Cu^2+", "hint": "銅(II)イオン", "explanation": "水溶液は青色。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-15", "display": "Al^3+", "hint": "アルミニウムイオン", "explanation": "3価の陽イオン。", "unit": "chem-basic.change"},
+    {"key": "ai/chem-basic/change-formula-16", "display": "Fe^3+", "hint": "鉄(III)イオン", "explanation": "水溶液は黄褐色。", "unit": "chem-basic.change"}
+  ]
+}
