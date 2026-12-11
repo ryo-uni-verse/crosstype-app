@@ -294,7 +294,7 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
           )}
         </section>
 
-        <footer className="flex justify-between border-t border-slate-200 pt-2 text-[10px] text-slate-400">
+        <footer className="flex justify-between border-t border-slate-200 pt-2 text-[10px] text-slate-500">
           <span>受験ID: {attempt.id}</span>
           <span>
             {attempt.submitted_at ? `提出 ${formatDateTimeJst(attempt.submitted_at)}` : ""}

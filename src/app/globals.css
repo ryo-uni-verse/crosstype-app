@@ -53,6 +53,15 @@
     outline-offset: 2px;
   }
 
+  /* 表示の設定: 文字サイズ（rem で組んでいるので画面全体が拡大される） */
+  html[data-font="large"] {
+    font-size: 112.5%;
+  }
+  html[data-font="xlarge"] {
+    font-size: 125%;
+  }
+
+  /* 表示の設定: アニメーションを減らす（端末の設定、またはアプリの設定） */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -60,7 +69,16 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+  }
+  html[data-motion="reduce"] *,
+  html[data-motion="reduce"] *::before,
+  html[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -130,6 +148,12 @@
       opacity: 1;
     }
   }
+}
+
+html[data-motion="reduce"] .animate-pop,
+html[data-motion="reduce"] .animate-float-up,
+html[data-motion="reduce"] .animate-rise-in {
+  animation-duration: 1ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -83,7 +83,7 @@ function KeyCap({
       )}
     >
       {def.shiftLabel && (
-        <span className={cn("text-[9px] sm:text-[10px]", isNext ? "text-white/80" : "text-slate-400")}>
+        <span className={cn("text-[9px] sm:text-[10px]", isNext ? "text-white/80" : "text-slate-500")}>
           {def.shiftLabel}
         </span>
       )}

@@ -15,6 +15,7 @@
 | 6-A | ログインID アカウント・一括発行・退会/削除・管理画面・監査ログ・CI / e2e | ✅ |
 | 6-B | 練習スコアの検証・ランキングの確認/除外・評定用の評価テスト（実施回）・不審な受験の印 | ✅ |
 | 6-C | 間隔反復（今日の復習）・記憶の定着の可視化・単元別の出題・用語の振り返り・問題の拡充（情報I・英語・歴史総合ほか） | ✅ |
+| 6-D | 公開手順・セキュリティヘッダー・アクセシビリティ（axe 点検・読み上げ・文字サイズ・動きを減らす）・タブレット対応・性能試験 | ✅ |
 
 ## セットアップ
 
@@ -24,7 +25,7 @@
 2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
    （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`
    → `20261212000000_phase6a_admin_role.sql` → `20261212000100_phase6a_accounts.sql` → `20261213000000_phase6b_integrity.sql`
-   → `20261214000000_phase6c_review_mode.sql` → `20261214000100_phase6c_retention.sql`）。
+   → `20261214000000_phase6c_review_mode.sql` → `20261214000100_phase6c_retention.sql` → `20261215000000_phase6d_performance.sql`）。
    `phase6a_admin_role.sql`（enum に `admin` を足すだけ）と `phase6c_review_mode.sql`（enum に `review` を足すだけ）は、それぞれ**単独で実行**してから次のファイルを実行すること（同じ実行の中では新しい enum 値を使えないため）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`（ファイルごとに実行されるので順番どおりで問題ない）。
 3. **Authentication → Sign In / Providers** で **Allow new users to sign up を OFF** にする。
@@ -41,8 +42,8 @@
    Supabase の標準メールは送信数が少なく制限されている。教員が多い場合は **Authentication → SMTP Settings** で
    学校や SendGrid などの SMTP を設定する（任意。生徒にはメールを一切送らないので、生徒数には関係しない）。
 
-6. 初期問題データ（6 教科・練習用 10 問題集 212 問＋評価テスト用プール 6 教科 122 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
-   何度実行しても同じ内容になる（問題集は upsert、問題は入れ直し）。
+6. 初期問題データ（6 教科・24 問題集 706 問。うち評価テスト用プール 122 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
+   何度実行しても同じ内容になり、生徒の学習記録は消えない（問題集・問題とも upsert）。
 
 ### 2. 環境変数
 
@@ -107,6 +108,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 | `npm run test:e2e` | e2e テスト（Playwright）。下の「テストと CI」を参照 |
 | `npm run db:types` | ローカルの Supabase（`npx supabase start`）から `src/types/database.ts` を生成 |
 | `npm run seed:build` | `supabase/seed/questions/*.json` から `supabase/seed.sql` を再生成 |
+| `scripts/perf/bench.sh` | 主な画面の DB 処理時間を測る（試験データは `scripts/perf/load-data.sql`。[docs/PERFORMANCE.md](docs/PERFORMANCE.md)） |
 
 ## 問題データの追加・修正
 
@@ -162,6 +164,17 @@ where id = (select id from auth.users where email = 'admin@example.com');
   （定着した用語の延べ数 ÷（生徒数 × 教科の公式問題数））を見られる。
 - **単元**: 問題に「科目 > 単元」を付けられ、練習画面で単元を絞って出題できる。自作の問題集でも単元を書ける（CSV の `unit` 列）。
 
+## アクセシビリティ・タブレット（Phase 6-D）
+
+- **表示とアクセシビリティ**（プロフィール画面。端末ごとに保存）: 文字の大きさ（標準 / 大 / 特大）、アニメーション（端末の設定に合わせる / 減らす）。
+  端末で「視差効果を減らす」などを ON にしている場合も、ミスの揺れ・ダメージ表示などの動きを止める。
+- **読み上げ**: タイピング画面は、出題・答え合わせ（クイズは答えと意味）・ヒントをスクリーンリーダーに読み上げさせる（画面には出さない）。
+  設定で「ミスと次に打つキー」も読み上げられる（評価テストでは次のキーは伝えない）。
+- **キーボード操作**: すべての画面を Tab キーで操作できる。各画面の先頭に「本文へスキップ」がある。
+- **自動点検**: e2e テスト（`tests/e2e/a11y.spec.ts`）で、axe-core により全画面を WCAG 2.1 A / AA の規則で検査している（コントラスト・ラベル・見出しなど）。
+- **タブレット**: iPad ＋外付けキーボード（Bluetooth / Smart Connector）で使える。縦・横どちらでも表示が崩れない。
+  外付けキーボードがない（タッチだけの）端末では、プレイ・評価テストの画面で「外付けキーボードをつないでください」と案内する（画面上のキーボードでは入力できない）。
+
 ## タイピング画面の操作
 
 - スペースキーまたは「スタート」で開始、Esc で途中終了して結果を表示。
@@ -215,6 +228,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 - `.github/workflows/ci.yml`: push / PR ごとに
   1. 型チェック・lint・単体テスト・ビルド
   2. Supabase CLI でテスト用の DB を起動（migrations と seed.sql を適用）→ DB の型の差分確認 → Playwright の e2e テスト
+- e2e はパソコン（Chrome）・スマホ（Pixel 7）・タブレット（iPad 横向き、Chromium で模擬）の 3 種類の画面で実行する。
 - ローカルで e2e を実行する（Docker が必要）:
   ```bash
   npx supabase start
@@ -227,6 +241,8 @@ where id = (select id from auth.users where email = 'admin@example.com');
 
 ## 本番公開（Vercel + Supabase）
 
+手順の詳細は [docs/DEPLOY.md](docs/DEPLOY.md)（環境変数・Supabase の URL 設定・独自ドメイン・セキュリティヘッダー・運用）。
+
 1. Vercel でこのリポジトリをインポートし、環境変数 `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` /
-   `NEXT_PUBLIC_SITE_URL`（公開 URL）/ `SUPABASE_SECRET_KEY` を登録する（Function Region は Tokyo `hnd1` 推奨）。
+   `NEXT_PUBLIC_SITE_URL`（公開 URL）/ `SUPABASE_SECRET_KEY` を登録する（関数のリージョンは `vercel.json` で東京 `hnd1`）。
 2. Supabase の Site URL と Redirect URLs に公開 URL（`https://<domain>/auth/callback`）を追加する。

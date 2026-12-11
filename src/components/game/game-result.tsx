@@ -441,7 +441,7 @@ function TermReviewCard({ terms, srs }: { terms: TermReview[]; srs: SubmitResult
                   <span className="text-sm text-slate-500">（{q.readingKana}）</span>
                 )}
                 {unit && (
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     {unit.course ? `${unit.course} › ` : ""}
                     {unit.name}
                   </span>

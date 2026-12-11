@@ -529,3 +529,30 @@ RPG バトル（`rpg.ts`）:
 - 単元の付与と追加（372 問、計 706 問）: 情報I（85）・英語（単語 50・熟語 30・例文 20）・歴史総合（79）・数学（31）・理科（47）・地理（30）。
 - seed.sql は削除→再挿入をやめ、`on conflict (id) do update` と「JSON にない問題だけ削除」に変えた（再実行で学習記録が消えない）。
 
+## 11. 公開と品質（Phase 6-D）
+
+### 11-1. セキュリティヘッダー（`src/lib/security/headers.ts`）
+- `next.config.ts` の `headers()` で全ページに付ける: CSP・X-Frame-Options・X-Content-Type-Options・Referrer-Policy・Permissions-Policy・HSTS・COOP。`X-Powered-By` は出さない。
+- CSP は nonce なし（nonce は全ページの動的描画が必要で、Cache Components / Partial Prerendering と両立しない）。
+  `script-src 'self' 'unsafe-inline'`、`connect-src` は自サイトと `NEXT_PUBLIC_SUPABASE_URL`（https / wss）だけ、`frame-ancestors 'none'`、`object-src 'none'`、`form-action 'self'`。
+- 公開手順は `docs/DEPLOY.md`。関数のリージョンは `vercel.json` で東京（hnd1）。
+
+### 11-2. アクセシビリティ
+- 表示の設定（`src/lib/a11y/display.ts`・`src/stores/display-store.ts`）: localStorage `crosstype:display` に保存し、`<html data-font data-motion>` に反映。
+  最初の描画の前にインラインスクリプトで反映して、文字サイズが一瞬変わるのを防ぐ（Next.js の Preventing Flash の方式）。文字サイズは html の font-size（112.5% / 125%）で、rem で組んだ画面全体が拡大される。
+- 動きを減らす: CSS（`prefers-reduced-motion` と `data-motion="reduce"`）に加えて、Web Animations API の揺れ（ミス・RPG の被弾）も `prefersReducedMotion()` で止める。
+- 読み上げ（`src/lib/a11y/announce.ts`・`TypingAnnouncer`）: 2 つの要素を交互に使うライブリージョン（同じ文でも読ませる）。
+  出題・答え合わせ・ヒントは polite、ミスは assertive（設定で ON のとき）。1 打鍵ごとには読み上げない。クイズの出題文には答えを含めない。
+- axe-core（`@axe-core/playwright`）で WCAG 2.1 A / AA を検査。見つかった違反（薄い文字色 text-slate-300/400、白文字の amber-600 ボタン、dl の構造、薄くした実績カード）は修正済み。
+
+### 11-3. タブレット
+- `useTouchOnly()`: `(pointer: coarse)` かつ `(any-pointer: fine)` でない端末で、まだキー入力がないとき true（外付けキーボードがあるかはブラウザから分からないため、キーを押したら消す）。
+- 項目数が多い HUD は `repeat(auto-fit, minmax(6.25rem, 1fr))` で並べ、縦向き・文字サイズ大でも 1 つだけはみ出さないようにした。
+- e2e の tablet プロジェクト（iPad 第 7 世代・横向き 1080×810、縦 810×1080 も確認）。
+
+### 11-4. 性能（`docs/PERFORMANCE.md`）
+- RLS を `is_teacher_of(user_id)`（行ごとの関数）から `user_id in (select my_student_ids())`（1 回だけ求める集合）に変更。閲覧範囲は同じ。
+- `get_daily_progress` / `get_subject_mastery` を plpgsql にして、利用者 ID を変数に入れてから検索（RLS より先に索引で絞れる）。
+- `get_leaderboard` は利用者ごとに部分索引 `play_sessions_best_idx` から自己ベストを 1 件取る形にした（結果は旧版と同一）。
+- 生徒 1,000 人・プレイ 10 万件で、最も遅い処理が 2.9 秒 → 0.12 秒。
+

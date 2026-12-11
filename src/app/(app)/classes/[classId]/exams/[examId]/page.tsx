@@ -90,7 +90,7 @@ async function Results({ classId, examId }: { classId: string; examId: string })
                           {r.eval_rank}
                         </Link>
                       ) : (
-                        <span className="text-sm font-normal text-slate-400">未受験</span>
+                        <span className="text-sm font-normal text-slate-500">未受験</span>
                       )}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{r.effective_wpm?.toFixed(1) ?? "—"}</td>

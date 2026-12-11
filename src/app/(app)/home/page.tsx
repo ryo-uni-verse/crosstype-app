@@ -130,7 +130,7 @@ async function TodayReview() {
           覚えている途中 {learning} 語・定着 {mastered} 語（30日後の復習まで進んだ用語）
         </p>
       </div>
-      <Link href="/play/review" className="rounded-lg bg-amber-600 px-5 py-2.5 font-bold text-white hover:bg-amber-700">
+      <Link href="/play/review" className="rounded-lg bg-amber-700 px-5 py-2.5 font-bold text-white hover:bg-amber-800">
         {due > 0 ? "復習を始める" : "新しい用語に挑戦"}
       </Link>
     </section>

@@ -5,6 +5,7 @@ import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { VirtualKeyboard } from "@/components/keyboard/virtual-keyboard";
 import { SettingsBar } from "@/components/typing/settings-bar";
+import { TouchKeyboardNotice } from "@/components/typing/touch-keyboard-notice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useKeyCapture } from "@/hooks/use-key-capture";
@@ -22,6 +23,7 @@ import { GameResultView } from "./game-result";
 import { GameSetup } from "./game-setup";
 import { LastAnswer, PromptView } from "./prompt-view";
 import { RpgArena } from "./rpg-arena";
+import { TypingAnnouncer } from "./typing-announcer";
 
 const EMPTY_STORE = createStore<GameView>(() => EMPTY_GAME_VIEW);
 
@@ -137,6 +139,7 @@ export function PlayClient({
   if (!session || status === "ready") {
     return (
       <div className="space-y-4">
+        <TouchKeyboardNotice />
         <SettingsBar />
         <GameSetup
           settings={settings}
@@ -166,6 +169,7 @@ export function PlayClient({
 
   return (
     <div className="space-y-4">
+      <TypingAnnouncer session={session} />
       <GameHud session={session} />
       {warning === "ime" && (
         <Alert tone="error" title="日本語入力（IME）がオンになっています">

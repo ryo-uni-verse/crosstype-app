@@ -58,7 +58,7 @@ export function ClassOverviewTable({ classId, rows, canAccount }: { classId: str
                       </span>
                     </Link>
                   ) : (
-                    <span className="text-slate-400">未受験</span>
+                    <span className="text-slate-500">未受験</span>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right">

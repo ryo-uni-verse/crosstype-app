@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
+import { prefersReducedMotion } from "@/lib/a11y/display";
 import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer } from "@/lib/game/quiz";
 import type { GameSession, GameView } from "@/lib/game/session";
 import type { SessionMode } from "@/lib/game/modes";
@@ -28,6 +29,11 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
   // ミスのたびに枠を赤く揺らす（再マウントせずに Web Animations API で再生）
   useEffect(() => {
     if (v.missTick === 0 || !cardRef.current) return;
+    // 動きを減らす設定では揺らさず、枠の色だけ変える
+    if (prefersReducedMotion()) {
+      cardRef.current.animate([{ borderColor: "#fca5a5" }, { borderColor: "#e2e8f0" }], { duration: 220 });
+      return;
+    }
     cardRef.current.animate(
       [
         { transform: "translateX(0)", borderColor: "#fca5a5" },
@@ -69,7 +75,7 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
           <>
             {q.promptHint && <p className="text-center text-sm font-semibold text-slate-500">{q.promptHint}</p>}
             <p className="mt-2 text-center font-mono text-2xl break-words sm:text-3xl">
-              <span className="text-slate-300">{v.targetText.slice(0, v.progress)}</span>
+              <span className="text-slate-500">{v.targetText.slice(0, v.progress)}</span>
               <span className="rounded-sm bg-brand-soft text-brand underline decoration-2 underline-offset-4">
                 {v.targetText[v.progress] === " " ? "␣" : v.targetText[v.progress]}
               </span>
@@ -113,7 +119,7 @@ function QuizPrompt({
 
   return (
     <>
-      <p className="text-center text-xs font-semibold tracking-widest text-slate-400">この用語は？</p>
+      <p className="text-center text-xs font-semibold tracking-widest text-slate-500">この用語は？</p>
       <p className="mt-2 text-center text-xl font-bold text-slate-900 sm:text-2xl">{q.promptHint ?? "（ヒントなし）"}</p>
 
       <p
@@ -125,7 +131,7 @@ function QuizPrompt({
         aria-label="答えの文字数とヒント"
       >
         <span className="text-brand">{masked.slice(0, v.progress)}</span>
-        <span className="text-slate-400">{masked.slice(v.progress)}</span>
+        <span className="text-slate-500">{masked.slice(v.progress)}</span>
       </p>
       {revealed && q.inputType === "romaji" && (
         <p className="mt-1 text-center text-sm font-semibold text-slate-500">答え: {q.displayText}</p>
@@ -135,7 +141,7 @@ function QuizPrompt({
         (revealed ? (
           <RomajiLine typed={v.typed} remaining={v.remaining} />
         ) : (
-          <p className="mt-4 min-h-8 text-center font-mono text-xl tracking-wider text-slate-400 sm:text-2xl">
+          <p className="mt-4 min-h-8 text-center font-mono text-xl tracking-wider text-slate-500 sm:text-2xl">
             {v.typed || "ローマ字で入力"}
             <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse bg-brand align-middle" aria-hidden />
           </p>
@@ -189,7 +195,7 @@ export function LastAnswer({ session }: { session: GameSession }) {
     );
   }
   return (
-    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm" data-testid="last-answer-missed" role="status">
+    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm" data-testid="last-answer-missed">
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-bold text-amber-700">△ もう一度覚えよう</span>
         <span className="text-base font-bold text-slate-900">
@@ -207,7 +213,7 @@ export function LastAnswer({ session }: { session: GameSession }) {
 function RomajiLine({ typed, remaining }: { typed: string; remaining: string }) {
   return (
     <p className="mt-4 text-center font-mono text-xl tracking-wider break-all sm:text-2xl">
-      <span className="text-slate-300">{typed}</span>
+      <span className="text-slate-500">{typed}</span>
       {remaining && (
         <span className="rounded-sm bg-brand-soft text-brand underline decoration-2 underline-offset-4">
           {remaining[0]}

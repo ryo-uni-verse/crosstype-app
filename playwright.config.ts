@@ -30,8 +30,14 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } }, testIgnore: /mobile\.spec/ },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } },
+      testIgnore: /(mobile|tablet)\.spec/,
+    },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /mobile\.spec/ },
+    // iPad（第 7 世代・横向き）＋外付けキーボードを想定。ブラウザは CI と同じ Chromium でタッチ端末を模擬する
+    { name: "tablet", use: { ...devices["iPad (gen 7) landscape"], browserName: "chromium" }, testMatch: /tablet\.spec/ },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { DisplayPrefsSync } from "@/components/a11y/display-prefs-sync";
+import { InlineScript } from "@/components/a11y/inline-script";
+import { DISPLAY_INIT_SCRIPT } from "@/lib/a11y/display";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +19,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ja" className="h-full">
-      <body className="flex min-h-full flex-col">{children}</body>
+    // data-font / data-motion は表示の設定（最初の描画の前にインラインスクリプトが付ける）
+    <html lang="ja" className="h-full" suppressHydrationWarning>
+      <head>
+        <InlineScript html={DISPLAY_INIT_SCRIPT} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <DisplayPrefsSync />
+        {children}
+      </body>
     </html>
   );
 }

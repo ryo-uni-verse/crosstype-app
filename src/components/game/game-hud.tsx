@@ -99,7 +99,8 @@ export function GameHud({ session }: { session: GameSession }) {
           />
         </div>
       )}
-      <dl className={cn("grid grid-cols-3 gap-2", items.length >= 6 ? "sm:grid-cols-6" : "sm:grid-cols-5")}>
+      {/* 項目数・画面幅・文字の大きさに合わせて 1 行に並ぶだけ並べる（タブレット縦でも 1 つだけはみ出さない） */}
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2">
         {items.map((item) => (
           <div key={item.label} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-center">
             <dt className="text-[11px] font-semibold text-slate-500">{item.label}</dt>
