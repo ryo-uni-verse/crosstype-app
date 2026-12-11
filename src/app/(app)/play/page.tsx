@@ -32,7 +32,8 @@ export default function PlayPage({ searchParams }: PageProps<"/play">) {
 async function SetList({ searchParams }: { searchParams: PageProps<"/play">["searchParams"] }) {
   const { subject: raw } = await searchParams;
   const selected = SUBJECTS.find((s) => s.code === raw)?.code ?? null;
-  const sets = await listPracticeSets();
+  // 公開中の問題が 1 問もない問題集（確認待ちだけの科目の問題集など）は出さない
+  const sets = (await listPracticeSets()).filter((s) => s.questionCount > 0);
   const visible = selected ? sets.filter((s) => s.subject === selected) : sets;
 
   return (

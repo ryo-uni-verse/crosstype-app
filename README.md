@@ -17,7 +17,8 @@
 | 6-C | 間隔反復（今日の復習）・記憶の定着の可視化・単元別の出題・用語の振り返り・問題の拡充（情報I・英語・歴史総合ほか） | ✅ |
 | 6-D | 公開手順・セキュリティヘッダー・アクセシビリティ（axe 点検・読み上げ・文字サイズ・動きを減らす）・タブレット対応・性能試験 | ✅ |
 | 7-A | 問題データの土台: 科目・単元マスタ（学習指導要領の 37 科目・教科横断）・問題の key / 形式 / 公開状態 / 作り手 / 出典・公式問題集の判定の修正 | ✅ |
-| 7-B〜7-E | 問題管理画面（教科担当・CSV 取り込み・確認待ち）・生徒画面の整理・新しい問題形式・問題データの作成 | 予定 |
+| 7-B | 問題管理: 教科担当の設定・CSV 取り込み（全件検証→差分確認→反映）・確認（公開/差し戻し/停止。キーボード操作）・網羅状況・CSV 書き出し | ✅ |
+| 7-C〜7-E | 生徒画面の整理・新しい問題形式・問題データの作成 | 予定 |
 
 ## セットアップ
 
@@ -28,7 +29,7 @@
    （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`
    → `20261212000000_phase6a_admin_role.sql` → `20261212000100_phase6a_accounts.sql` → `20261213000000_phase6b_integrity.sql`
    → `20261214000000_phase6c_review_mode.sql` → `20261214000100_phase6c_retention.sql` → `20261215000000_phase6d_performance.sql`
-   → `20261216000000_phase7a_enums.sql` → `20261216000100_phase7a_curriculum.sql`）。
+   → `20261216000000_phase7a_enums.sql` → `20261216000100_phase7a_curriculum.sql` → `20261217000000_phase7b_question_admin.sql`）。
    `phase6a_admin_role.sql`（enum に `admin` を足すだけ）・`phase6c_review_mode.sql`（enum に `review` を足すだけ）・`phase7a_enums.sql`（列挙型を足すだけ）は、それぞれ**単独で実行**してから次のファイルを実行すること（同じ実行の中では新しい enum 値を使えないため）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`（ファイルごとに実行されるので順番どおりで問題ない）。
 3. **Authentication → Sign In / Providers** で **Allow new users to sign up を OFF** にする。
@@ -147,6 +148,19 @@ where id = (select id from auth.users where email = 'admin@example.com');
   seed.sql は同じ ID の問題を上書きし、JSON から消えた問題は**削除せず「停止」にする**ので、本番で何度実行しても生徒の学習記録は消えない。
 - Phase 6-C で追加した問題（`info-terms-2` / `english-words-2` / `english-phrases` / `english-sentences-2` / `history-sogo` /
   `math-terms-2` / `science-terms-2` / `geography`）は、**本番に入れる前に各教科の先生に内容を確認してもらう**。
+
+## 問題管理（Phase 7-B）
+
+公式問題は **教科担当の先生が確認してから** 生徒に出題する。画面はヘッダーの「問題管理」（教員・管理者）。
+
+1. 管理者が「管理」画面の利用者一覧で、教員ごとに **担当教科** を設定する（管理者はすべての教科を担当できる）。
+2. 教科担当は「CSV 取り込み」で科目を選び、CSV を読み込んで **検証して差分を見る**。エラー（打てない文字・下付きの化学式・単元の誤り・ヒントに答えが入っている・重複など）が 1 件でもあれば反映できない。
+3. **反映する** と、追加・変更した問題は「確認待ち」になる（生徒にはまだ出ない）。CSV に無い問題を停止にすることもできる。
+4. 「確認」で 1 問ずつ **公開（P）・差し戻し（R）・停止（S）** する。J / K で前後に移動。まとめて公開もできる。
+   7-A より前からある問題は「公開中・未確認」に並ぶので、確認して確認済みにする。
+5. 「網羅状況」で科目・単元ごとの 公開・未確認・確認待ち・下書き・停止 の数が分かる。各科目の問題は CSV で書き出し、そのまま直して取り込める。
+
+CSV の列と書き方は [docs/QUESTION_DATA.md](docs/QUESTION_DATA.md) の 6 章。
 
 ## プレイモード
 

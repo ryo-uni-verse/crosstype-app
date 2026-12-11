@@ -6,7 +6,7 @@ test.afterAll(() => cleanup());
 test("教員・生徒は /admin に入れない", async ({ page }) => {
   const t = await createUser("teacher", "ふつうの 教員");
   await login(page, t.email, t.password);
-  await expect(page.locator("header").getByRole("link", { name: "管理" })).toHaveCount(0);
+  await expect(page.locator("header").getByRole("link", { name: "管理", exact: true })).toHaveCount(0);
   await page.goto("/admin");
   await expect(page).toHaveURL("/home");
 });
@@ -15,7 +15,7 @@ test("管理者: 教員アカウントの作成 → 検索 → ロール変更 �
   const a = await createUser("admin", "管理 太郎");
   await login(page, a.email, a.password);
   await expect(page.locator("header").getByText("管理者", { exact: true })).toBeVisible();
-  await page.locator("header").getByRole("link", { name: "管理" }).click();
+  await page.locator("header").getByRole("link", { name: "管理", exact: true }).click();
   await expect(page).toHaveURL("/admin");
   await expect(page.getByTestId("official-sets").locator("li").first()).toBeVisible();
 
