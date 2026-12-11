@@ -10,16 +10,38 @@ import {
   questionKey,
   type SeedSet,
 } from "../../scripts/build-seed.mts";
+import { parseYear } from "@/lib/questions/kinds";
 import { buildGraph, TypingMatcher } from "@/lib/typing";
+import { katakanaToHiragana } from "@/lib/typing/romaji/normalize";
 
 const sets = loadSeedSets();
 const curriculum = loadCurriculum();
 const { byId, byLabel } = indexCurriculum(curriculum);
 
 describe("シードデータ", () => {
-  it("6教科すべてに公式問題集がある", () => {
+  it("6教科すべてと教科横断に公式問題集がある", () => {
     const subjects = new Set(sets.map((s) => s.subject));
-    expect([...subjects].sort()).toEqual(["english", "info", "japanese", "math", "science", "social"]);
+    expect([...subjects].sort()).toEqual(["cross", "english", "info", "japanese", "math", "science", "social"]);
+  });
+
+  it("年代の問題は「年 → 出来事」で打つ読みも取り出せる", () => {
+    const years = sets.flatMap((s) => s.questions.filter((q) => (q.kind ?? s.kind) === "year"));
+    expect(years.length).toBeGreaterThan(0);
+    for (const q of years) {
+      const y = parseYear(q.display, katakanaToHiragana(q.reading ?? ""));
+      expect(y?.eventReading, q.display).toBeTruthy();
+      const m = new TypingMatcher(buildGraph(y!.eventReading!, "romaji", { autoIndent: false }));
+      while (!m.isFinished) expect(m.input(m.nextKey!).correct).toBe(true);
+    }
+  });
+
+  it("AI の下書きは確認待ちで入る（生徒にはまだ出ない）", () => {
+    const sql = buildSeedSql(sets);
+    const drafts = sets.filter((s) => s.origin === "ai_draft");
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const s of drafts) expect(sql).toContain(s.title.replace(/'/g, "''"));
+    expect(sql).toMatch(/'ai_draft'/);
+    expect(sql).not.toMatch(/'published', 'ai_draft'/);
   });
 
   it("問題集の key が重複しない", () => {

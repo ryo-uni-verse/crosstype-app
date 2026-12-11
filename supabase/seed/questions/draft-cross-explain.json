@@ -1,0 +1,51 @@
+{
+  "key": "draft-cross-explain",
+  "subject": "cross",
+  "inputType": "romaji",
+  "title": "説明テンプレート（AI 下書き）",
+  "description": "お題と説明の型を見て、模範解答を写して打つ。教科担当の確認後に公開。",
+  "kind": "explain",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "display": "光合成とは、光のエネルギーを使って二酸化炭素と水から有機物をつくるはたらきである。",
+      "reading": "こうごうせいとは、ひかりのえねるぎーをつかってにさんかたんそとみずからゆうきぶつをつくるはたらきである。",
+      "hint": "光合成とは何か",
+      "explanation": "「〇〇とは、△△である。」の形で、何をもとに何をつくるかまで書く。",
+      "unit": "cross-explain.define",
+      "extra": { "template": "define", "keywords": ["光", "二酸化炭素", "有機物"] }
+    },
+    {
+      "display": "植物細胞には細胞壁と葉緑体があるのに対し、動物細胞にはそれらがない。",
+      "reading": "しょくぶつさいぼうにはさいぼうへきとようりょくたいがあるのにたいし、どうぶつさいぼうにはそれらがない。",
+      "hint": "植物細胞と動物細胞の違い",
+      "explanation": "比べる観点（つくり）をそろえて、違いを「〜のに対し」でつなぐ。",
+      "unit": "cross-explain.compare",
+      "extra": { "template": "compare", "keywords": ["細胞壁", "葉緑体"] }
+    },
+    {
+      "display": "夏は太陽の南中高度が高く昼の時間も長いため、地面が受け取る熱が多くなる。",
+      "reading": "なつはたいようのなんちゅうこうどがたかくひるのじかんもながいため、じめんがうけとるねつがおおくなる。",
+      "hint": "夏に気温が高くなる理由",
+      "explanation": "原因（〜ため）と結果（〜となる）の順に書く。",
+      "unit": "cross-explain.cause",
+      "extra": { "template": "cause", "keywords": ["南中高度", "昼の時間"] }
+    },
+    {
+      "display": "まず目的を書き、次に方法と結果を書き、最後に考察をまとめる。",
+      "reading": "まずもくてきをかき、つぎにほうほうとけっかをかき、さいごにこうさつをまとめる。",
+      "hint": "実験レポートの書き方",
+      "explanation": "「まず・次に・最後に」で順序をはっきりさせる。",
+      "unit": "cross-explain.procedure",
+      "extra": { "template": "procedure", "keywords": ["目的", "結果", "考察"] }
+    },
+    {
+      "display": "日光が必要だと考える。なぜなら、暗い場所に置いた株だけが枯れたからである。",
+      "reading": "にっこうがひつようだとかんがえる。なぜなら、くらいばしょにおいたかぶだけがかれたからである。",
+      "hint": "この植物に日光が必要だと言える理由を、実験の結果を根拠に説明する",
+      "explanation": "主張を先に書き、「なぜなら〜からである」で根拠となる事実を示す。",
+      "unit": "cross-explain.evidence",
+      "extra": { "template": "evidence", "keywords": ["なぜなら"] }
+    }
+  ]
+}

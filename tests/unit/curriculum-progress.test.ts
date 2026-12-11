@@ -23,22 +23,22 @@ const course: ProgressCourse = {
 describe("buildCourseProgress", () => {
   it("親の単元に子の単元の数を足し、問題のない単元を省く", () => {
     const p = buildCourseProgress(course, [
-      { courseId: "chem-basic", unitId: "chem-basic.structure", total: 4, learning: 1, mastered: 1, due: 0 },
-      { courseId: "chem-basic", unitId: "chem-basic.structure.atom", total: 6, learning: 2, mastered: 3, due: 2 },
-      { courseId: "chem-basic", unitId: "chem-basic.change", total: 5, learning: 0, mastered: 0, due: 0 },
-      { courseId: "info-1", unitId: "info-1.python", total: 99, learning: 0, mastered: 0, due: 0 },
+      { courseId: "chem-basic", unitId: "chem-basic.structure", total: 4, learning: 1, mastered: 1, due: 0, explain: 0 },
+      { courseId: "chem-basic", unitId: "chem-basic.structure.atom", total: 6, learning: 2, mastered: 3, due: 2, explain: 0 },
+      { courseId: "chem-basic", unitId: "chem-basic.change", total: 5, learning: 0, mastered: 0, due: 0, explain: 0 },
+      { courseId: "info-1", unitId: "info-1.python", total: 99, learning: 0, mastered: 0, due: 0, explain: 0 },
     ]);
     expect(p.units.map((u) => u.id)).toEqual(["chem-basic.structure", "chem-basic.change"]);
-    expect(p.units[0].counts).toEqual({ total: 10, learning: 3, mastered: 4, due: 2 });
+    expect(p.units[0].counts).toEqual({ total: 10, learning: 3, mastered: 4, due: 2, explain: 0 });
     expect(p.units[0].children.map((u) => u.id)).toEqual(["chem-basic.structure.atom"]);
-    expect(p.counts).toEqual({ total: 15, learning: 3, mastered: 4, due: 2 });
+    expect(p.counts).toEqual({ total: 15, learning: 3, mastered: 4, due: 2, explain: 0 });
     expect(masteredPercent(p.units[0].counts)).toBe(40);
     expect(unlearned(p.units[0].counts)).toBe(3);
   });
 
   it("問題がなければ定着 0%", () => {
-    expect(masteredPercent({ total: 0, learning: 0, mastered: 0, due: 0 })).toBe(0);
-    expect(masteredPercent({ total: 3, learning: 0, mastered: 2, due: 0 })).toBe(66);
+    expect(masteredPercent({ total: 0, learning: 0, mastered: 0, due: 0, explain: 0 })).toBe(0);
+    expect(masteredPercent({ total: 3, learning: 0, mastered: 2, due: 0, explain: 0 })).toBe(66);
   });
 });
 

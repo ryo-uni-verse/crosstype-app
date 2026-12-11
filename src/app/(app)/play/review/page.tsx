@@ -19,6 +19,7 @@ export default function ReviewPage({
   return (
     <>
       <PageHeader
+        className="play-focus-hide"
         title="今日の復習"
         description={`忘れかけた頃に復習すると、記憶が長く残ります。復習日が来た用語を優先して、1 回 ${REVIEW_SESSION_SIZE} 問までクイズ形式で出題します。`}
       />
@@ -42,7 +43,7 @@ async function ReviewContent({
 
   return (
     <div className="space-y-6">
-      <nav aria-label="教科で絞り込む" className="flex flex-wrap gap-2">
+      <nav aria-label="教科で絞り込む" className="play-focus-hide flex flex-wrap gap-2">
         <FilterLink
           href="/play/review"
           active={subject === null}
@@ -58,7 +59,7 @@ async function ReviewContent({
         ))}
       </nav>
 
-      <Card>
+      <Card className="play-focus-hide">
         <div
           className="grid grid-cols-2 gap-3 sm:grid-cols-3"
           data-testid="review-summary"

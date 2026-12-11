@@ -36,7 +36,10 @@ export function isFirstTryCorrect(hintLevel: number, misses: number): boolean {
   return hintLevel === 0 && misses === 0;
 }
 
-/** クイズ形式で出題できる問題か（コードとヒントのない問題は表示打ちにする） */
-export function isQuizQuestion(q: { inputType: string; promptHint: string | null }): boolean {
-  return q.inputType !== "code" && !!q.promptHint;
+/**
+ * クイズ形式で出題できる問題か。コード・ヒントのない問題・説明文（模範解答を写して打つ）は表示打ちにする。
+ * DB の apply_srs / get_review_queue と同じ条件
+ */
+export function isQuizQuestion(q: { inputType: string; promptHint: string | null; kind?: string }): boolean {
+  return q.inputType !== "code" && q.kind !== "explain" && !!q.promptHint;
 }

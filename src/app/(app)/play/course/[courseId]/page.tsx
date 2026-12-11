@@ -7,7 +7,7 @@ import { SavedRanges } from "@/components/play/saved-ranges";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCourse, getUnitProgress, listPracticeRanges } from "@/lib/data/curriculum-play";
-import { buildCourseProgress, masteredPercent, unlearned } from "@/lib/game/curriculum-progress";
+import { buildCourseProgress } from "@/lib/game/curriculum-progress";
 import { getSubject } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "単元をえらぶ" };
@@ -52,11 +52,7 @@ async function CourseContent({ params }: { params: PageProps<"/play/course/[cour
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-bold text-slate-900">{course.name}</h1>
-          <UnitStats
-            pct={masteredPercent(progress.counts)}
-            unlearnedCount={unlearned(progress.counts)}
-            due={progress.counts.due}
-          />
+          <UnitStats counts={progress.counts} />
         </div>
       </header>
 

@@ -1,0 +1,24 @@
+{
+  "key": "draft-chem-formulas",
+  "subject": "science",
+  "inputType": "english",
+  "title": "化学基礎 化学式（AI 下書き）",
+  "description": "物質名・イオン名から化学式を半角で打つ。教科担当の確認後に公開。",
+  "unit": "chem-basic.structure",
+  "kind": "formula",
+  "origin": "ai_draft",
+  "questions": [
+    { "display": "H2O", "hint": "水", "explanation": "水素原子 2 個と酸素原子 1 個からなる分子。" },
+    { "display": "CO2", "hint": "二酸化炭素", "explanation": "炭素原子 1 個と酸素原子 2 個からなる分子。" },
+    { "display": "NH3", "hint": "アンモニア", "explanation": "刺激臭のある気体。水に溶けると弱塩基性を示す。" },
+    { "display": "CH4", "hint": "メタン", "explanation": "天然ガスの主成分。" },
+    { "display": "NaCl", "hint": "塩化ナトリウム", "explanation": "Na⁺ と Cl⁻ がイオン結合した物質（組成式）。" },
+    { "display": "HCl", "hint": "塩化水素", "explanation": "水溶液は塩酸で、強酸。" },
+    { "display": "H2SO4", "hint": "硫酸", "explanation": "2 価の強酸。" },
+    { "display": "NaOH", "hint": "水酸化ナトリウム", "explanation": "強塩基。" },
+    { "display": "Ca(OH)2", "hint": "水酸化カルシウム", "explanation": "水溶液は石灰水。" },
+    { "display": "SO4^2-", "hint": "硫酸イオン", "explanation": "価数は ^ の後に書く（SO4^2-）。" },
+    { "display": "NH4^+", "hint": "アンモニウムイオン", "explanation": "1 価の陽イオン。" },
+    { "display": "OH^-", "hint": "水酸化物イオン", "explanation": "塩基の性質を示すもとになるイオン。" }
+  ]
+}

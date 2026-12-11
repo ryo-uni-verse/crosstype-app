@@ -4,9 +4,11 @@ import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { prefersReducedMotion } from "@/lib/a11y/display";
+import { answerLabel, quizLabel, quizPrompt } from "@/lib/game/question-kinds";
 import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer } from "@/lib/game/quiz";
 import type { GameSession, GameView } from "@/lib/game/session";
 import type { SessionMode } from "@/lib/game/modes";
+import { AnswerText, ClozeSentence, ExplainTemplateBadge, FormulaText, KeywordText, ReorderChips } from "./kind-parts";
 
 /** 出題表示（学習形式: 用語・読み・ローマ字・解説／クイズ形式: 定義から答えを思い出す） */
 export function PromptView({ session }: { session: GameSession<SessionMode> }) {
@@ -57,9 +59,44 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
     );
   }
 
+  const layout = q.layout;
+  if (layout?.type === "explain") {
+    return (
+      <div ref={cardRef} className="rounded-xl border-2 border-slate-200 bg-white p-5 sm:p-8">
+        <div key={`q-${v.completedTick}`} className="animate-pop" data-testid="explain-prompt">
+          <p className="text-center text-xs font-semibold tracking-widest text-slate-500">説明してみよう（模範解答を写して打つ）</p>
+          <p className="mt-2 text-center text-xl font-bold text-slate-900 sm:text-2xl">{q.promptHint ?? "（お題なし）"}</p>
+          <ExplainTemplateBadge template={layout.template} />
+          <p className="mt-5 rounded-lg bg-slate-50 px-4 py-3 text-lg leading-relaxed text-slate-900 sm:text-xl">
+            <KeywordText text={q.displayText} keywords={layout.keywords} />
+          </p>
+          {q.inputType === "romaji" ? (
+            <>
+              <p className="mt-3 text-center text-base tracking-[0.15em] break-all" aria-label={`読み: ${v.targetText}`}>
+                <span className="text-brand">{v.targetText.slice(0, v.progress)}</span>
+                <span className="text-slate-700">{v.targetText.slice(v.progress)}</span>
+              </p>
+              <RomajiLine typed={v.typed} remaining={v.remaining} />
+            </>
+          ) : (
+            <EnglishLine text={v.targetText} progress={v.progress} />
+          )}
+          {q.explanation && <p className="mt-6 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">{q.explanation}</p>}
+        </div>
+      </div>
+    );
+  }
+  // 穴埋めはヒントが文そのものなので、ヒント欄には出さない
+  const hint = layout?.type === "cloze" ? null : q.promptHint;
+
   return (
     <div ref={cardRef} className="rounded-xl border-2 border-slate-200 bg-white p-5 sm:p-8">
       <div key={`q-${v.completedTick}`} className="animate-pop">
+        {layout?.type === "cloze" && (
+          <div className="mb-4">
+            <ClozeSentence layout={layout} filled={q.displayText} typedLength={q.inputType === "english" ? v.progress : q.displayText.length} />
+          </div>
+        )}
         {q.inputType === "romaji" && (
           <>
             <p className="text-center text-3xl font-bold tracking-wide text-slate-900 sm:text-4xl">{q.displayText}</p>
@@ -73,14 +110,14 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
 
         {q.inputType === "english" && (
           <>
-            {q.promptHint && <p className="text-center text-sm font-semibold text-slate-500">{q.promptHint}</p>}
-            <p className="mt-2 text-center font-mono text-2xl break-words sm:text-3xl">
-              <span className="text-slate-500">{v.targetText.slice(0, v.progress)}</span>
-              <span className="rounded-sm bg-brand-soft text-brand underline decoration-2 underline-offset-4">
-                {v.targetText[v.progress] === " " ? "␣" : v.targetText[v.progress]}
-              </span>
-              <span className="text-slate-900">{v.targetText.slice(v.progress + 1)}</span>
-            </p>
+            {hint && <p className="text-center text-sm font-semibold text-slate-500">{hint}</p>}
+            {layout?.type === "formula" && (
+              <p className="mt-2 text-center text-5xl font-bold text-slate-900">
+                <FormulaText formula={q.displayText} />
+              </p>
+            )}
+            {layout?.type === "reorder" && <ReorderChips layout={layout} progress={v.progress} />}
+            <EnglishLine text={v.targetText} progress={v.progress} />
           </>
         )}
 
@@ -91,10 +128,10 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
           </>
         )}
 
-        {(q.promptHint || q.explanation) && (
+        {((q.inputType === "romaji" && hint) || q.explanation) && (
           <div className="mt-6 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">
-            {q.inputType === "romaji" && q.promptHint && <p className="font-semibold text-slate-800">{q.promptHint}</p>}
-            {q.explanation && <p className={q.inputType === "romaji" && q.promptHint ? "mt-1" : undefined}>{q.explanation}</p>}
+            {q.inputType === "romaji" && hint && <p className="font-semibold text-slate-800">{hint}</p>}
+            {q.explanation && <p className={q.inputType === "romaji" && hint ? "mt-1" : undefined}>{q.explanation}</p>}
           </div>
         )}
       </div>
@@ -116,25 +153,40 @@ function QuizPrompt({
 }) {
   const revealed = v.hintLevel >= MAX_HINT_LEVEL;
   const masked = maskAnswer(v.targetText, v.hintLevel, v.progress);
+  const layout = q.layout;
+  const prompt = quizPrompt(q);
 
   return (
     <>
-      <p className="text-center text-xs font-semibold tracking-widest text-slate-500">この用語は？</p>
-      <p className="mt-2 text-center text-xl font-bold text-slate-900 sm:text-2xl">{q.promptHint ?? "（ヒントなし）"}</p>
+      <p className="text-center text-xs font-semibold tracking-widest text-slate-500" data-testid="quiz-label">
+        {quizLabel(q)}
+      </p>
+      {prompt.main && <p className="mt-2 text-center text-xl font-bold text-slate-900 sm:text-2xl">{prompt.main}</p>}
+      {prompt.sub && <p className="mt-1 text-center text-sm text-slate-600">{prompt.sub}</p>}
+      {layout?.type === "reorder" && <ReorderChips layout={layout} progress={v.progress} />}
+      {layout?.type === "cloze" && (
+        <div className="mt-3">
+          <ClozeSentence layout={layout} filled={masked} typedLength={q.inputType === "english" ? v.progress : 0} />
+        </div>
+      )}
 
       <p
         className={
-          q.inputType === "romaji"
-            ? "mt-6 text-center text-2xl tracking-[0.25em] sm:text-3xl"
-            : "mt-6 text-center font-mono text-2xl tracking-[0.15em] sm:text-3xl"
+          layout?.type === "cloze" && q.inputType === "english"
+            ? "sr-only" // 空欄の中に出しているので重ねて出さない
+            : q.inputType === "romaji"
+              ? "mt-6 text-center text-2xl tracking-[0.25em] sm:text-3xl"
+              : "mt-6 text-center font-mono text-2xl tracking-[0.15em] sm:text-3xl"
         }
         aria-label="答えの文字数とヒント"
       >
         <span className="text-brand">{masked.slice(0, v.progress)}</span>
         <span className="text-slate-500">{masked.slice(v.progress)}</span>
       </p>
-      {revealed && q.inputType === "romaji" && (
-        <p className="mt-1 text-center text-sm font-semibold text-slate-500">答え: {q.displayText}</p>
+      {revealed && (q.inputType === "romaji" || layout?.type === "formula") && (
+        <p className="mt-1 text-center text-sm font-semibold text-slate-500">
+          答え: <AnswerText layout={layout} text={q.displayText} />
+        </p>
       )}
 
       {q.inputType === "romaji" &&
@@ -178,16 +230,19 @@ export function LastAnswer({ session }: { session: GameSession }) {
   if (!session.isQuiz || !last || !isQuizQuestion(last.question)) return null;
   const q = last.question;
   const reading =
-    q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText ? (
+    q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && q.layout?.type !== "year" ? (
       <span className="ml-1 font-normal text-slate-500">（{q.readingKana}）</span>
     ) : null;
+  const answer = <AnswerText layout={q.layout} text={answerLabel(q)} />;
+  // 穴埋めはヒントが問題文、年代（出来事 → 年）は出来事がお題なので「意味」としては出さない
+  const meaning = q.layout?.type === "cloze" ? null : q.promptHint;
 
   if (last.firstTry) {
     return (
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm">
         <span className="font-bold text-success">◎ 初回正答</span>
         <span className="font-semibold text-slate-900">
-          {q.displayText}
+          {answer}
           {reading}
         </span>
         {q.explanation && <span className="text-slate-600">{q.explanation}</span>}
@@ -199,14 +254,26 @@ export function LastAnswer({ session }: { session: GameSession }) {
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-bold text-amber-700">△ もう一度覚えよう</span>
         <span className="text-base font-bold text-slate-900">
-          {q.displayText}
+          {answer}
           {reading}
         </span>
       </p>
-      {q.promptHint && <p className="mt-1 text-slate-800">意味: {q.promptHint}</p>}
+      {meaning && <p className="mt-1 text-slate-800">意味: {meaning}</p>}
       {q.explanation && <p className="mt-0.5 text-slate-700">解説: {q.explanation}</p>}
       <p className="mt-1 text-xs text-amber-800">この用語は明日の「今日の復習」にもう一度出題されます。</p>
     </div>
+  );
+}
+
+function EnglishLine({ text, progress }: { text: string; progress: number }) {
+  return (
+    <p className="mt-2 text-center font-mono text-2xl break-words sm:text-3xl">
+      <span className="text-slate-500">{text.slice(0, progress)}</span>
+      <span className="rounded-sm bg-brand-soft text-brand underline decoration-2 underline-offset-4">
+        {text[progress] === " " ? "␣" : text[progress]}
+      </span>
+      <span className="text-slate-900">{text.slice(progress + 1)}</span>
+    </p>
   );
 }
 

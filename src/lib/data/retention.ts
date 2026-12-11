@@ -31,6 +31,8 @@ export async function getReviewQueue(subject: SubjectCode | null, limit = REVIEW
     inputType: r.input_type,
     difficulty: r.difficulty,
     unit: r.unit ?? null,
+    kind: r.kind,
+    extra: r.extra,
     subject: r.subject,
     stage: r.srs_stage,
     dueOn: r.srs_due_on ?? null,

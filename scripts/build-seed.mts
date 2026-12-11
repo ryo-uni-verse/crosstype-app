@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FORMULA_RE } from "../src/lib/questions/kinds.ts";
+import { checkKind, FORMULA_RE } from "../src/lib/questions/kinds.ts";
 import { katakanaToHiragana } from "../src/lib/typing/romaji/normalize.ts";
 
 export type SubjectCode = "japanese" | "math" | "english" | "science" | "social" | "info" | "cross";
@@ -234,9 +234,6 @@ export function buildSeedSql(sets: SeedSet[], cur: Curriculum = loadCurriculum()
       if (!pool && !unit) throw new Error(`[${where}] 練習用の問題には単元が必要です`);
       const kind = q.kind ?? set.kind ?? (inputType === "code" ? "code" : "term");
       if (!KINDS.includes(kind)) throw new Error(`[${where}] 形式が正しくありません: ${kind}`);
-      if (kind === "formula" && (inputType !== "english" || !FORMULA_RE.test(q.display))) {
-        throw new Error(`[${where}] 化学式は半角英数字（例: H2O）で、入力種別 english にしてください: ${q.display}`);
-      }
       const origin = q.origin ?? set.origin ?? "legacy";
       // AI の下書きは教科担当の先生が確認するまで公開しない
       const status = q.status ?? (origin === "ai_draft" ? "review" : "published");
@@ -248,6 +245,9 @@ export function buildSeedSql(sets: SeedSet[], cur: Curriculum = loadCurriculum()
       }
       const extra = q.extra ?? {};
       if (typeof extra !== "object" || Array.isArray(extra)) throw new Error(`[${where}] extra はオブジェクト`);
+      // 形式ごとの書き方（CSV 取り込みと同じ規則）
+      const kindCheck = checkKind({ kind, display: q.display, reading: reading ?? null, input: inputType, hint: q.hint ?? "", extra });
+      if (kindCheck.errors.length > 0) throw new Error(`[${where}] ${kindCheck.errors[0]}`);
       const id = lit(deterministicUuid(key));
       ids.push(id);
       return `  (${id}, ${lit(key)}, ${lit(setId)}, ${lit(q.display)}, ${lit(reading)}, ${lit(q.hint)}, ${lit(q.explanation)}, ${lit(inputType)}, ${difficulty},

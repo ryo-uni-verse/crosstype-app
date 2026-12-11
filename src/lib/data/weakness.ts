@@ -40,7 +40,7 @@ export async function getWeaknessPlan(subject: SubjectCode | null): Promise<Weak
       let q = supabase
         .from("questions")
         .select(
-          "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, question_sets!inner(subject, is_official_test_pool)",
+          "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, kind, extra, question_sets!inner(subject, is_official_test_pool)",
         )
         .eq("question_sets.is_official_test_pool", false)
         .eq("status", "published")
@@ -62,6 +62,8 @@ export async function getWeaknessPlan(subject: SubjectCode | null): Promise<Weak
     inputType: q.input_type,
     difficulty: q.difficulty,
     unit: q.unit,
+    kind: q.kind,
+    extra: q.extra,
   }));
   const candidateIds = new Set(candidates.map((q) => q.id));
 

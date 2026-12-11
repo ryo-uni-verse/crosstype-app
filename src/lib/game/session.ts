@@ -3,7 +3,9 @@ import type { SfxName } from "@/lib/audio/sfx";
 import type { SubjectCode } from "@/lib/subjects";
 import { buildGraph, learnPrefs, TypingMatcher, type InputKind, type TypingPrefs } from "@/lib/typing";
 import { MetricsRecorder, type KeyStat, type MetricsSnapshot } from "@/lib/typing/metrics";
+import type { QuestionKind } from "@/lib/questions/kinds";
 import type { GameMode, GameSettings, SessionMode } from "./modes";
+import type { QuestionLayout } from "./question-kinds";
 import { hintLevelForMisses, isFirstTryCorrect, isQuizQuestion, MAX_HINT_LEVEL } from "./quiz";
 import {
   attackPower,
@@ -28,6 +30,12 @@ export type GameQuestion = {
   difficulty: number;
   /** 単元（「科目 > 単元」）。結果画面の振り返りに表示する */
   unit?: string | null;
+  /** 出題の形式（7-D）。省略すると用語 */
+  kind?: QuestionKind;
+  /** 形式ごとの追加情報（並べ替えの語群・説明の型など） */
+  extra?: unknown;
+  /** 形式に合わせた出題の見せ方（prepareQuestions が付ける） */
+  layout?: QuestionLayout;
 };
 
 export type EndReason = "completed" | "time_up" | "lives_out" | "victory" | "defeat" | "quit";

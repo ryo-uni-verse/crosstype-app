@@ -12,6 +12,7 @@ import { useKeyCapture } from "@/hooks/use-key-capture";
 import { useSettingsHydration } from "@/hooks/use-settings-hydration";
 import { getSoundEffects } from "@/lib/audio/sfx";
 import { defaultSettings, type GameMode, type GameSettings } from "@/lib/game/modes";
+import { prepareQuestions } from "@/lib/game/question-kinds";
 import { isQuizQuestion } from "@/lib/game/quiz";
 import { EMPTY_GAME_VIEW, GameSession, shuffle, type GameQuestion, type GameView } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
@@ -33,6 +34,7 @@ const EMPTY_STORE = createStore<GameView>(() => EMPTY_GAME_VIEW);
  */
 function quizUnavailableReason(questions: readonly GameQuestion[]): string | null {
   if (questions.some(isQuizQuestion)) return null;
+  if (questions.some((q) => q.kind === "explain")) return "説明文は模範解答を見て打つ形式です";
   return questions.some((q) => q.inputType === "code") ? "コードの問題集では使えません" : "ヒントのある問題がありません";
 }
 
@@ -83,7 +85,8 @@ export function PlayClient({
 
   const start = () => {
     const effective: GameSettings = quizBlocked && settings.format === "quiz" ? { ...settings, format: "learning" } : settings;
-    const s = new GameSession(shuffle(questions), {
+    // 形式（年代・並べ替えなど）に合わせて出題の形を整える。年代の向き・語群の並びはプレイごとに変わる
+    const s = new GameSession(shuffle(prepareQuestions(questions, effective.format)), {
       settings: effective,
       subject,
       prefs: useSettings.getState().romajiPrefs,
