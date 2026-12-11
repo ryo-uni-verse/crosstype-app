@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GrowthChart } from "@/components/analytics/growth-chart";
 import { KeyHeatmap } from "@/components/analytics/key-heatmap";
+import { RetentionBars } from "@/components/analytics/retention-bars";
 import { MasteryBars, OverviewRadar } from "@/components/analytics/overview-radar";
 import { StatTile } from "@/components/analytics/segmented";
 import { SessionChart } from "@/components/analytics/session-chart";
@@ -15,6 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { masteryOf } from "@/lib/analytics/mastery";
 import { overviewAxes } from "@/lib/analytics/overview";
 import { getDailyProgress, getKeyStats, getSessions, getSubjectMastery, resolveTarget } from "@/lib/data/analytics";
+import { getRetentionSummary } from "@/lib/data/retention";
+import { masteredRate } from "@/lib/game/srs";
 import { SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "分析ダッシュボード" };
@@ -39,12 +42,21 @@ async function Dashboard({ studentId }: { studentId: string | null }) {
   const target = await resolveTarget(studentId);
   if (!target) notFound();
 
-  const [daily, sessions, mastery, keyStats] = await Promise.all([
+  const [daily, sessions, mastery, keyStats, retention] = await Promise.all([
     getDailyProgress(target.id, 730),
     getSessions(target.id, 60),
     getSubjectMastery(target.id),
     getKeyStats(target.id),
+    getRetentionSummary(target.id),
   ]);
+  const retentionRows = SUBJECTS.map((s) => {
+    const r = retention.find((x) => x.subject === s.code);
+    return { name: s.name, total: r?.total ?? 0, stages: r?.stages ?? [0, 0, 0, 0, 0, 0], dueToday: r?.dueToday ?? 0 };
+  }) satisfies Parameters<typeof RetentionBars>[0]["rows"];
+  const retentionAll = retentionRows.reduce(
+    (a, r) => ({ total: a.total + r.total, stages: a.stages.map((n, i) => n + r.stages[i]) as typeof a.stages, dueToday: a.dueToday + r.dueToday }),
+    { total: 0, stages: [0, 0, 0, 0, 0, 0] as [number, number, number, number, number, number], dueToday: 0 },
+  );
 
   const qs = target.isSelf ? "" : `&student=${target.id}`;
   const totalPlays = daily.reduce((n, d) => n + d.plays, 0);
@@ -131,6 +143,25 @@ async function Dashboard({ studentId }: { studentId: string | null }) {
           <MasteryBars rows={masteryRows} />
         </Card>
       </div>
+
+      <Card>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <CardTitle>記憶の定着</CardTitle>
+          <p className="text-sm text-slate-600" data-testid="retention-total">
+            定着 <span className="font-mono font-bold text-slate-900">{retentionAll.stages[5]}</span> / {retentionAll.total} 語（
+            {masteredRate(retentionAll)}%）・今日の復習 <span className="font-mono font-bold text-slate-900">{retentionAll.dueToday}</span> 語
+          </p>
+        </div>
+        <p className="mt-1 mb-4 text-sm text-slate-600">
+          間隔反復の段階ごとの用語の数。クイズ形式でヒントなし・ミスなしで答えるたびに段階が上がり、段階 5（30 日後の復習）を「定着」とします。
+          {target.isSelf && (
+            <Link href="/play/review" className="ml-1 font-semibold text-brand hover:underline">
+              今日の復習へ
+            </Link>
+          )}
+        </p>
+        <RetentionBars rows={retentionRows} />
+      </Card>
 
       <Card>
         <CardTitle>キーボード・ヒートマップ</CardTitle>

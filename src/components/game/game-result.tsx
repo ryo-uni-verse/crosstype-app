@@ -12,6 +12,8 @@ import { effectiveWpm } from "@/lib/game/effective";
 import { levelProgress } from "@/lib/game/level";
 import { MODE_INFO } from "@/lib/game/modes";
 import { buildPayload, isSavable, type SubmitResult } from "@/lib/game/payload";
+import { needsReview, summarizeTerms, TERM_STATUS_LABEL, type TermReview, type TermStatus } from "@/lib/game/review";
+import { SRS_STAGE_LABEL, splitUnit } from "@/lib/game/srs";
 import type { EndReason, GameResult as Result, GameSession } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
 
@@ -35,12 +37,15 @@ export function GameResultView({
   session,
   subject,
   questionSetId,
+  playToken,
   onRetry,
   onChangeMode,
 }: {
   session: GameSession;
   subject: SubjectCode | null;
   questionSetId: string | null;
+  /** プレイ開始時にサーバーが発行した保存用の ID */
+  playToken: Promise<string | null>;
   onRetry: () => void;
   onChangeMode?: () => void;
 }) {
@@ -54,11 +59,17 @@ export function GameResultView({
   const runSave = useCallback(async () => {
     if (!result) return;
     setSave({ status: "saving" });
+    const token = await playToken;
+    if (!token) {
+      setSave({ status: "error", message: "プレイの開始をサーバーに記録できなかったため、保存できません。通信状態を確認してください。" });
+      return;
+    }
     const payload = buildPayload(result, {
       mode: session.settings.mode,
       format: session.settings.format,
       subject,
       questionSetId,
+      playToken: token,
     });
     const res = await submitPlay(payload).catch(() => null);
     if (!res) {
@@ -77,7 +88,7 @@ export function GameResultView({
     } else if (res.result.achievements.length > 0) {
       sfx.play("achievement");
     }
-  }, [result, session, subject, questionSetId]);
+  }, [result, session, subject, questionSetId, playToken]);
 
   useEffect(() => {
     // 開発時の StrictMode で effect が 2 回走っても、保存は 1 回だけにする
@@ -113,6 +124,11 @@ export function GameResultView({
       </Card>
 
       <SavePanel save={save} onRetry={runSave} />
+
+      <TermReviewCard
+        terms={summarizeTerms(result.questionAttempts, session.questions, session.settings.format)}
+        srs={save.status === "saved" ? save.result.srs : null}
+      />
 
       <div className="grid gap-6 md:grid-cols-3">
         <SeriesCard series={result.timeSeriesWpm} />
@@ -168,7 +184,7 @@ function ModeHighlight({ result, mode }: { result: Result; mode: GameSession["se
   if (mode === "precision" && result.livesLeft !== null) {
     return <p className="text-sm text-slate-600">残りライフ {result.livesLeft}</p>;
   }
-  if (mode === "endless" || mode === "weakness") return null;
+  if (mode === "endless" || mode === "weakness" || mode === "review") return null;
   return (
     <p className="text-sm text-slate-600">
       スコア <span className="font-mono text-3xl font-black text-slate-900">{result.score.toLocaleString("ja-JP")}</span>
@@ -231,6 +247,11 @@ function SavePanel({ save, onRetry }: { save: SaveState; onRetry: () => void }) 
   const progress = levelProgress(r.xp_total);
   return (
     <Card>
+      {r.ranking_status === "flagged" && (
+        <div className="mb-4" data-testid="ranking-flagged">
+          <Alert>とても速い記録のため、先生の確認が済むまでランキングには載りません。</Alert>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-slate-500">獲得 XP</p>
@@ -370,5 +391,87 @@ function KeyList({ title, empty, items }: { title: string; empty: string; items:
         </ul>
       )}
     </Card>
+  );
+}
+
+const STATUS_CLASS: Record<TermStatus, string> = {
+  first_try: "bg-emerald-50 text-success",
+  with_help: "bg-amber-50 text-amber-700",
+  unfinished: "bg-red-50 text-danger",
+  typed: "bg-slate-100 text-slate-600",
+};
+
+/** 今回出題された用語の意味・解説の振り返り（間隔反復の更新結果も表示する） */
+function TermReviewCard({ terms, srs }: { terms: TermReview[]; srs: SubmitResult["srs"] | null }) {
+  const [onlyMissed, setOnlyMissed] = useState(false);
+  if (terms.length === 0) return null;
+  const missed = terms.filter(needsReview);
+  const visible = onlyMissed ? missed : terms;
+  const srsById = new Map((srs ?? []).map((s) => [s.question_id, s]));
+
+  return (
+    <Card data-testid="term-review">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <CardTitle>今回の用語の振り返り（{terms.length}語）</CardTitle>
+        {missed.length > 0 && (
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={onlyMissed} onChange={(e) => setOnlyMissed(e.target.checked)} />
+            つまずいた用語だけ（{missed.length}語）
+          </label>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-slate-600">
+        意味と解説を読み直して覚え直しましょう。つまずいた用語は「今日の復習」で翌日にもう一度出題されます。
+      </p>
+      <ul className="mt-4 divide-y divide-slate-100">
+        {visible.map((t) => {
+          const q = t.question;
+          const unit = splitUnit(q.unit);
+          const s = srsById.get(q.id);
+          return (
+            <li key={q.id} className="py-3" data-testid="term-review-item">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className={cn("rounded px-2 py-0.5 text-xs font-bold", STATUS_CLASS[t.status])}>
+                  {TERM_STATUS_LABEL[t.status]}
+                </span>
+                <span className="font-bold text-slate-900">
+                  {q.displayText.includes("\n") ? <code className="font-mono text-sm">{q.displayText.split("\n")[0]} …</code> : q.displayText}
+                </span>
+                {q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && (
+                  <span className="text-sm text-slate-500">（{q.readingKana}）</span>
+                )}
+                {unit && (
+                  <span className="text-xs text-slate-400">
+                    {unit.course ? `${unit.course} › ` : ""}
+                    {unit.name}
+                  </span>
+                )}
+                {s && <SrsBadge stage={s.stage} previous={s.previous_stage} dueIn={s.due_in} />}
+              </div>
+              {(q.promptHint || q.explanation) && (
+                <div className="mt-1.5 space-y-0.5 text-sm">
+                  {q.promptHint && <p className="text-slate-800">{q.promptHint}</p>}
+                  {q.explanation && <p className="text-slate-600">{q.explanation}</p>}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function SrsBadge({ stage, previous, dueIn }: { stage: number; previous: number; dueIn: number | null }) {
+  const when = dueIn === null ? "" : dueIn <= 0 ? "今日" : dueIn === 1 ? "明日" : `${dueIn}日後`;
+  const up = stage > previous;
+  return (
+    <span className="ml-auto text-xs text-slate-500" data-testid="srs-badge">
+      <span className={cn("font-semibold", stage === 5 ? "text-success" : up ? "text-brand" : "text-slate-700")}>
+        {SRS_STAGE_LABEL[stage] ?? `段階 ${stage}`}
+        {up && previous > 0 && " ↑"}
+      </span>
+      {when && `・次の復習 ${when}`}
+    </span>
   );
 }

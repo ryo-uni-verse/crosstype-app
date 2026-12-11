@@ -11,6 +11,8 @@ const PATHS: Record<GameMode, string> = {
   endless: "M7 15a3 3 0 1 1 0-6c3 0 7 6 10 6a3 3 0 1 0 0-6c-3 0-7 6-10 6",
   // 上昇グラフ
   weakness: "M3 20h18M5 16l5-5 3 3 6-7M15 7h4v4",
+  // 回転矢印（くり返し復習）
+  review: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7M12 8v4l2.5 1.5",
 };
 
 export function ModeIcon({ mode, className }: { mode: GameMode; className?: string }) {

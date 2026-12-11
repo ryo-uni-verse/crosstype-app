@@ -8,6 +8,7 @@ import {
   defaultSettings,
   FORMAT_INFO,
   GAME_MODES,
+  isDedicatedMode,
   LIVES_OPTIONS,
   MODE_INFO,
   RPG_DIFFICULTIES,
@@ -43,7 +44,7 @@ export function GameSetup({
   /** モードを固定する（苦手克服の画面） */
   lockedMode?: GameMode;
 }) {
-  const modes = GAME_MODES.filter((m) => m !== "weakness");
+  const modes = GAME_MODES.filter((m) => !isDedicatedMode(m));
   const info = MODE_INFO[settings.mode];
 
   return (
@@ -90,23 +91,33 @@ export function GameSetup({
         <p className="mt-2 text-sm text-slate-600">{info.description}</p>
 
         <div className="mt-5 space-y-4">
-          <OptionRow label="出題形式">
-            {(Object.keys(FORMAT_INFO) as PlayFormat[]).map((format) => (
-              <Choice
-                key={format}
-                active={settings.format === format}
-                disabled={format === "quiz" && quizUnavailableReason !== null}
-                onClick={() => onChange({ ...settings, format })}
-              >
-                {FORMAT_INFO[format].name}
-              </Choice>
-            ))}
-          </OptionRow>
-          <p className="-mt-2 text-xs text-slate-500 sm:pl-24">
-            {settings.format === "quiz" || quizUnavailableReason === null
-              ? FORMAT_INFO[settings.format].description
-              : `${FORMAT_INFO.learning.description}（クイズ形式: ${quizUnavailableReason}）`}
-          </p>
+          {settings.mode === "review" ? (
+            <OptionRow label="出題形式">
+              <span className="text-sm text-slate-700">
+                {FORMAT_INFO.quiz.name}（思い出せたかで復習の間隔を決めるため、クイズ形式で出題します）
+              </span>
+            </OptionRow>
+          ) : (
+            <>
+              <OptionRow label="出題形式">
+                {(Object.keys(FORMAT_INFO) as PlayFormat[]).map((format) => (
+                  <Choice
+                    key={format}
+                    active={settings.format === format}
+                    disabled={format === "quiz" && quizUnavailableReason !== null}
+                    onClick={() => onChange({ ...settings, format })}
+                  >
+                    {FORMAT_INFO[format].name}
+                  </Choice>
+                ))}
+              </OptionRow>
+              <p className="-mt-2 text-xs text-slate-500 sm:pl-24">
+                {settings.format === "quiz" || quizUnavailableReason === null
+                  ? FORMAT_INFO[settings.format].description
+                  : `${FORMAT_INFO.learning.description}（クイズ形式: ${quizUnavailableReason}）`}
+              </p>
+            </>
+          )}
 
           {settings.mode === "score_attack" && (
             <OptionRow label="制限時間">

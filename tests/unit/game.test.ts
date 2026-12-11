@@ -286,6 +286,7 @@ describe("GameSession: クイズ形式で出題できない問題", () => {
 });
 
 describe("保存データ", () => {
+  const TOKEN = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
   it("組み立てた値はスキーマを満たす", () => {
     const { session } = makeSession("precision", { questionLimit: 3 });
     const clock = { t: 0 };
@@ -293,7 +294,7 @@ describe("保存データ", () => {
     for (let i = 0; i < 3; i++) typeQuestion(session, clock);
     const r = session.result()!;
     expect(isSavable(r)).toBe(true);
-    const payload = buildPayload(r, { mode: "precision", format: "learning", subject: "info", questionSetId: null });
+    const payload = buildPayload(r, { mode: "precision", format: "learning", subject: "info", questionSetId: null, playToken: TOKEN });
     expect(playPayloadSchema.safeParse(payload).success).toBe(true);
     expect(payload).toMatchObject({ cleared: true, questions_answered: 3, no_miss_questions: 3 });
     expect(payload.question_stats).toHaveLength(3);
@@ -312,8 +313,10 @@ describe("保存データ", () => {
     session.start(0);
     typeQuestion(session, clock);
     session.finish(clock.t + 5_000, "quit");
-    const payload = buildPayload(session.result()!, { mode: "endless", format: "learning", subject: null, questionSetId: null });
+    const payload = buildPayload(session.result()!, { mode: "endless", format: "learning", subject: null, questionSetId: null, playToken: TOKEN });
     expect(playPayloadSchema.safeParse({ ...payload, max_combo: payload.correct_keys + 1 }).success).toBe(false);
     expect(playPayloadSchema.safeParse({ ...payload, mode: "evaluation" }).success).toBe(false);
+    // サーバーが発行したプレイ ID がないと保存できない
+    expect(playPayloadSchema.safeParse({ ...payload, play_token: "x" }).success).toBe(false);
   });
 });

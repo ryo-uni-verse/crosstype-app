@@ -17,6 +17,8 @@ export type SeedQuestion = {
   hint?: string;
   explanation?: string;
   difficulty?: number;
+  /** 単元（「科目 > 単元」）。省略すると問題集の unit */
+  unit?: string;
   /** 問題集と違う入力種別の問題（評価テストプールで かな/英字 を混ぜるため） */
   inputType?: SeedSet["inputType"];
 };
@@ -29,6 +31,8 @@ export type SeedSet = {
   description: string;
   /** 評価テストの出題プール（生徒には直接見せない・練習一覧に出さない） */
   testPool?: boolean;
+  /** 問題の既定の単元（「科目 > 単元」） */
+  unit?: string;
   questions: SeedQuestion[];
 };
 
@@ -81,8 +85,7 @@ export function buildSeedSql(sets: SeedSet[]): string {
       `values (${lit(setId)}, ${lit(set.subject)}, ${lit(set.title)}, ${lit(set.description)}, ${!pool}, ${pool}, null)`,
       "on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,",
       "  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool;",
-      `delete from public.questions where set_id = ${lit(setId)};`,
-      "insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order) values",
+      "insert into public.questions (id, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, sort_order) values",
     );
 
     const rows = set.questions.map((q, i) => {
@@ -93,9 +96,23 @@ export function buildSeedSql(sets: SeedSet[]): string {
       }
       const target = reading ?? q.display;
       const difficulty = q.difficulty ?? autoDifficulty([...target].length, inputType);
-      return `  (${lit(deterministicUuid(`${set.key}#${i}`))}, ${lit(setId)}, ${lit(q.display)}, ${lit(reading)}, ${lit(q.hint)}, ${lit(q.explanation)}, ${lit(inputType)}, ${difficulty}, ${i})`;
+      const unit = q.unit ?? set.unit ?? null;
+      if (unit !== null && (unit.length < 1 || unit.length > 60)) {
+        throw new Error(`[${set.key}#${i}] 単元は 60 文字以内にしてください: ${unit}`);
+      }
+      return `  (${lit(deterministicUuid(`${set.key}#${i}`))}, ${lit(setId)}, ${lit(q.display)}, ${lit(reading)}, ${lit(q.hint)}, ${lit(q.explanation)}, ${lit(inputType)}, ${difficulty}, ${lit(unit)}, ${i})`;
     });
-    lines.push(`${rows.join(",\n")};`, "");
+    // 問題は ID ごとに上書きする（消して入れ直すと、生徒の問題別成績・復習の段階まで消えてしまう）。
+    // ID は「問題集の key + 何問目か」から作るので、問題を足すときは末尾に追加する
+    const ids = set.questions.map((_, i) => lit(deterministicUuid(`${set.key}#${i}`)));
+    lines.push(
+      `${rows.join(",\n")}`,
+      "on conflict (id) do update set set_id = excluded.set_id, display_text = excluded.display_text,",
+      "  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,",
+      "  input_type = excluded.input_type, difficulty = excluded.difficulty, unit = excluded.unit, sort_order = excluded.sort_order;",
+      `delete from public.questions where set_id = ${lit(setId)} and id not in (${ids.join(", ")});`,
+      "",
+    );
   }
 
   lines.push("commit;", "");

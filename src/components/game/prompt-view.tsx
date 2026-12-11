@@ -163,23 +163,43 @@ function QuizPrompt({
   );
 }
 
-/** クイズの直前の問題の答え合わせ */
+/**
+ * クイズの直前の問題の答え合わせ。
+ * ミスした・ヒントを見たときは、意味と解説をはっきり見せて覚え直せるようにする
+ */
 export function LastAnswer({ session }: { session: GameSession }) {
   const last = useStore(session.store, (s) => s.lastAnswered);
-  if (!session.isQuiz || !last) return null;
+  if (!session.isQuiz || !last || !isQuizQuestion(last.question)) return null;
   const q = last.question;
+  const reading =
+    q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText ? (
+      <span className="ml-1 font-normal text-slate-500">（{q.readingKana}）</span>
+    ) : null;
+
+  if (last.firstTry) {
+    return (
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm">
+        <span className="font-bold text-success">◎ 初回正答</span>
+        <span className="font-semibold text-slate-900">
+          {q.displayText}
+          {reading}
+        </span>
+        {q.explanation && <span className="text-slate-600">{q.explanation}</span>}
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm">
-      <span className={last.firstTry ? "font-bold text-success" : "font-bold text-amber-600"}>
-        {last.firstTry ? "◎ 初回正答" : "○ 正解"}
-      </span>
-      <span className="font-semibold text-slate-900">
-        {q.displayText}
-        {q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && (
-          <span className="ml-1 font-normal text-slate-500">（{q.readingKana}）</span>
-        )}
-      </span>
-      {q.explanation && <span className="text-slate-600">{q.explanation}</span>}
+    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm" data-testid="last-answer-missed" role="status">
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-bold text-amber-700">△ もう一度覚えよう</span>
+        <span className="text-base font-bold text-slate-900">
+          {q.displayText}
+          {reading}
+        </span>
+      </p>
+      {q.promptHint && <p className="mt-1 text-slate-800">意味: {q.promptHint}</p>}
+      {q.explanation && <p className="mt-0.5 text-slate-700">解説: {q.explanation}</p>}
+      <p className="mt-1 text-xs text-amber-800">この用語は明日の「今日の復習」にもう一度出題されます。</p>
     </div>
   );
 }

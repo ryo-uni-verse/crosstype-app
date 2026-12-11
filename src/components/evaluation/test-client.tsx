@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { useShallow } from "zustand/react/shallow";
-import { logEvaluationEvent, startEvaluation, submitEvaluation } from "@/app/(app)/test/actions";
+import { logEvaluationEvent, startEvaluation, startExam, submitEvaluation } from "@/app/(app)/test/actions";
 import { useGameClock } from "@/components/game/game-hud";
 import { PromptView } from "@/components/game/prompt-view";
 import { Alert } from "@/components/ui/alert";
@@ -33,18 +33,41 @@ type Attempt = { id: string; session: GameSession<"evaluation"> };
 
 const COUNTDOWN_FROM = 3;
 
+/** 受験できる実施回（評定用） */
+export type ExamOption = {
+  exam_id: string;
+  title: string;
+  class_name: string;
+  subject: SubjectCode | null;
+  time_limit_sec: number;
+  opens_at: string;
+  closes_at: string;
+  max_attempts: number;
+  attempts_used: number;
+  is_open: boolean;
+  /** まだ受験期間が始まっていない */
+  is_upcoming: boolean;
+};
+
 /**
  * 評価テスト（厳格モード）。
  * - 出題はサーバーが抽出・固定し、ここでは並べ替えない
  * - キーボードガイド・設定変更・一時停止はなし。Esc は「提出の確認」
  * - タブ切り替え・ウィンドウ離脱は離れた瞬間にサーバーへ記録する
  */
-export function TestClient() {
+export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
   useSettingsHydration();
   const router = useRouter();
   const [subject, setSubject] = useState<SubjectCode | null>(null);
   const [timeLimit, setTimeLimit] = useState<TestTimeLimit>(180);
   const [agreed, setAgreed] = useState(false);
+  // 実施回（評定用）を選ぶと教科・制限時間は先生の設定に固定される。null = 練習
+  const [examId, setExamId] = useState<string | null>(() => exams.find((e) => e.is_open && e.attempts_used < e.max_attempts)?.exam_id ?? null);
+  const exam = exams.find((e) => e.exam_id === examId) ?? null;
+  // 不審な受験の検出用（打鍵間隔・スクリプトによる入力）
+  const intervalsRef = useRef<number[]>([]);
+  const lastKeyRef = useRef<number | null>(null);
+  const syntheticRef = useRef(0);
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [leaveCount, setLeaveCount] = useState(0);
@@ -64,7 +87,7 @@ export function TestClient() {
     if (!agreed) return;
     setPhase({ name: "starting" });
     sfx.unlock();
-    const res = await startEvaluation({ subject, timeLimitSec: timeLimit });
+    const res = exam ? await startExam(exam.exam_id) : await startEvaluation({ subject, timeLimitSec: timeLimit });
     if (!res.ok) {
       setPhase({ name: "setup", error: res.message });
       return;
@@ -78,13 +101,16 @@ export function TestClient() {
         lives: null,
         rpgDifficulty: "normal",
       },
-      subject,
+      subject: exam ? exam.subject : subject,
       prefs: useSettings.getState().romajiPrefs,
       autoIndent: true,
       onPrefsChange: (p) => useSettings.getState().setRomajiPrefs(p),
       playSound: (name) => sfx.play(name),
     });
     submittedRef.current = false;
+    intervalsRef.current = [];
+    lastKeyRef.current = null;
+    syntheticRef.current = 0;
     setLeaveCount(0);
     setAttempt({ id: res.attemptId, session });
     (document.activeElement as HTMLElement | null)?.blur();
@@ -116,7 +142,12 @@ export function TestClient() {
     submittedRef.current = true;
     setConfirmOpen(false);
     setPhase({ name: "submitting" });
-    const res = await submitEvaluation(buildEvaluationPayload(result, attempt.id, leaveCount));
+    const res = await submitEvaluation(
+      buildEvaluationPayload(result, attempt.id, leaveCount, {
+        keyIntervals: intervalsRef.current,
+        syntheticKeys: syntheticRef.current,
+      }),
+    );
     if (res.ok) {
       router.replace(`/test/result/${res.attemptId}`);
     } else {
@@ -157,6 +188,23 @@ export function TestClient() {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
+    // 貼り付けは入力に使えない。試みた回数をサーバーに記録する（キー操作と paste イベントの二重計上は防ぐ）
+    let lastPaste = 0;
+    const recordPaste = () => {
+      const now = Date.now();
+      if (now - lastPaste < 800) return;
+      lastPaste = now;
+      void logEvaluationEvent({ attemptId: attempt.id, kind: "paste" });
+    };
+    const onPaste = (e: ClipboardEvent) => {
+      e.preventDefault();
+      recordPaste();
+    };
+    const onPasteKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v") recordPaste();
+    };
+    document.addEventListener("paste", onPaste, { capture: true });
+    window.addEventListener("keydown", onPasteKey, { capture: true });
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
     window.addEventListener("focus", onFocus);
@@ -166,11 +214,19 @@ export function TestClient() {
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("paste", onPaste, { capture: true });
+      window.removeEventListener("keydown", onPasteKey, { capture: true });
     };
   }, [active, attempt]);
 
   useKeyCapture((e) => {
     if (!attempt || phase.name !== "playing" || status !== "playing") return;
+    // スクリプトが作ったキー入力は使わず、数だけ記録する
+    if (!e.isTrusted) {
+      e.preventDefault();
+      syntheticRef.current += 1;
+      return;
+    }
     const session = attempt.session;
     if (confirmOpen) {
       if (e.key === "Escape") {
@@ -195,6 +251,10 @@ export function TestClient() {
     const caps = e.getModifierState?.("CapsLock") ?? false;
     const next = caps && kind !== "romaji" ? "caps" : null;
     if (next !== warning) setWarning(next);
+    if (lastKeyRef.current !== null && intervalsRef.current.length < 5000) {
+      intervalsRef.current.push(e.timeStamp - lastKeyRef.current);
+    }
+    lastKeyRef.current = e.timeStamp;
     session.handleKey(key.char, e.timeStamp);
   });
 
@@ -203,6 +263,61 @@ export function TestClient() {
       <div className="space-y-5">
         {phase.name === "setup" && phase.error && <Alert tone="error">{phase.error}</Alert>}
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+          {exams.length > 0 && (
+            <div className="mb-6">
+              <h2 className="font-bold text-slate-900">受験するテスト</h2>
+              <div className="mt-3 space-y-2" role="radiogroup" aria-label="受験するテスト">
+                {exams.map((e) => {
+                  const left = e.max_attempts - e.attempts_used;
+                  const disabled = !e.is_open || left <= 0;
+                  return (
+                    <button
+                      key={e.exam_id}
+                      type="button"
+                      role="radio"
+                      aria-checked={examId === e.exam_id}
+                      disabled={disabled}
+                      onClick={() => setExamId(e.exam_id)}
+                      data-testid="exam-option"
+                      className={cn(
+                        "block w-full rounded-lg border px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60",
+                        examId === e.exam_id ? "border-brand bg-brand-soft" : "border-slate-300 bg-white hover:bg-slate-50",
+                      )}
+                    >
+                      <span className="font-bold text-slate-900">{e.title}</span>
+                      <span className="ml-2 rounded bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800">評定に使います</span>
+                      <span className="block text-xs text-slate-600">
+                        {e.class_name}・{e.subject ? SUBJECTS.find((x) => x.code === e.subject)?.name : "全教科"}・{e.time_limit_sec / 60} 分・
+                        {formatRange(e.opens_at, e.closes_at)}・
+                        {!e.is_open ? (e.is_upcoming ? "まだ受験できません" : "受験期間は終わりました") : left > 0 ? `あと ${left} 回受験できます` : "受験回数を使い切りました"}
+                      </span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={examId === null}
+                  onClick={() => setExamId(null)}
+                  className={cn(
+                    "block w-full rounded-lg border px-3 py-2 text-left text-sm",
+                    examId === null ? "border-brand bg-brand-soft" : "border-slate-300 bg-white hover:bg-slate-50",
+                  )}
+                >
+                  <span className="font-bold text-slate-900">練習</span>
+                  <span className="block text-xs text-slate-600">教科と時間を自由に選べます。評定には使いません。</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {exam ? (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700" data-testid="exam-locked">
+              教科・制限時間は先生が決めています（{exam.subject ? SUBJECTS.find((x) => x.code === exam.subject)?.name : "全教科"}・{exam.time_limit_sec / 60} 分）。
+              始めると受験回数を 1 回使います。途中でやめても回数は戻りません。
+            </p>
+          ) : (
+          <>
           <h2 className="font-bold text-slate-900">1. 教科を選ぶ</h2>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="教科">
             {[{ code: null, name: "全教科" }, ...SUBJECTS].map((s) => (
@@ -245,13 +360,17 @@ export function TestClient() {
             ))}
           </div>
 
-          <h2 className="mt-6 font-bold text-slate-900">3. 注意事項</h2>
+          </>
+          )}
+
+          <h2 className="mt-6 font-bold text-slate-900">{exam ? "注意事項" : "3. 注意事項"}</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
             <li>問題は受験ごとにサーバーがランダムに選びます。難易度・文字数・かな/英字の割合はどの受験でも同じになるよう調整されます。</li>
             <li>キーボードガイドは表示されません。一時停止はできず、時間は止まりません。</li>
             <li>
               別のタブやウィンドウに移ると<strong>「画面離脱」として回数と時刻が記録</strong>され、レポートに載ります。
             </li>
+            <li>貼り付けは使えません（試みると記録されます）。</li>
             <li>Esc キーまたは「終了して提出」で、残り時間があっても提出できます。時間切れ・全問終了でも自動で提出されます。</li>
             <li>途中でページを閉じたり受け直したりした受験は「中断」として記録に残り、先生も確認できます。</li>
           </ul>
@@ -369,6 +488,12 @@ export function TestClient() {
     </div>
   );
 }
+
+const formatRange = (a: string, b: string) => {
+  const f = (iso: string) =>
+    new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  return `${f(a)}〜${f(b)}`;
+};
 
 const EMPTY = createStore<GameView>(() => EMPTY_GAME_VIEW);
 

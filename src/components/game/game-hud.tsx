@@ -57,7 +57,8 @@ export function GameHud({ session }: { session: GameSession }) {
   } else {
     items.push({ label: "時間", value: formatElapsed(snap?.elapsedMs ?? 0) });
   }
-  if (mode !== "endless" && mode !== "weakness") items.push({ label: "スコア", value: v.score.toLocaleString("ja-JP") });
+  const untimed = mode === "endless" || mode === "weakness" || mode === "review";
+  if (!untimed) items.push({ label: "スコア", value: v.score.toLocaleString("ja-JP") });
   items.push({ label: "WPM", value: (snap?.wpm ?? 0).toFixed(1) });
   if (mode !== "rpg_battle") items.push({ label: "打鍵/分", value: String(snap?.kpm ?? 0) });
   items.push({
@@ -65,7 +66,7 @@ export function GameHud({ session }: { session: GameSession }) {
     value: `${accuracy.toFixed(1)}%`,
     tone: mode === "precision" ? (accuracy >= 98 ? "good" : "warn") : undefined,
   });
-  if (mode === "endless" || mode === "weakness") {
+  if (untimed) {
     items.push({
       label: format === "quiz" ? "初回正答" : "ノーミス",
       value: `${format === "quiz" ? session.firstTryCorrect : session.noMissQuestions} / ${session.questionsAnswered}`,

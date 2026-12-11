@@ -39,9 +39,35 @@ export async function startEvaluation(input: unknown): Promise<StartEvaluationSt
           : "テストを開始できませんでした。通信状態を確認して、もう一度お試しください。",
     };
   }
+  return toStartState(data);
+}
+
+/**
+ * 実施回（評定用）で受験を始める。期間・回数はサーバー（start_exam_attempt）が確かめる。
+ */
+export async function startExam(examId: unknown): Promise<StartEvaluationState> {
+  await requireUser();
+  const id = z.guid().safeParse(examId);
+  if (!id.success) return { ok: false, message: "実施回を選んでください。" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("start_exam_attempt", { p_exam_id: id.data });
+  if (error) {
+    const message =
+      error.hint === "closed"
+        ? "この実施回は受験期間外です。"
+        : error.hint === "limit"
+          ? "この実施回で受験できる回数を使い切りました。"
+          : error.code === "P0002"
+            ? "実施回が見つかりません。"
+            : "テストを開始できませんでした。通信状態を確認して、もう一度お試しください。";
+    return { ok: false, message };
+  }
+  return toStartState(data);
+}
+
+function toStartState(data: unknown): StartEvaluationState {
   const result = startResultSchema.safeParse(data);
   if (!result.success) return { ok: false, message: "出題を読み取れませんでした。" };
-
   return {
     ok: true,
     attemptId: result.data.attempt_id,
@@ -60,7 +86,7 @@ export async function startEvaluation(input: unknown): Promise<StartEvaluationSt
 
 const eventSchema = z.object({
   attemptId: z.guid(),
-  kind: z.enum(["hidden", "blur", "return"]),
+  kind: z.enum(["hidden", "blur", "return", "paste"]),
   awayMs: z.number().int().min(0).max(3_600_000).optional(),
 });
 

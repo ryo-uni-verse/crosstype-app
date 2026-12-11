@@ -13,7 +13,7 @@ export const subjectLabel = (code: EvaluationReport["attempt"]["subject"]) =>
   code ? getSubject(code).name : "全教科";
 
 const INPUT_LABEL = { romaji: "かな", english: "英字", code: "コード" } as const;
-const EVENT_LABEL = { hidden: "タブ・画面を離れた", blur: "ウィンドウを離れた", return: "復帰" } as const;
+const EVENT_LABEL = { hidden: "タブ・画面を離れた", blur: "ウィンドウを離れた", return: "復帰", paste: "貼り付けを試みた" } as const;
 
 /** 評価テストの詳細結果 CSV（概要・ランク根拠・レーダー・問題別・時系列・離脱ログ） */
 export function buildReportCsv(report: EvaluationReport): string {
@@ -24,6 +24,7 @@ export function buildReportCsv(report: EvaluationReport): string {
   lines.push(row("項目", "値"));
   lines.push(row("氏名", student.display_name));
   lines.push(row("クラス", student.classes.join(" / ")));
+  if (attempt.exam) lines.push(row("実施回", attempt.exam.title));
   lines.push(row("受験日時", formatDateTimeJst(attempt.started_at)));
   lines.push(row("教科", subjectLabel(attempt.subject)));
   lines.push(row("制限時間(秒)", attempt.time_limit_sec));

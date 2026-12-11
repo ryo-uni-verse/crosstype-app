@@ -81,17 +81,23 @@ isOneToOne: false
                   ]
                 },"evaluation_attempts": {
                   Row: {
-                    "events": NonNullable<Json>,"id": string,"leave_count": number,"play_session_id": string | null,"question_ids": (string)[],"question_results": NonNullable<Json>,"started_at": string,"status": Database["public"]['Enums']["attempt_status"],"subject": Database["public"]['Enums']["subject_code"] | null,"submitted_at": string | null,"time_limit_sec": number,"user_id": string
+                    "events": NonNullable<Json>,"exam_id": string | null,"flags": (string)[],"id": string,"interval_cv": number | null,"interval_samples": number,"leave_count": number,"paste_count": number,"play_session_id": string | null,"question_ids": (string)[],"question_results": NonNullable<Json>,"started_at": string,"status": Database["public"]['Enums']["attempt_status"],"subject": Database["public"]['Enums']["subject_code"] | null,"submitted_at": string | null,"synthetic_keys": number,"time_limit_sec": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "events"?: NonNullable<Json>,"id"?: string,"leave_count"?: number,"play_session_id"?: string | null,"question_ids": (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"time_limit_sec": number,"user_id": string
+                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids": (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec": number,"user_id": string
                   }
                   Update: {
-                    "events"?: NonNullable<Json>,"id"?: string,"leave_count"?: number,"play_session_id"?: string | null,"question_ids"?: (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"time_limit_sec"?: number,"user_id"?: string
+                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids"?: (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "evaluation_attempts_exam_id_fkey"
+      columns: ["exam_id"]
+isOneToOne: false
+      referencedRelation: "evaluation_exams"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "evaluation_attempts_play_session_fkey"
       columns: ["play_session_id"]
 isOneToOne: false
@@ -105,16 +111,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"play_sessions": {
+                },"evaluation_exams": {
                   Row: {
-                    "accuracy": number,"cleared": boolean,"correct_keys": number,"created_at": string,"duration_sec": number,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id": string | null,"first_try_correct": number,"format": Database["public"]['Enums']["play_format"],"id": string,"is_evaluation_test": boolean,"max_combo": number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions": number,"question_set_id": string | null,"questions_answered": number,"score": number,"subject": Database["public"]['Enums']["subject_code"] | null,"tab_blur_count": number,"time_series_wpm": NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained": number
+                    "class_id": string,"closes_at": string,"created_at": string,"created_by": string | null,"id": string,"max_attempts": number,"opens_at": string,"score_policy": string,"subject": Database["public"]['Enums']["subject_code"] | null,"time_limit_sec": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy": number,"cleared"?: boolean,"correct_keys": number,"created_at"?: string,"duration_sec": number,"effective_wpm": number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format": Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained"?: number
+                    "class_id": string,"closes_at": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_attempts"?: number,"opens_at": string,"score_policy"?: string,"subject"?: Database["public"]['Enums']["subject_code"] | null,"time_limit_sec": number,"title": string
                   }
                   Update: {
-                    "accuracy"?: number,"cleared"?: boolean,"correct_keys"?: number,"created_at"?: string,"duration_sec"?: number,"effective_wpm"?: number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format"?: Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count"?: number,"mode"?: Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id"?: string,"wpm"?: number,"xp_gained"?: number
+                    "class_id"?: string,"closes_at"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_attempts"?: number,"opens_at"?: string,"score_policy"?: string,"subject"?: Database["public"]['Enums']["subject_code"] | null,"time_limit_sec"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evaluation_exams_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evaluation_exams_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"play_sessions": {
+                  Row: {
+                    "accuracy": number,"cleared": boolean,"correct_keys": number,"created_at": string,"duration_sec": number,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id": string | null,"first_try_correct": number,"format": Database["public"]['Enums']["play_format"],"id": string,"is_evaluation_test": boolean,"max_combo": number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions": number,"question_set_id": string | null,"questions_answered": number,"ranking_note": string | null,"ranking_status": string,"reviewed_at": string | null,"reviewed_by": string | null,"score": number,"subject": Database["public"]['Enums']["subject_code"] | null,"tab_blur_count": number,"time_series_wpm": NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy": number,"cleared"?: boolean,"correct_keys": number,"created_at"?: string,"duration_sec": number,"effective_wpm": number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format": Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"ranking_note"?: string | null,"ranking_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained"?: number
+                  }
+                  Update: {
+                    "accuracy"?: number,"cleared"?: boolean,"correct_keys"?: number,"created_at"?: string,"duration_sec"?: number,"effective_wpm"?: number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format"?: Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count"?: number,"mode"?: Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"ranking_note"?: string | null,"ranking_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id"?: string,"wpm"?: number,"xp_gained"?: number
                   }
                   Relationships: [
                     {
@@ -130,7 +162,33 @@ isOneToOne: false
       referencedRelation: "question_sets"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "play_sessions_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "play_sessions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"play_starts": {
+                  Row: {
+                    "id": string,"started_at": string,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"started_at"?: string,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "id"?: string,"started_at"?: string,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "play_starts_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -179,14 +237,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "created_at": string,"difficulty": number,"display_text": string,"explanation": string | null,"id": string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint": string | null,"reading_kana": string | null,"set_id": string,"sort_order": number,"target_length": number | null,"updated_at": string
+                    "created_at": string,"difficulty": number,"display_text": string,"explanation": string | null,"id": string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint": string | null,"reading_kana": string | null,"set_id": string,"sort_order": number,"target_length": number | null,"unit": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"difficulty"?: number,"display_text": string,"explanation"?: string | null,"id"?: string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id": string,"sort_order"?: number,"target_length"?: never,"updated_at"?: string
+                    "created_at"?: string,"difficulty"?: number,"display_text": string,"explanation"?: string | null,"id"?: string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id": string,"sort_order"?: number,"target_length"?: never,"unit"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"difficulty"?: number,"display_text"?: string,"explanation"?: string | null,"id"?: string,"input_type"?: Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id"?: string,"sort_order"?: number,"target_length"?: never,"updated_at"?: string
+                    "created_at"?: string,"difficulty"?: number,"display_text"?: string,"explanation"?: string | null,"id"?: string,"input_type"?: Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id"?: string,"sort_order"?: number,"target_length"?: never,"unit"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -251,14 +309,14 @@ isOneToOne: false
                   ]
                 },"user_question_stats": {
                   Row: {
-                    "attempts": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"user_id": string,"wrong_attempts": number
+                    "attempts": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"srs_due_on": string | null,"srs_reviewed_on": string | null,"srs_stage": number,"user_id": string,"wrong_attempts": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"user_id": string,"wrong_attempts"?: number
+                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id": string,"wrong_attempts"?: number
                   }
                   Update: {
-                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"user_id"?: string,"wrong_attempts"?: number
+                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id"?: string,"wrong_attempts"?: number
                   }
                   Relationships: [
                     {
@@ -289,6 +347,9 @@ isOneToOne: false
 "admin_set_role":
 { Args: { "p_role": Database["public"]['Enums']["user_role"],"p_user": string }; Returns: undefined
                            },
+"apply_srs":
+{ Args: { "p_format": Database["public"]['Enums']["play_format"],"p_stats": Json,"p_user": string }; Returns: Json
+                           },
 "can_edit_set":
 { Args: { "p_set": string }; Returns: boolean
                            },
@@ -311,6 +372,11 @@ isOneToOne: false
               "best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
             }[]
                            },
+"get_class_retention":
+{ Args: { "p_class_id": string }; Returns: {
+              "due_today": number,"learning": number,"mastered": number,"member_count": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number
+            }[]
+                           },
 "get_daily_progress":
 { Args: { "p_days"?: number,"p_user_id"?: string }; Returns: {
               "best_effective_wpm": number,"correct_keys": number,"day": string,"duration_sec": number,"misses": number,"plays": number
@@ -319,9 +385,24 @@ isOneToOne: false
 "get_evaluation_report":
 { Args: { "p_attempt_id": string }; Returns: Json
                            },
+"get_exam_results":
+{ Args: { "p_exam_id": string }; Returns: {
+              "accuracy": number,"attempt_id": string,"attempts_used": number,"display_name": string,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"flags": (string)[],"leave_count": number,"login_id": string,"other_flags": boolean,"submitted_at": string,"submitted_count": number,"user_id": string,"wpm": number
+            }[]
+                           },
 "get_leaderboard":
 { Args: { "p_class_id"?: string,"p_limit"?: number,"p_mode"?: Database["public"]['Enums']["play_mode"],"p_period"?: string,"p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: {
-              "accuracy": number,"achieved_at": string,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"wpm": number
+              "accuracy": number,"achieved_at": string,"can_review": boolean,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"session_id": string,"wpm": number
+            }[]
+                           },
+"get_retention_summary":
+{ Args: { "p_user_id"?: string }; Returns: {
+              "due_today": number,"stage_0": number,"stage_1": number,"stage_2": number,"stage_3": number,"stage_4": number,"stage_5": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number
+            }[]
+                           },
+"get_review_queue":
+{ Args: { "p_limit"?: number,"p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: {
+              "difficulty": number,"display_text": string,"explanation": string,"id": string,"input_type": Database["public"]['Enums']["input_type"],"is_new": boolean,"prompt_hint": string,"reading_kana": string,"srs_due_on": string,"srs_stage": number,"subject": Database["public"]['Enums']["subject_code"],"unit": string
             }[]
                            },
 "get_subject_mastery":
@@ -347,8 +428,21 @@ isOneToOne: false
 "join_class":
 { Args: { "p_join_code": string }; Returns: string
                            },
+"jst_today":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "level_for_xp":
 { Args: { "p_xp": number }; Returns: number
+                           },
+"list_my_exams":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "attempts_used": number,"class_name": string,"closes_at": string,"exam_id": string,"is_open": boolean,"is_upcoming": boolean,"max_attempts": number,"opens_at": string,"subject": Database["public"]['Enums']["subject_code"],"time_limit_sec": number,"title": string
+            }[]
+                           },
+"list_ranking_reviews":
+{ Args: { "p_limit"?: number,"p_status"?: string }; Returns: {
+              "accuracy": number,"correct_keys": number,"created_at": string,"display_name": string,"duration_sec": number,"effective_wpm": number,"login_id": string,"mode": Database["public"]['Enums']["play_mode"],"ranking_note": string,"ranking_status": string,"reviewed_at": string,"reviewer_name": string,"session_id": string,"subject": Database["public"]['Enums']["subject_code"],"user_id": string,"wpm": number
+            }[]
                            },
 "log_evaluation_event":
 { Args: { "p_attempt_id": string,"p_away_ms"?: number,"p_kind": string }; Returns: number
@@ -359,18 +453,33 @@ isOneToOne: false
 "save_question_set":
 { Args: { "p_questions": Json,"p_set_id": string }; Returns: number
                            },
+"set_ranking_status":
+{ Args: { "p_note"?: string,"p_session_id": string,"p_status": string }; Returns: string
+                           },
+"srs_interval_days":
+{ Args: { "p_stage": number }; Returns: number
+                           },
 "start_evaluation_test":
 { Args: { "p_subject"?: Database["public"]['Enums']["subject_code"],"p_target_chars"?: number,"p_time_limit_sec"?: number }; Returns: Json
+                           },
+"start_exam_attempt":
+{ Args: { "p_exam_id": string }; Returns: Json
+                           },
+"start_play_session":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "submit_evaluation_test":
 { Args: { "p": Json }; Returns: Json
                            },
 "submit_play_session":
 { Args: { "p": Json }; Returns: Json
+                           },
+"submit_practice_session":
+{ Args: { "p": Json }; Returns: Json
                            }
           }
           Enums: {
-            "attempt_status": "in_progress"|"submitted"|"abandoned","eval_rank": "S"|"A"|"B"|"C"|"D","input_type": "romaji"|"english"|"code","play_format": "learning"|"quiz","play_mode": "score_attack"|"precision"|"rpg_battle"|"endless"|"weakness"|"evaluation","subject_code": "japanese"|"math"|"english"|"science"|"social"|"info","user_role": "student"|"teacher"|"admin"
+            "attempt_status": "in_progress"|"submitted"|"abandoned","eval_rank": "S"|"A"|"B"|"C"|"D","input_type": "romaji"|"english"|"code","play_format": "learning"|"quiz","play_mode": "score_attack"|"precision"|"rpg_battle"|"endless"|"weakness"|"review"|"evaluation","subject_code": "japanese"|"math"|"english"|"science"|"social"|"info","user_role": "student"|"teacher"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -486,7 +595,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "attempt_status": ["in_progress", "submitted", "abandoned"],"eval_rank": ["S", "A", "B", "C", "D"],"input_type": ["romaji", "english", "code"],"play_format": ["learning", "quiz"],"play_mode": ["score_attack", "precision", "rpg_battle", "endless", "weakness", "evaluation"],"subject_code": ["japanese", "math", "english", "science", "social", "info"],"user_role": ["student", "teacher", "admin"]
+            "attempt_status": ["in_progress", "submitted", "abandoned"],"eval_rank": ["S", "A", "B", "C", "D"],"input_type": ["romaji", "english", "code"],"play_format": ["learning", "quiz"],"play_mode": ["score_attack", "precision", "rpg_battle", "endless", "weakness", "review", "evaluation"],"subject_code": ["japanese", "math", "english", "science", "social", "info"],"user_role": ["student", "teacher", "admin"]
           }
         }
 } as const

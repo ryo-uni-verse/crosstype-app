@@ -4,6 +4,7 @@
   "inputType": "english",
   "title": "英単語 基本",
   "description": "高校の教科書頻出の英単語。綴りを指で覚えます（大文字小文字は区別します）。",
+  "unit": "英語 > 基本単語",
   "questions": [
     { "display": "environment", "hint": "環境", "explanation": "We must protect the environment." },
     { "display": "important", "hint": "重要な", "explanation": "It is important to listen to others." },

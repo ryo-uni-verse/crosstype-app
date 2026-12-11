@@ -47,7 +47,7 @@ export async function getPracticeSet(
   const { data, error } = await supabase
     .from("question_sets")
     .select(
-      "id, subject, title, description, created_by, is_official_test_pool, questions(id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, sort_order)",
+      "id, subject, title, description, created_by, is_official_test_pool, questions(id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, sort_order)",
     )
     .eq("id", setId)
     .maybeSingle();
@@ -64,6 +64,7 @@ export async function getPracticeSet(
       explanation: q.explanation,
       inputType: q.input_type,
       difficulty: q.difficulty,
+      unit: q.unit,
     }));
 
   return {

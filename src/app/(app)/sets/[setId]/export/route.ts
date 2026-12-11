@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/sets/[setId]
   const supabase = await createClient();
   const { data } = await supabase
     .from("question_sets")
-    .select("title, subject, description, questions(display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, sort_order)")
+    .select("title, subject, description, questions(display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit, sort_order)")
     .eq("id", setId)
     .maybeSingle();
   if (!data) return new Response("見つかりません。", { status: 404 });

@@ -1,7 +1,9 @@
 import type { Enums } from "@/types/database";
 
 /** 通常プレイのモード（評価テストは Phase 4 で別画面） */
-export const GAME_MODES = ["score_attack", "precision", "rpg_battle", "endless", "weakness"] as const;
+export const GAME_MODES = ["score_attack", "precision", "rpg_battle", "endless", "weakness", "review"] as const;
+/** 専用の画面から始めるモード（問題集の画面では選べない） */
+export const DEDICATED_MODES = ["weakness", "review"] as const satisfies readonly GameMode[];
 export type GameMode = (typeof GAME_MODES)[number];
 export type PlayFormat = Enums<"play_format">;
 
@@ -52,6 +54,14 @@ export const MODE_INFO: Record<GameMode, ModeInfo> = {
     focus: "苦手キー・苦手用語",
     xpRate: 1.2,
   },
+  review: {
+    name: "今日の復習",
+    tagline: "忘れかけた用語をクイズで復習",
+    description:
+      "復習日が来た用語を優先して、クイズ形式で出題します。ヒントなし・ミスなしで答えると次の復習までの間隔が延び（1→3→7→14→30日）、間違えると翌日にもう一度出題されます。",
+    focus: "初回正答率・定着",
+    xpRate: 1.0,
+  },
 };
 
 export const FORMAT_INFO: Record<PlayFormat, { name: string; description: string }> = {
@@ -86,6 +96,10 @@ export type GameSettings<M extends SessionMode = GameMode> = {
   rpgDifficulty: RpgDifficulty;
 };
 
+export function isDedicatedMode(mode: GameMode): boolean {
+  return (DEDICATED_MODES as readonly GameMode[]).includes(mode);
+}
+
 export function isGameMode(value: unknown): value is GameMode {
   return typeof value === "string" && (GAME_MODES as readonly string[]).includes(value);
 }
@@ -111,6 +125,8 @@ export function defaultSettings(mode: GameMode, totalQuestions: number, format: 
       return base;
     case "weakness":
       return { ...base, questionLimit: totalQuestions };
+    case "review":
+      return { ...base, format: "quiz", questionLimit: totalQuestions };
   }
 }
 

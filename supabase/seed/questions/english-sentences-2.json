@@ -1,0 +1,29 @@
+{
+  "key": "official-english-sentences-2",
+  "subject": "english",
+  "inputType": "english",
+  "title": "英語 例文 2（文法別）",
+  "description": "文法事項ごとの例文。単元で文法事項を選んで練習できます。",
+  "questions": [
+    { "display": "I have lived in this town since I was a child.", "hint": "私は子どものころからこの町に住んでいる。", "explanation": "現在完了（継続）。since 〜「〜以来」。", "unit": "英語 > 文法（完了形）" },
+    { "display": "She has just finished her homework.", "hint": "彼女はちょうど宿題を終えたところだ。", "explanation": "現在完了（完了）。just「ちょうど」。", "unit": "英語 > 文法（完了形）" },
+    { "display": "The letter was written by my grandmother.", "hint": "その手紙は祖母によって書かれた。", "explanation": "受動態（be動詞 + 過去分詞）。", "unit": "英語 > 文法（受動態）" },
+    { "display": "This is the house where I was born.", "hint": "ここは私が生まれた家だ。", "explanation": "関係副詞 where。場所を表す先行詞を修飾する。", "unit": "英語 > 文法（関係詞）" },
+    { "display": "What I want is your honest opinion.", "hint": "私がほしいのはあなたの正直な意見だ。", "explanation": "関係代名詞 what「〜するもの・こと」。", "unit": "英語 > 文法（関係詞）" },
+    { "display": "The boy playing the guitar is my brother.", "hint": "ギターを弾いている少年は私の兄だ。", "explanation": "現在分詞が後ろから名詞を修飾する。", "unit": "英語 > 文法（分詞）" },
+    { "display": "I had my bike repaired yesterday.", "hint": "昨日、自転車を修理してもらった。", "explanation": "have + 物 + 過去分詞「〜してもらう」。", "unit": "英語 > 文法（分詞）" },
+    { "display": "I don't know what to do next.", "hint": "次に何をすればよいかわからない。", "explanation": "疑問詞 + to 不定詞。", "unit": "英語 > 文法（不定詞）" },
+    { "display": "He is too tired to walk any farther.", "hint": "彼は疲れすぎて、これ以上歩けない。", "explanation": "too ... to 〜「…すぎて〜できない」。", "unit": "英語 > 文法（不定詞）" },
+    { "display": "She made me laugh.", "hint": "彼女は私を笑わせた。", "explanation": "使役動詞 make + 人 + 動詞の原形「（人）に〜させる」。", "unit": "英語 > 文法（不定詞）" },
+    { "display": "I'm not used to getting up early.", "hint": "私は早起きに慣れていない。", "explanation": "be used to + 動名詞「〜に慣れている」。", "unit": "英語 > 文法（動名詞）" },
+    { "display": "If I were you, I would accept the offer.", "hint": "もし私があなたなら、その申し出を受けるだろう。", "explanation": "仮定法過去。be動詞は主語に関係なく were を使うことが多い。", "unit": "英語 > 文法（仮定法）" },
+    { "display": "He speaks as if he knew everything.", "hint": "彼はまるで何でも知っているかのように話す。", "explanation": "as if + 仮定法過去「まるで〜かのように」。", "unit": "英語 > 文法（仮定法）" },
+    { "display": "This book is easier to read than that one.", "hint": "この本はあの本より読みやすい。", "explanation": "比較級 + than。to read が easier を説明する。", "unit": "英語 > 文法（比較）" },
+    { "display": "Tokyo is one of the largest cities in the world.", "hint": "東京は世界で最も大きな都市の一つだ。", "explanation": "one of the + 最上級 + 複数名詞。", "unit": "英語 > 文法（比較）" },
+    { "display": "The more you practice, the better you will become.", "hint": "練習すればするほど、上手になる。", "explanation": "the + 比較級 ..., the + 比較級 〜「…すればするほど〜」。", "unit": "英語 > 文法（比較）" },
+    { "display": "It was not until yesterday that I heard the news.", "hint": "昨日になって初めて、その知らせを聞いた。", "explanation": "It is not until 〜 that ...「〜して初めて…」。", "unit": "英語 > 文法（強調構文）" },
+    { "display": "Do you mind if I open the window?", "hint": "窓を開けてもかまいませんか。", "explanation": "許可を求める丁寧な表現。「どうぞ」と答えるときは No を使う。", "unit": "英語 > 会話表現" },
+    { "display": "I was about to leave when the phone rang.", "hint": "出かけようとしていたとき、電話が鳴った。", "explanation": "be about to 〜「まさに〜しようとしている」。", "unit": "英語 > 会話表現" },
+    { "display": "You had better see a doctor.", "hint": "医者に診てもらったほうがいい。", "explanation": "had better + 動詞の原形。強い忠告を表す。", "unit": "英語 > 会話表現" }
+  ]
+}

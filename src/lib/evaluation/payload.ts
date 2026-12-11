@@ -44,6 +44,10 @@ export const evaluationPayloadSchema = z
         }),
       )
       .max(500),
+    /** 打鍵の間隔（ms）。機械的に一定すぎる入力の検出に使う */
+    key_intervals: z.array(z.number().int().min(0).max(60_000)).max(5000),
+    /** スクリプトが作ったキー入力（isTrusted = false）の数。入力には使わない */
+    synthetic_keys: z.number().int().min(0).max(100_000),
   })
   .refine((p) => p.max_combo <= p.correct_keys && p.questions_answered <= p.correct_keys, {
     message: "inconsistent counters",
@@ -51,7 +55,12 @@ export const evaluationPayloadSchema = z
 
 export type EvaluationPayload = z.infer<typeof evaluationPayloadSchema>;
 
-export function buildEvaluationPayload(result: GameResult, attemptId: string, leaveCount: number): EvaluationPayload {
+export function buildEvaluationPayload(
+  result: GameResult,
+  attemptId: string,
+  leaveCount: number,
+  integrity: { keyIntervals: readonly number[]; syntheticKeys: number } = { keyIntervals: [], syntheticKeys: 0 },
+): EvaluationPayload {
   const m = result.metrics;
   return {
     mode: "evaluation",
@@ -77,6 +86,8 @@ export function buildEvaluationPayload(result: GameResult, attemptId: string, le
       correct_keys: q.correct_keys,
       elapsed_ms: q.elapsed_ms,
     })),
+    key_intervals: integrity.keyIntervals.slice(0, 5000).map((v) => Math.min(60_000, Math.max(0, Math.round(v)))),
+    synthetic_keys: Math.min(100_000, integrity.syntheticKeys),
   };
 }
 

@@ -464,3 +464,68 @@ RPG バトル（`rpg.ts`）:
 
 - GitHub Actions: 型チェック・lint・Vitest・ビルド／Supabase CLI で DB を立てて型の差分確認・Playwright e2e（`tests/e2e/`）。
 - e2e はテスト用アカウントを秘密鍵で作り、終わったら削除する。DB を共有するので直列実行。
+
+## 9. 評価の公正さ（Phase 6-B）
+
+### 9-1. 練習スコアの検証
+- `start_play_session()` がプレイ開始（`play_starts`）を記録して ID を返す。クライアントはゲーム開始と同時に取得し、保存時に `play_token` として送る。
+- `submit_practice_session(p)` が唯一の保存口。ID が本人のもので未使用か、`duration_sec ≦ now() - started_at + 5 秒` かを確かめてから `submit_play_session` を呼ぶ（`submit_play_session` は authenticated から直接実行できなくした）。
+- 3 時間より古い開始記録は次の開始時に片付ける。
+
+### 9-2. ランキングの確認
+- `play_sessions.ranking_status`: `ok` / `flagged`（実効WPM 150 超で自動）/ `excluded`（教員・管理者が除外）。ランキング（`get_leaderboard`）は `ok` だけを対象にする。
+- `set_ranking_status(session, 'ok'|'excluded', note)`: `can_manage_user(記録の持ち主)` が真のときだけ。操作は `audit_logs`（review_record）に残す。
+- `list_ranking_reviews('flagged'|'excluded')`: 自分が管理できる利用者の記録だけ。
+
+### 9-3. 評価テストの実施回
+- `evaluation_exams`: class_id・title・subject・time_limit_sec（60/180/300）・opens_at・closes_at（60 日以内）・max_attempts（1〜3）・score_policy（best/last）。RLS: 担任が作成・変更・削除、クラスの生徒は閲覧。
+- `start_exam_attempt(exam)`: クラスの生徒か・受験期間内か・始めた回数 < max_attempts か（advisory lock で同時開始も防ぐ）を確かめ、`start_evaluation_test` で出題して `exam_id` を付ける。
+- `get_exam_results(exam)`: 担任のみ。生徒ごとに評定に使う 1 件（best = 実効WPM 最高、last = 最後の提出）と、受験回数・印を返す。
+- 受験期間の入力は日本時間（datetime-local を +09:00 として解釈）。
+
+### 9-4. 不審な受験の印（`evaluation_attempts.flags`）
+| 印 | 条件 |
+|---|---|
+| leave | 画面離脱 3 回以上 |
+| paste | 貼り付けの試み（paste イベント・Ctrl/⌘+V を `log_evaluation_event('paste')` でサーバー時刻とともに記録。入力には使えない） |
+| mechanical | 1〜5000ms の打鍵間隔が 50 以上あり、変動係数（標準偏差 ÷ 平均）が 0.15 未満 |
+| synthetic | `isTrusted = false` のキー入力（入力には使わず数だけ送る） |
+| speed | 実効WPM 150 超 |
+
+- 印は提出時（`submit_evaluation_test`）に計算して保存する。減点はせず、成績一覧・レポート（担任が見るときだけ）に表示する。
+
+## 10. 記憶の定着（Phase 6-C）
+
+### 10-1. データ
+- `user_question_stats` に `srs_stage`（0〜5、0 = 未学習）・`srs_due_on`（次の復習日、日本時間の日付）・`srs_reviewed_on` を追加。
+  既存の行は段階 1・復習日 = 最後に打った日（JST）+ 1 で埋めた。
+- `questions.unit`（「科目 > 単元」、60 文字まで）。`save_question_set` と CSV / JSON の読み書きが対応。
+- `play_mode` に `review` を追加（enum の追加は同一トランザクションで使えないため別の migration）。
+
+### 10-2. 段階の更新（`apply_srs`、`submit_practice_session` の中だけで実行）
+- 対象: その回に打った問題。問題ごとに「失敗 = ミスあり・ヒントあり・途中終了のいずれか」を判定。
+- クイズの対象は `input_type <> 'code'` かつヒント（定義）がある問題。それ以外は学習形式と同じ扱い。
+
+| 条件 | 結果 |
+|---|---|
+| クイズで失敗 | 段階 1・復習日 = 今日 + 1 |
+| クイズで成功（未学習・復習日なし・復習日 ≦ 今日） | 段階 + 1（最大 5）・復習日 = 今日 + 間隔（1/3/7/14/30 日） |
+| クイズで成功（復習日前） | 変更なし（詰め込みで段階を上げない） |
+| 学習形式で未学習の問題 | 段階 1・復習日 = 今日 + 1 |
+| 学習形式でそれ以外 | 変更なし |
+
+- 結果（問題・新旧の段階・復習日・あと何日か）を保存結果の `srs` で返し、結果画面に表示する（日数は SQL で計算し、描画中に現在時刻を使わない）。
+- authenticated からは直接実行できない（`submit_practice_session` が検証後に呼ぶ）。
+
+### 10-3. 今日の復習（`get_review_queue(subject, limit = 20)`）
+- 復習日 ≦ 今日の問題を復習日・段階・最後に打った日時の順に並べ、残りを未学習の問題（公式・公開・評価テスト用プール以外・クイズ対象）からランダムに補う。
+- 1 回 1〜50 問（既定 20）。モードは常にクイズ・時間無制限。
+
+### 10-4. 集計
+- `get_retention_summary(user)`（invoker）: 教科ごとに母数（公式の公開問題 ∪ 段階 1 以上の問題）・段階 0〜5 の数・今日の復習数。教員は RLS で担任の生徒のものだけ読める。
+- `get_class_retention(class)`（definer）: 担任または管理者だけ。教科ごとに公式問題数・生徒数・定着（段階 5）の延べ数・途中（1〜4）・今日の復習数。
+
+### 10-5. 問題データ
+- 単元の付与と追加（372 問、計 706 問）: 情報I（85）・英語（単語 50・熟語 30・例文 20）・歴史総合（79）・数学（31）・理科（47）・地理（30）。
+- seed.sql は削除→再挿入をやめ、`on conflict (id) do update` と「JSON にない問題だけ削除」に変えた（再実行で学習記録が消えない）。
+

@@ -17,6 +17,7 @@ import type { SubjectCode } from "@/lib/subjects";
 import { interpretKey, isFullWidthChar } from "@/lib/typing/key-event";
 import { useSettings } from "@/stores/settings-store";
 import { GameHud } from "./game-hud";
+import { startPlay } from "@/app/(app)/play/actions";
 import { GameResultView } from "./game-result";
 import { GameSetup } from "./game-setup";
 import { LastAnswer, PromptView } from "./prompt-view";
@@ -60,6 +61,8 @@ export function PlayClient({
     defaultSettings(lockedMode ?? initialMode ?? "score_attack", questions.length),
   );
   const [session, setSession] = useState<GameSession | null>(null);
+  // プレイごとにサーバーが発行する保存用の ID（開始と同時に取りに行き、保存時に使う）
+  const [playTokens] = useState(() => new WeakMap<GameSession, Promise<string | null>>());
   const [warning, setWarning] = useState<"ime" | "caps" | null>(null);
 
   const sfx = useMemo(() => getSoundEffects(), []);
@@ -90,6 +93,7 @@ export function PlayClient({
     sfx.unlock();
     setWarning(null);
     s.start(performance.now());
+    playTokens.set(s, startPlay().catch(() => null));
     setSession(s);
   };
 
@@ -153,6 +157,7 @@ export function PlayClient({
         session={session}
         subject={subject}
         questionSetId={questionSetId}
+        playToken={playTokens.get(session) ?? Promise.resolve(null)}
         onRetry={start}
         onChangeMode={() => setSession(null)}
       />

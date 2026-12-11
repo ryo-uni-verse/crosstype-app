@@ -22,7 +22,7 @@ test("練習: ガイドどおりに 10 問 → 結果画面・記録の保存・
   await login(page, s.email, s.password);
 
   // ランキングに載るのは正しい打鍵 50 以上のプレイなので、10 問にする
-  await startPractice(page, /情報I 用語/, "10問");
+  await startPractice(page, /情報I 用語（情報デザイン/, "10問");
   await page.keyboard.type("q"); // わざと 1 回ミス
   await expect(page.locator("dt:has-text('ミス') + dd").first()).toHaveText("1");
   await followGuide(page);

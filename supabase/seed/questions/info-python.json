@@ -4,6 +4,7 @@
   "inputType": "code",
   "title": "Python 基本構文",
   "description": "情報Iで使う Python の基本構文。記号・大文字小文字・インデント（Tab またはスペース4つ）まで正確に入力します。",
+  "unit": "情報I > プログラミング（Python）",
   "questions": [
     { "display": "print(\"Hello, World!\")", "hint": "画面に「Hello, World!」と表示する", "explanation": "print() は引数を画面に出力する関数。" },
     { "display": "x = 10", "hint": "変数 x に 10 を代入する", "explanation": "= は「等しい」ではなく「代入」。" },
