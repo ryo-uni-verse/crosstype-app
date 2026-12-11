@@ -18,7 +18,7 @@ import { useSettingsHydration } from "@/hooks/use-settings-hydration";
 import { getSoundEffects } from "@/lib/audio/sfx";
 import { buildEvaluationPayload, TEST_TIME_OPTIONS, type TestTimeLimit } from "@/lib/evaluation/payload";
 import { EMPTY_GAME_VIEW, GameSession, type GameQuestion, type GameView } from "@/lib/game/session";
-import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
+import { EVALUATION_SUBJECTS, SUBJECTS, type SubjectCode } from "@/lib/subjects";
 import { interpretKey, isFullWidthChar } from "@/lib/typing/key-event";
 import { useSettings } from "@/stores/settings-store";
 import { RankTable } from "./rank-table";
@@ -323,7 +323,7 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
           <>
           <h2 className="font-bold text-slate-900">1. 教科を選ぶ</h2>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="教科">
-            {[{ code: null, name: "全教科" }, ...SUBJECTS].map((s) => (
+            {[{ code: null, name: "全教科" }, ...EVALUATION_SUBJECTS].map((s) => (
               <button
                 key={s.code ?? "all"}
                 type="button"

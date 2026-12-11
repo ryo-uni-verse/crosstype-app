@@ -31,6 +31,7 @@ const MONSTER_NAMES: Record<SubjectCode | "mixed", { name: string; title: string
   science: { name: "フラスコキメラ", title: "実験室から逃げ出した" },
   social: { name: "埴輪ナイト", title: "古墳を守る" },
   info: { name: "バグワーム", title: "プログラムに潜む" },
+  cross: { name: "ブリッジゴースト", title: "教科のすき間に棲む" },
   mixed: { name: "カオスキューブ", title: "全教科を混ぜ合わせた" },
 };
 

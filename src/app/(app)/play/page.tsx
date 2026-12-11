@@ -46,7 +46,12 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
 
       {sets.length === 0 && (
         <Alert tone="info" title="問題集がまだ登録されていません">
-          管理者が supabase/seed.sql を実行すると、6教科の公式問題集が追加されます。
+          管理者が supabase/seed.sql を実行すると、公式問題集が追加されます。
+        </Alert>
+      )}
+      {sets.length > 0 && visible.length === 0 && (
+        <Alert tone="info" title="この教科の問題集は準備中です">
+          ほかの教科を選ぶか、「すべて」から問題集を選んでください。
         </Alert>
       )}
 

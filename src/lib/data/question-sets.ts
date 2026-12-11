@@ -20,9 +20,11 @@ export async function listPracticeSets(): Promise<QuestionSetSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("question_sets")
-    .select("id, subject, title, description, created_by, questions(count)")
+    .select("id, subject, title, description, is_official, questions(count)")
     .eq("is_official_test_pool", false)
-    .order("created_by", { ascending: true, nullsFirst: true })
+    // 公開中の問題だけを数える（下書き・確認待ち・停止中の問題は出題しない）
+    .eq("questions.status", "published")
+    .order("is_official", { ascending: false })
     .order("title", { ascending: true });
   if (error) throw new Error(`問題集の取得に失敗しました: ${error.message}`);
 
@@ -31,7 +33,7 @@ export async function listPracticeSets(): Promise<QuestionSetSummary[]> {
     subject: s.subject,
     title: s.title,
     description: s.description,
-    isOfficial: s.created_by === null,
+    isOfficial: s.is_official,
     questionCount: s.questions[0]?.count ?? 0,
   }));
 }
@@ -47,9 +49,10 @@ export async function getPracticeSet(
   const { data, error } = await supabase
     .from("question_sets")
     .select(
-      "id, subject, title, description, created_by, is_official_test_pool, questions(id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, sort_order)",
+      "id, subject, title, description, is_official, is_official_test_pool, questions(id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, sort_order)",
     )
     .eq("id", setId)
+    .eq("questions.status", "published")
     .maybeSingle();
   if (error) throw new Error(`問題集の取得に失敗しました: ${error.message}`);
   if (!data || data.is_official_test_pool) return null;
@@ -73,7 +76,7 @@ export async function getPracticeSet(
       subject: data.subject,
       title: data.title,
       description: data.description,
-      isOfficial: data.created_by === null,
+      isOfficial: data.is_official,
       questionCount: questions.length,
     },
     questions,

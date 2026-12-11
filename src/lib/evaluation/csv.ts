@@ -1,5 +1,5 @@
 import { CSV_BOM, csvCell } from "@/lib/csv";
-import { getSubject } from "@/lib/subjects";
+import { getSubject, type SubjectCode } from "@/lib/subjects";
 import { formatDateTimeJst } from "./format";
 import { radarAxes } from "./radar";
 import { rankBasis } from "./rank";
@@ -9,7 +9,7 @@ export { CSV_BOM, csvCell } from "@/lib/csv";
 
 const row = (...cells: Array<string | number | boolean | null | undefined>) => cells.map(csvCell).join(",");
 
-export const subjectLabel = (code: EvaluationReport["attempt"]["subject"]) =>
+export const subjectLabel = (code: SubjectCode | null) =>
   code ? getSubject(code).name : "全教科";
 
 const INPUT_LABEL = { romaji: "かな", english: "英字", code: "コード" } as const;

@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { autoDifficulty, buildSeedSql, deterministicUuid, loadSeedSets } from "../../scripts/build-seed.mts";
+import {
+  autoDifficulty,
+  buildSeedSql,
+  deterministicUuid,
+  FORMULA_RE,
+  indexCurriculum,
+  loadCurriculum,
+  loadSeedSets,
+  questionKey,
+  type SeedSet,
+} from "../../scripts/build-seed.mts";
 import { buildGraph, TypingMatcher } from "@/lib/typing";
 
 const sets = loadSeedSets();
+const curriculum = loadCurriculum();
+const { byId, byLabel } = indexCurriculum(curriculum);
 
 describe("シードデータ", () => {
   it("6教科すべてに公式問題集がある", () => {
@@ -21,24 +33,113 @@ describe("シードデータ", () => {
   });
 
   it("SQL を生成できる（読みがなの文字種を検証）", () => {
-    expect(() => buildSeedSql(sets)).not.toThrow();
+    expect(() => buildSeedSql(sets, curriculum)).not.toThrow();
   });
 
-  it("練習用の問題には全問に単元（「科目 > 単元」、60 文字以内）がある", () => {
+  it("練習用の問題は全問、科目・単元のマスタにある単元に割り当てられている", () => {
     for (const set of sets.filter((s) => !s.testPool)) {
       for (const q of set.questions) {
-        const unit = q.unit ?? set.unit;
-        expect(unit, `${set.key}: ${q.display}`).toMatch(/^.+ > .+$/);
-        expect(unit!.length).toBeLessThanOrEqual(60);
+        const ref = q.unit ?? set.unit;
+        const unit = byId.get(ref!) ?? byLabel.get(ref!);
+        expect(unit, `${set.key}: ${q.display}（${ref}）`).toBeDefined();
+        expect(unit!.subject).toBe(set.subject);
       }
     }
   });
 
-  it("問題は ID ごとに上書きし、消えた問題だけを削除する（生徒の成績を消さない）", () => {
-    const sql = buildSeedSql(sets.slice(0, 1));
-    expect(sql).toMatch(/on conflict \(id\) do update set set_id = excluded\.set_id/);
-    expect(sql).toMatch(/delete from public\.questions where set_id = '[0-9a-f-]+' and id not in \(/);
-    expect(sql).not.toMatch(/delete from public\.questions where set_id = '[0-9a-f-]+';/);
+  it("7-A より前の問題は key が「問題集の key#何問目か」で、UUID が変わらない（成績が引き継がれる）", () => {
+    const set = sets.find((s) => s.key === "official-science-terms")!;
+    expect(questionKey(set, set.questions[3], 3)).toBe("official-science-terms#3");
+    const sql = buildSeedSql([set], curriculum);
+    expect(sql).toContain(`'${deterministicUuid("official-science-terms#3")}', 'official-science-terms#3'`);
+  });
+
+  it("問題は ID ごとに上書きし、JSON から消えた問題は削除せず停止にする（生徒の成績を消さない）", () => {
+    const sql = buildSeedSql(sets.slice(0, 1), curriculum);
+    expect(sql).toMatch(/on conflict \(id\) do update set key = excluded\.key, set_id = excluded\.set_id/);
+    expect(sql).toMatch(/update public\.questions set status = 'suspended' where set_id = '[0-9a-f-]+' and status <> 'suspended' and id not in \(/);
+    expect(sql).not.toMatch(/delete from public\.questions/);
+  });
+
+  it("公式問題集は is_official = true で入る", () => {
+    const sql = buildSeedSql(sets.slice(0, 1), curriculum);
+    expect(sql).toMatch(/is_official_test_pool, is_official, created_by\)/);
+    expect(sql).toMatch(/, true, null\)\non conflict/);
+  });
+
+  describe("問題の形式・公開状態の検証", () => {
+    const base = (q: Partial<SeedSet["questions"][number]>, set: Partial<SeedSet> = {}): SeedSet => ({
+      key: "t-set",
+      subject: "science",
+      inputType: "english",
+      title: "t",
+      description: "t",
+      unit: "chem-basic.structure",
+      ...set,
+      questions: [{ display: "H2O", hint: "水", explanation: "x", ...q }],
+    });
+
+    it("化学式は半角英数字（H2O）だけ。下付き文字（H₂O）はエラー", () => {
+      expect(() => buildSeedSql([base({ kind: "formula" })], curriculum)).not.toThrow();
+      expect(() => buildSeedSql([base({ kind: "formula", display: "H₂O" })], curriculum)).toThrow(/化学式/);
+      expect(() => buildSeedSql([base({ kind: "formula", reading: "えいちつーおー" }, { inputType: "romaji" })], curriculum)).toThrow(/化学式/);
+      for (const f of ["H2O", "CO2", "NaCl", "Ca(OH)2", "NH4+", "SO4^2-", "C6H12O6"]) expect(f).toMatch(FORMULA_RE);
+      for (const f of ["H₂O", "CO₂", "Ｈ2Ｏ", "SO₄²⁻"]) expect(f).not.toMatch(FORMULA_RE);
+    });
+
+    it("AI の下書きは確認待ちで入り、公開にはできない", () => {
+      const sql = buildSeedSql([base({ origin: "ai_draft" })], curriculum);
+      expect(sql).toContain("'term', 'review', 'ai_draft'");
+      expect(() => buildSeedSql([base({ origin: "ai_draft", status: "published" })], curriculum)).toThrow(/AI の下書き/);
+    });
+
+    it("単元がマスタに無い・教科が違う・key が重複するとエラー", () => {
+      expect(() => buildSeedSql([base({ unit: "化学基礎 > 存在しない単元" })], curriculum)).toThrow(/curriculum\.json/);
+      expect(() => buildSeedSql([base({ unit: "info-1.python" })], curriculum)).toThrow(/教科/);
+      expect(() => buildSeedSql([base({ key: "dup" }), { ...base({ key: "dup" }), key: "t-set-2" }], curriculum)).toThrow(/重複/);
+    });
+
+    it("説明文の形式は追加情報（型・キーワード・模範解答）を extra に持てる", () => {
+      const set = base(
+        {
+          kind: "explain",
+          display: "光合成とは、光のエネルギーを使って二酸化炭素と水から有機物をつくるはたらき",
+          reading: "こうごうせいとは、ひかりのエネルギーをつかってにさんかたんそとみずからゆうきぶつをつくるはたらき",
+          unit: "cross-explain.define",
+          extra: { template: "define", topic: "光合成とは何か", keywords: ["光", "二酸化炭素", "有機物"] },
+        },
+        { subject: "cross", inputType: "romaji", unit: undefined },
+      );
+      const sql = buildSeedSql([set], curriculum);
+      expect(sql).toContain("'explain', 'published', 'legacy'");
+      expect(sql).toContain('"template":"define"');
+    });
+  });
+
+  describe("科目・単元のマスタ", () => {
+    it("学習指導要領の主要5教科＋情報の科目（英語は分野）と、教科横断の 2 科目がある（計 37）", () => {
+      expect(curriculum.courses).toHaveLength(37);
+      const count = (subject: string) => curriculum.courses.filter((c) => c.subject === subject).length;
+      expect({
+        japanese: count("japanese"),
+        math: count("math"),
+        english: count("english"),
+        science: count("science"),
+        social: count("social"),
+        info: count("info"),
+        cross: count("cross"),
+      }).toEqual({ japanese: 6, math: 6, english: 4, science: 9, social: 8, info: 2, cross: 2 });
+    });
+
+    it("教科横断（説明テンプレート）は 定義・比較・因果・手順・根拠 の 5 つの型を持つ", () => {
+      const c = curriculum.courses.find((x) => x.id === "cross-explain")!;
+      expect(c.units.map((u) => u.name)).toEqual(["定義する", "比較する", "因果を説明する", "手順を説明する", "根拠を示す"]);
+    });
+
+    it("どの科目にも単元があり、単元の表示は 60 文字以内", () => {
+      for (const c of curriculum.courses) expect(c.units.length, c.name).toBeGreaterThan(0);
+      for (const u of byId.values()) expect(u.label.length).toBeLessThanOrEqual(60);
+    });
   });
 
   for (const set of sets) {
@@ -88,9 +189,9 @@ describe("シードデータ", () => {
     });
 
     it("プールは非公開・評価テスト用として出力される", () => {
-      const sql = buildSeedSql(pools);
-      expect(sql).toMatch(/, false, true, null\)/);
-      expect(sql).not.toMatch(/, true, false, null\)/);
+      const sql = buildSeedSql(pools, curriculum);
+      expect(sql).toMatch(/, false, true, true, null\)/);
+      expect(sql).not.toMatch(/, true, false, true, null\)/);
     });
   });
 });

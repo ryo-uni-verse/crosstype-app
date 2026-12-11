@@ -1,0 +1,1024 @@
+{
+  "$comment": "科目・単元のマスタ。scripts/build-seed.mts が courses / units に入れる。id は変えないこと（問題がこの id を参照する）。aliases は 7-A より前の単元表示（「科目 > 単元」）。",
+  "courses": [
+    {
+      "id": "jp-gendai",
+      "subject": "japanese",
+      "name": "現代の国語",
+      "units": [
+        {
+          "id": "jp-gendai.kanji",
+          "name": "漢字"
+        },
+        {
+          "id": "jp-gendai.goku",
+          "name": "語句・慣用句"
+        },
+        {
+          "id": "jp-gendai.hyoron",
+          "name": "評論語彙"
+        },
+        {
+          "id": "jp-gendai.jitsuyo",
+          "name": "実用的な文章の語彙"
+        }
+      ]
+    },
+    {
+      "id": "jp-gengo",
+      "subject": "japanese",
+      "name": "言語文化",
+      "units": [
+        {
+          "id": "jp-gengo.kobun-word",
+          "name": "古文単語"
+        },
+        {
+          "id": "jp-gengo.kobun-grammar",
+          "name": "古典文法"
+        },
+        {
+          "id": "jp-gengo.kanbun",
+          "name": "漢文の句法"
+        },
+        {
+          "id": "jp-gengo.waka",
+          "name": "和歌と修辞"
+        },
+        {
+          "id": "jp-gengo.bungakushi",
+          "name": "文学史"
+        }
+      ]
+    },
+    {
+      "id": "jp-ronri",
+      "subject": "japanese",
+      "name": "論理国語",
+      "units": [
+        {
+          "id": "jp-ronri.keyword",
+          "name": "評論キーワード"
+        },
+        {
+          "id": "jp-ronri.logic",
+          "name": "論理の展開を示す語"
+        }
+      ]
+    },
+    {
+      "id": "jp-bungaku",
+      "subject": "japanese",
+      "name": "文学国語",
+      "units": [
+        {
+          "id": "jp-bungaku.term",
+          "name": "文学用語"
+        },
+        {
+          "id": "jp-bungaku.history",
+          "name": "近現代文学史"
+        }
+      ]
+    },
+    {
+      "id": "jp-hyogen",
+      "subject": "japanese",
+      "name": "国語表現",
+      "units": [
+        {
+          "id": "jp-hyogen.rhetoric",
+          "name": "表現技法"
+        },
+        {
+          "id": "jp-hyogen.honorific",
+          "name": "敬語"
+        },
+        {
+          "id": "jp-hyogen.writing",
+          "name": "実用的な文章の書き方"
+        }
+      ]
+    },
+    {
+      "id": "jp-koten",
+      "subject": "japanese",
+      "name": "古典探究",
+      "units": [
+        {
+          "id": "jp-koten.kobun-word",
+          "name": "重要古文単語"
+        },
+        {
+          "id": "jp-koten.grammar",
+          "name": "助動詞・助詞"
+        },
+        {
+          "id": "jp-koten.honorific",
+          "name": "古文の敬語"
+        },
+        {
+          "id": "jp-koten.kanbun",
+          "name": "漢文の句法"
+        },
+        {
+          "id": "jp-koten.bungakushi",
+          "name": "古典文学史"
+        }
+      ]
+    },
+    {
+      "id": "math-1",
+      "subject": "math",
+      "name": "数学I",
+      "units": [
+        {
+          "id": "math-1.number",
+          "name": "数と式",
+          "children": [
+            {
+              "id": "math-1.set",
+              "name": "集合と命題"
+            }
+          ]
+        },
+        {
+          "id": "math-1.trig",
+          "name": "図形と計量"
+        },
+        {
+          "id": "math-1.quad",
+          "name": "二次関数"
+        },
+        {
+          "id": "math-1.data",
+          "name": "データの分析"
+        }
+      ]
+    },
+    {
+      "id": "math-2",
+      "subject": "math",
+      "name": "数学II",
+      "units": [
+        {
+          "id": "math-2.expr",
+          "name": "いろいろな式"
+        },
+        {
+          "id": "math-2.figure",
+          "name": "図形と方程式"
+        },
+        {
+          "id": "math-2.explog",
+          "name": "指数関数・対数関数",
+          "aliases": [
+            "数学II > 指数関数と対数関数"
+          ]
+        },
+        {
+          "id": "math-2.trig",
+          "name": "三角関数"
+        },
+        {
+          "id": "math-2.calculus",
+          "name": "微分・積分の考え",
+          "aliases": [
+            "数学II > 微分法と積分法"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-3",
+      "subject": "math",
+      "name": "数学III",
+      "units": [
+        {
+          "id": "math-3.limit",
+          "name": "極限"
+        },
+        {
+          "id": "math-3.diff",
+          "name": "微分法"
+        },
+        {
+          "id": "math-3.integ",
+          "name": "積分法"
+        }
+      ]
+    },
+    {
+      "id": "math-a",
+      "subject": "math",
+      "name": "数学A",
+      "units": [
+        {
+          "id": "math-a.figure",
+          "name": "図形の性質"
+        },
+        {
+          "id": "math-a.prob",
+          "name": "場合の数と確率"
+        },
+        {
+          "id": "math-a.human",
+          "name": "数学と人間の活動"
+        }
+      ]
+    },
+    {
+      "id": "math-b",
+      "subject": "math",
+      "name": "数学B",
+      "units": [
+        {
+          "id": "math-b.seq",
+          "name": "数列"
+        },
+        {
+          "id": "math-b.stat",
+          "name": "統計的な推測"
+        },
+        {
+          "id": "math-b.society",
+          "name": "数学と社会生活"
+        }
+      ]
+    },
+    {
+      "id": "math-c",
+      "subject": "math",
+      "name": "数学C",
+      "units": [
+        {
+          "id": "math-c.vector",
+          "name": "ベクトル"
+        },
+        {
+          "id": "math-c.curve",
+          "name": "平面上の曲線と複素数平面"
+        },
+        {
+          "id": "math-c.expression",
+          "name": "数学的な表現の工夫"
+        }
+      ]
+    },
+    {
+      "id": "en-vocab",
+      "subject": "english",
+      "name": "英語（語彙）",
+      "units": [
+        {
+          "id": "en-vocab.basic",
+          "name": "基本単語",
+          "aliases": [
+            "英語 > 基本単語"
+          ]
+        },
+        {
+          "id": "en-vocab.frequent",
+          "name": "頻出単語",
+          "aliases": [
+            "英語 > 頻出単語"
+          ]
+        },
+        {
+          "id": "en-vocab.advanced",
+          "name": "発展単語"
+        },
+        {
+          "id": "en-vocab.affix",
+          "name": "接頭辞・接尾辞"
+        }
+      ]
+    },
+    {
+      "id": "en-idiom",
+      "subject": "english",
+      "name": "英語（熟語・会話表現）",
+      "units": [
+        {
+          "id": "en-idiom.phrase",
+          "name": "熟語",
+          "aliases": [
+            "英語 > 熟語"
+          ]
+        },
+        {
+          "id": "en-idiom.conversation",
+          "name": "会話表現",
+          "aliases": [
+            "英語 > 会話表現"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-grammar",
+      "subject": "english",
+      "name": "英語（文法）",
+      "units": [
+        {
+          "id": "en-grammar.tense",
+          "name": "時制",
+          "aliases": [
+            "英語 > 文法（時制）"
+          ]
+        },
+        {
+          "id": "en-grammar.perfect",
+          "name": "完了形",
+          "aliases": [
+            "英語 > 文法（完了形）"
+          ]
+        },
+        {
+          "id": "en-grammar.aux",
+          "name": "助動詞",
+          "aliases": [
+            "英語 > 文法（助動詞）"
+          ]
+        },
+        {
+          "id": "en-grammar.passive",
+          "name": "受動態",
+          "aliases": [
+            "英語 > 文法（受動態）"
+          ]
+        },
+        {
+          "id": "en-grammar.infinitive",
+          "name": "不定詞",
+          "aliases": [
+            "英語 > 文法（不定詞）"
+          ]
+        },
+        {
+          "id": "en-grammar.gerund",
+          "name": "動名詞",
+          "aliases": [
+            "英語 > 文法（動名詞）"
+          ]
+        },
+        {
+          "id": "en-grammar.participle",
+          "name": "分詞",
+          "aliases": [
+            "英語 > 文法（分詞）"
+          ]
+        },
+        {
+          "id": "en-grammar.relative",
+          "name": "関係詞",
+          "aliases": [
+            "英語 > 文法（関係詞）"
+          ]
+        },
+        {
+          "id": "en-grammar.comparison",
+          "name": "比較",
+          "aliases": [
+            "英語 > 文法（比較）"
+          ]
+        },
+        {
+          "id": "en-grammar.subjunctive",
+          "name": "仮定法",
+          "aliases": [
+            "英語 > 文法（仮定法）"
+          ]
+        },
+        {
+          "id": "en-grammar.emphasis",
+          "name": "強調・倒置",
+          "aliases": [
+            "英語 > 文法（強調構文）"
+          ]
+        },
+        {
+          "id": "en-grammar.conjunction",
+          "name": "接続詞・前置詞",
+          "aliases": [
+            "英語 > 文法（接続詞・前置詞）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-sentence",
+      "subject": "english",
+      "name": "英語（構文・例文）",
+      "units": [
+        {
+          "id": "en-sentence.basic",
+          "name": "基本例文",
+          "aliases": [
+            "英語 > 基本例文（文法）"
+          ]
+        },
+        {
+          "id": "en-sentence.structure",
+          "name": "重要構文"
+        },
+        {
+          "id": "en-sentence.opinion",
+          "name": "意見を述べる文"
+        }
+      ]
+    },
+    {
+      "id": "sci-life",
+      "subject": "science",
+      "name": "科学と人間生活",
+      "units": [
+        {
+          "id": "sci-life.tech",
+          "name": "科学技術の発展"
+        },
+        {
+          "id": "sci-life.matter",
+          "name": "物質の科学"
+        },
+        {
+          "id": "sci-life.life",
+          "name": "生命の科学"
+        },
+        {
+          "id": "sci-life.light-heat",
+          "name": "光や熱の科学"
+        },
+        {
+          "id": "sci-life.space",
+          "name": "宇宙や地球の科学"
+        }
+      ]
+    },
+    {
+      "id": "phys-basic",
+      "subject": "science",
+      "name": "物理基礎",
+      "units": [
+        {
+          "id": "phys-basic.motion",
+          "name": "物体の運動とエネルギー",
+          "aliases": [
+            "物理基礎 > 運動とエネルギー"
+          ]
+        },
+        {
+          "id": "phys-basic.phenomena",
+          "name": "様々な物理現象とエネルギーの利用",
+          "aliases": [
+            "物理基礎 > 熱・波・電気"
+          ],
+          "children": [
+            {
+              "id": "phys-basic.wave",
+              "name": "波"
+            },
+            {
+              "id": "phys-basic.heat",
+              "name": "熱"
+            },
+            {
+              "id": "phys-basic.electric",
+              "name": "電気"
+            },
+            {
+              "id": "phys-basic.energy",
+              "name": "エネルギーとその利用"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phys",
+      "subject": "science",
+      "name": "物理",
+      "units": [
+        {
+          "id": "phys.motion",
+          "name": "様々な運動",
+          "aliases": [
+            "物理 > 力と運動"
+          ]
+        },
+        {
+          "id": "phys.wave",
+          "name": "波"
+        },
+        {
+          "id": "phys.em",
+          "name": "電気と磁気"
+        },
+        {
+          "id": "phys.atom",
+          "name": "原子"
+        }
+      ]
+    },
+    {
+      "id": "chem-basic",
+      "subject": "science",
+      "name": "化学基礎",
+      "units": [
+        {
+          "id": "chem-basic.life",
+          "name": "化学と人間生活"
+        },
+        {
+          "id": "chem-basic.structure",
+          "name": "物質の構成"
+        },
+        {
+          "id": "chem-basic.change",
+          "name": "物質の変化とその利用",
+          "aliases": [
+            "化学基礎 > 物質の変化"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chem",
+      "subject": "science",
+      "name": "化学",
+      "units": [
+        {
+          "id": "chem.state",
+          "name": "物質の状態と平衡"
+        },
+        {
+          "id": "chem.change",
+          "name": "物質の変化と平衡",
+          "aliases": [
+            "化学 > 反応速度と化学平衡"
+          ]
+        },
+        {
+          "id": "chem.inorganic",
+          "name": "無機物質の性質"
+        },
+        {
+          "id": "chem.organic",
+          "name": "有機化合物の性質"
+        },
+        {
+          "id": "chem.role",
+          "name": "化学が果たす役割"
+        }
+      ]
+    },
+    {
+      "id": "bio-basic",
+      "subject": "science",
+      "name": "生物基礎",
+      "units": [
+        {
+          "id": "bio-basic.features",
+          "name": "生物の特徴",
+          "children": [
+            {
+              "id": "bio-basic.gene",
+              "name": "遺伝子とその働き"
+            }
+          ]
+        },
+        {
+          "id": "bio-basic.body",
+          "name": "ヒトの体の調節"
+        },
+        {
+          "id": "bio-basic.eco",
+          "name": "生物の多様性と生態系"
+        }
+      ]
+    },
+    {
+      "id": "bio",
+      "subject": "science",
+      "name": "生物",
+      "units": [
+        {
+          "id": "bio.evolution",
+          "name": "生物の進化"
+        },
+        {
+          "id": "bio.molecule",
+          "name": "生命現象と物質"
+        },
+        {
+          "id": "bio.gene",
+          "name": "遺伝情報の発現と発生"
+        },
+        {
+          "id": "bio.response",
+          "name": "生物の環境応答"
+        },
+        {
+          "id": "bio.ecology",
+          "name": "生態と環境"
+        }
+      ]
+    },
+    {
+      "id": "earth-basic",
+      "subject": "science",
+      "name": "地学基礎",
+      "units": [
+        {
+          "id": "earth-basic.sphere",
+          "name": "地球のすがた",
+          "children": [
+            {
+              "id": "earth-basic.planet",
+              "name": "惑星としての地球"
+            },
+            {
+              "id": "earth-basic.active",
+              "name": "活動する地球"
+            },
+            {
+              "id": "earth-basic.atmos",
+              "name": "大気と海洋"
+            }
+          ]
+        },
+        {
+          "id": "earth-basic.change",
+          "name": "変動する地球",
+          "aliases": [
+            "地学基礎 > 移り変わる地球・大気と海洋"
+          ],
+          "children": [
+            {
+              "id": "earth-basic.history",
+              "name": "地球の変遷",
+              "aliases": [
+                "地学基礎 > 移り変わる地球",
+                "地学基礎 > 宇宙の構成"
+              ]
+            },
+            {
+              "id": "earth-basic.environment",
+              "name": "地球の環境"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "earth",
+      "subject": "science",
+      "name": "地学",
+      "units": [
+        {
+          "id": "earth.overview",
+          "name": "地球の概観"
+        },
+        {
+          "id": "earth.activity",
+          "name": "地球の活動と歴史"
+        },
+        {
+          "id": "earth.atmos",
+          "name": "地球の大気と海洋"
+        },
+        {
+          "id": "earth.space",
+          "name": "宇宙の構造"
+        }
+      ]
+    },
+    {
+      "id": "geo-sogo",
+      "subject": "social",
+      "name": "地理総合",
+      "units": [
+        {
+          "id": "geo-sogo.map",
+          "name": "地図や地理情報システムで捉える現代世界",
+          "aliases": [
+            "地理総合 > 地図と地理情報システム"
+          ]
+        },
+        {
+          "id": "geo-sogo.intl",
+          "name": "国際理解と国際協力"
+        },
+        {
+          "id": "geo-sogo.region",
+          "name": "持続可能な地域づくりと私たち"
+        }
+      ]
+    },
+    {
+      "id": "geo-tankyu",
+      "subject": "social",
+      "name": "地理探究",
+      "units": [
+        {
+          "id": "geo-tankyu.systematic",
+          "name": "現代世界の系統地理的考察"
+        },
+        {
+          "id": "geo-tankyu.regional",
+          "name": "現代世界の地誌的考察"
+        },
+        {
+          "id": "geo-tankyu.japan",
+          "name": "現代世界におけるこれからの日本の国土像"
+        }
+      ]
+    },
+    {
+      "id": "hist-sogo",
+      "subject": "social",
+      "name": "歴史総合",
+      "units": [
+        {
+          "id": "hist-sogo.door",
+          "name": "歴史の扉"
+        },
+        {
+          "id": "hist-sogo.modern",
+          "name": "近代化と私たち"
+        },
+        {
+          "id": "hist-sogo.mass",
+          "name": "国際秩序の変化や大衆化と私たち"
+        },
+        {
+          "id": "hist-sogo.global",
+          "name": "グローバル化と私たち"
+        }
+      ]
+    },
+    {
+      "id": "jhist",
+      "subject": "social",
+      "name": "日本史探究",
+      "units": [
+        {
+          "id": "jhist.ancient",
+          "name": "原始・古代",
+          "aliases": [
+            "日本史探究 > 古代"
+          ]
+        },
+        {
+          "id": "jhist.medieval",
+          "name": "中世"
+        },
+        {
+          "id": "jhist.early-modern",
+          "name": "近世"
+        },
+        {
+          "id": "jhist.modern",
+          "name": "近現代"
+        },
+        {
+          "id": "jhist.years",
+          "name": "年代整理（通史）",
+          "aliases": [
+            "日本史探究 > 年号"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whist",
+      "subject": "social",
+      "name": "世界史探究",
+      "units": [
+        {
+          "id": "whist.view",
+          "name": "世界史へのまなざし"
+        },
+        {
+          "id": "whist.formation",
+          "name": "諸地域の歴史的特質の形成"
+        },
+        {
+          "id": "whist.exchange",
+          "name": "諸地域の交流・再編"
+        },
+        {
+          "id": "whist.connection",
+          "name": "諸地域の結合・変容"
+        },
+        {
+          "id": "whist.global",
+          "name": "地球世界の課題"
+        }
+      ]
+    },
+    {
+      "id": "civ-kokyo",
+      "subject": "social",
+      "name": "公共",
+      "units": [
+        {
+          "id": "civ-kokyo.door",
+          "name": "公共の扉"
+        },
+        {
+          "id": "civ-kokyo.society",
+          "name": "自立した主体としてよりよい社会の形成に参画する私たち"
+        },
+        {
+          "id": "civ-kokyo.sustain",
+          "name": "持続可能な社会づくりの主体となる私たち"
+        }
+      ]
+    },
+    {
+      "id": "civ-rinri",
+      "subject": "social",
+      "name": "倫理",
+      "units": [
+        {
+          "id": "civ-rinri.self",
+          "name": "現代に生きる自己の課題と人間としての在り方生き方"
+        },
+        {
+          "id": "civ-rinri.issues",
+          "name": "現代の諸課題と倫理"
+        }
+      ]
+    },
+    {
+      "id": "civ-seikei",
+      "subject": "social",
+      "name": "政治・経済",
+      "units": [
+        {
+          "id": "civ-seikei.japan",
+          "name": "現代日本における政治・経済の諸課題",
+          "children": [
+            {
+              "id": "civ-seikei.politics",
+              "name": "民主政治と日本国憲法"
+            },
+            {
+              "id": "civ-seikei.economy",
+              "name": "経済のしくみ"
+            }
+          ]
+        },
+        {
+          "id": "civ-seikei.global",
+          "name": "グローバル化する国際社会の諸課題"
+        }
+      ]
+    },
+    {
+      "id": "info-1",
+      "subject": "info",
+      "name": "情報I",
+      "units": [
+        {
+          "id": "info-1.society",
+          "name": "情報社会の問題解決",
+          "children": [
+            {
+              "id": "info-1.law",
+              "name": "情報社会と法"
+            }
+          ]
+        },
+        {
+          "id": "info-1.design",
+          "name": "コミュニケーションと情報デザイン",
+          "children": [
+            {
+              "id": "info-1.digital",
+              "name": "情報のデジタル化"
+            },
+            {
+              "id": "info-1.infodesign",
+              "name": "情報デザイン"
+            }
+          ]
+        },
+        {
+          "id": "info-1.programming",
+          "name": "コンピュータとプログラミング",
+          "children": [
+            {
+              "id": "info-1.computer",
+              "name": "コンピュータの仕組み"
+            },
+            {
+              "id": "info-1.algorithm",
+              "name": "アルゴリズムとプログラミング"
+            },
+            {
+              "id": "info-1.python",
+              "name": "プログラミング（Python）"
+            },
+            {
+              "id": "info-1.model",
+              "name": "モデル化とシミュレーション"
+            }
+          ]
+        },
+        {
+          "id": "info-1.network",
+          "name": "情報通信ネットワークとデータの活用",
+          "children": [
+            {
+              "id": "info-1.security",
+              "name": "ネットワークと情報セキュリティ"
+            },
+            {
+              "id": "info-1.data",
+              "name": "データの活用"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "info-2",
+      "subject": "info",
+      "name": "情報II",
+      "units": [
+        {
+          "id": "info-2.society",
+          "name": "情報社会の進展と情報技術"
+        },
+        {
+          "id": "info-2.content",
+          "name": "コミュニケーションとコンテンツ"
+        },
+        {
+          "id": "info-2.datasci",
+          "name": "情報とデータサイエンス"
+        },
+        {
+          "id": "info-2.system",
+          "name": "情報システムとプログラミング"
+        },
+        {
+          "id": "info-2.inquiry",
+          "name": "情報と情報技術を活用した問題発見・解決の探究"
+        }
+      ]
+    },
+    {
+      "id": "cross-vocab",
+      "subject": "cross",
+      "name": "教科横断（語彙）",
+      "units": [
+        {
+          "id": "cross-vocab.study",
+          "name": "学習・探究の用語"
+        },
+        {
+          "id": "cross-vocab.connective",
+          "name": "論理をつなぐ言葉"
+        },
+        {
+          "id": "cross-vocab.loanword",
+          "name": "外来語・カタカナ語"
+        },
+        {
+          "id": "cross-vocab.unit-symbol",
+          "name": "単位と記号"
+        }
+      ]
+    },
+    {
+      "id": "cross-explain",
+      "subject": "cross",
+      "name": "教科横断（説明テンプレート）",
+      "units": [
+        {
+          "id": "cross-explain.define",
+          "name": "定義する"
+        },
+        {
+          "id": "cross-explain.compare",
+          "name": "比較する"
+        },
+        {
+          "id": "cross-explain.cause",
+          "name": "因果を説明する"
+        },
+        {
+          "id": "cross-explain.procedure",
+          "name": "手順を説明する"
+        },
+        {
+          "id": "cross-explain.evidence",
+          "name": "根拠を示す"
+        }
+      ]
+    }
+  ]
+}

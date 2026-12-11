@@ -43,6 +43,7 @@ export async function getWeaknessPlan(subject: SubjectCode | null): Promise<Weak
           "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, question_sets!inner(subject, is_official_test_pool)",
         )
         .eq("question_sets.is_official_test_pool", false)
+        .eq("status", "published")
         .limit(3000);
       if (subject) q = q.eq("question_sets.subject", subject);
       return q;

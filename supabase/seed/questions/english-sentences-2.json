@@ -2,6 +2,7 @@
   "key": "official-english-sentences-2",
   "subject": "english",
   "inputType": "english",
+  "kind": "sentence",
   "title": "英語 例文 2（文法別）",
   "description": "文法事項ごとの例文。単元で文法事項を選んで練習できます。",
   "questions": [
