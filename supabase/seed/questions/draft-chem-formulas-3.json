@@ -1,0 +1,21 @@
+{
+  "key": "draft-chem-formulas-3",
+  "subject": "science",
+  "inputType": "english",
+  "kind": "formula",
+  "title": "化学 化学式 有機化合物（AI 下書き）",
+  "description": "有機化合物の名前から化学式（示性式）を半角で打つ。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {"key": "ai/chem/organic-formula-01", "display": "CH3OH", "hint": "メタノール", "explanation": "最も簡単なアルコール。有毒。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-02", "display": "C2H5OH", "hint": "エタノール", "explanation": "酒類に含まれるアルコール。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-03", "display": "C6H6", "hint": "ベンゼン", "explanation": "芳香族炭化水素。正六角形の環をもつ。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-04", "display": "HCHO", "hint": "ホルムアルデヒド", "explanation": "最も簡単なアルデヒド。水溶液はホルマリン。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-05", "display": "C2H4", "hint": "エチレン", "explanation": "二重結合を1つもつ。ポリエチレンの原料。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-06", "display": "C2H2", "hint": "アセチレン", "explanation": "三重結合を1つもつ。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-07", "display": "C6H5OH", "hint": "フェノール", "explanation": "ベンゼン環にヒドロキシ基が結合した化合物。弱い酸性を示す。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-08", "display": "C6H12O6", "hint": "グルコース", "explanation": "ブドウ糖。単糖類の一つ。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-09", "display": "CH3COOC2H5", "hint": "酢酸エチル", "explanation": "酢酸とエタノールからできるエステル。", "unit": "chem.organic"},
+    {"key": "ai/chem/organic-formula-10", "display": "C3H8", "hint": "プロパン", "explanation": "アルカンの一つ。家庭用燃料に使われる。", "unit": "chem.organic"}
+  ]
+}
