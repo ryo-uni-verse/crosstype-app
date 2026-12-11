@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
+import { getContinueTarget } from "@/lib/data/curriculum-play";
 import { listRecentPlays } from "@/lib/data/play-history";
 import { getRetentionSummary } from "@/lib/data/retention";
 import { MODE_INFO } from "@/lib/game/modes";
@@ -15,12 +16,22 @@ export const metadata: Metadata = { title: "ホーム" };
 export default function HomePage() {
   return (
     <div className="space-y-8">
-      <Suspense fallback={<StatusSkeleton />}>
-        <Status />
+      <Suspense fallback={<Skeleton className="h-8 w-64" />}>
+        <Greeting />
       </Suspense>
 
-      <Suspense fallback={<Skeleton className="h-28 rounded-xl" />}>
-        <TodayReview />
+      {/* いちばん上に「今日の復習」と「続きから」 */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Suspense fallback={<Skeleton className="h-36 rounded-xl" />}>
+          <TodayReview />
+        </Suspense>
+        <Suspense fallback={<Skeleton className="h-36 rounded-xl" />}>
+          <ContinueCard />
+        </Suspense>
+      </div>
+
+      <Suspense fallback={<StatusSkeleton />}>
+        <Status />
       </Suspense>
 
       <section aria-labelledby="subjects-heading">
@@ -28,7 +39,7 @@ export default function HomePage() {
           教科をえらぶ
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          教科を選んで問題集とモードを決めます。苦手が気になるときは
+          教科を選んで、科目・単元とモードを決めます。苦手が気になるときは
           <Link href="/play/weakness" className="mx-1 font-semibold text-brand hover:underline">
             苦手克服モード
           </Link>
@@ -55,6 +66,55 @@ export default function HomePage() {
   );
 }
 
+async function Greeting() {
+  const user = await requireUser();
+  return <h1 className="text-2xl font-bold tracking-tight text-slate-900">こんにちは、{user.displayName} さん</h1>;
+}
+
+/** 続きから：前回の範囲か、最後にプレイした問題集 */
+async function ContinueCard() {
+  const target = await getContinueTarget();
+  const subject = target?.subject ? getSubject(target.subject) : null;
+  return (
+    <section
+      aria-labelledby="continue-heading"
+      className="flex h-full flex-col justify-between gap-4 rounded-xl border-2 border-indigo-200 bg-brand-soft p-5"
+    >
+      <div>
+        <h2 id="continue-heading" className="text-sm font-bold text-brand">
+          続きから
+        </h2>
+        {target ? (
+          <>
+            <p className={`mt-1 text-xs font-semibold ${subject?.textClass ?? "text-slate-500"}`}>
+              {subject?.name ?? "教科混合"}・{target.kind === "range" ? "前回の範囲" : "前回の問題集"}
+            </p>
+            <p className="mt-0.5 font-bold text-slate-900" data-testid="home-continue-label">
+              {target.label}
+            </p>
+          </>
+        ) : (
+          <p className="mt-1 text-slate-800">まだプレイしていません。教科と単元を選んで始めましょう。</p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={target?.href ?? "/play"}
+          className="rounded-lg bg-brand px-5 py-2.5 font-bold text-white hover:bg-brand-strong"
+          data-testid="home-continue"
+        >
+          {target ? "続きから練習" : "単元を選ぶ"}
+        </Link>
+        {target && (
+          <Link href="/play" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-brand hover:bg-indigo-100">
+            ほかの単元を選ぶ
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
 async function Status() {
   const user = await requireUser();
   const progress = levelProgress(user.xp);
@@ -62,9 +122,6 @@ async function Status() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        こんにちは、{user.displayName} さん
-      </h1>
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardTitle className="text-sm text-slate-500">レベル</CardTitle>
@@ -111,7 +168,7 @@ async function TodayReview() {
   return (
     <section
       aria-labelledby="review-heading"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-5"
+      className="flex h-full flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-5"
     >
       <div>
         <h2 id="review-heading" className="text-sm font-bold text-amber-900">
@@ -176,7 +233,6 @@ async function RecentPlays() {
 function StatusSkeleton() {
   return (
     <div className="space-y-4">
-      <Skeleton className="h-8 w-64" />
       <div className="grid gap-4 md:grid-cols-3">
         <Skeleton className="h-36 rounded-xl" />
         <Skeleton className="h-36 rounded-xl" />

@@ -98,6 +98,7 @@ export function GameResultView({
   }, [result, runSave]);
 
   if (!result) return null;
+  const terms = summarizeTerms(result.questionAttempts, session.questions, session.settings.format);
   const headline = HEADLINES[result.endReason];
   const mode = session.settings.mode;
 
@@ -120,15 +121,25 @@ export function GameResultView({
           </div>
           <ModeHighlight result={result} mode={mode} />
         </div>
-        <StatsGrid result={result} quiz={session.settings.format === "quiz"} saved={save.status === "saved" ? save.result : null} />
+        <ResultSummary result={result} terms={terms} save={save} />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button onClick={onRetry}>もう一度（スペースキー）</Button>
+          {onChangeMode && (
+            <Button variant="secondary" onClick={onChangeMode}>
+              モード・設定を変える
+            </Button>
+          )}
+        </div>
       </Card>
 
       <SavePanel save={save} onRetry={runSave} />
 
-      <TermReviewCard
-        terms={summarizeTerms(result.questionAttempts, session.questions, session.settings.format)}
-        srs={save.status === "saved" ? save.result.srs : null}
-      />
+      <TermReviewCard terms={terms} srs={save.status === "saved" ? save.result.srs : null} />
+
+      <Card>
+        <CardTitle className="text-sm">くわしい成績</CardTitle>
+        <StatsGrid result={result} quiz={session.settings.format === "quiz"} saved={save.status === "saved" ? save.result : null} />
+      </Card>
 
       <div className="grid gap-6 md:grid-cols-3">
         <SeriesCard series={result.timeSeriesWpm} />
@@ -152,17 +163,6 @@ export function GameResultView({
             .slice(0, 5)
             .map((k) => [k.key, `${k.avg} ms`])}
         />
-      </div>
-
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" onClick={onRetry}>
-          もう一度（スペースキー）
-        </Button>
-        {onChangeMode && (
-          <Button size="lg" variant="secondary" onClick={onChangeMode}>
-            モード・設定を変える
-          </Button>
-        )}
       </div>
 
       {showLevelUp && save.status === "saved" && (
@@ -190,6 +190,60 @@ function ModeHighlight({ result, mode }: { result: Result; mode: GameSession["se
       スコア <span className="font-mono text-3xl font-black text-slate-900">{result.score.toLocaleString("ja-JP")}</span>
     </p>
   );
+}
+
+/** 結果の要点（成績・つまずいた用語・次の復習）。くわしい分析はその下に並べる */
+function ResultSummary({ result, terms, save }: { result: Result; terms: TermReview[]; save: SaveState }) {
+  const eff = save.status === "saved" ? save.result.effective_wpm : effectiveWpm(result.metrics.wpm, result.metrics.accuracy);
+  const missed = terms.filter(needsReview);
+  const next = nextReview(save);
+  return (
+    <dl className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="result-summary">
+      <div className="rounded-lg bg-slate-50 px-3 py-2">
+        <dt className="text-xs text-slate-500">成績</dt>
+        <dd className="text-sm text-slate-700">
+          実効WPM <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">{eff.toFixed(1)}</span>
+          <span className="ml-2">正確率 {result.metrics.accuracy.toFixed(1)}%</span>
+        </dd>
+      </div>
+      <div className={cn("rounded-lg px-3 py-2", missed.length > 0 ? "bg-amber-50" : "bg-emerald-50")}>
+        <dt className="text-xs text-slate-500">つまずいた用語</dt>
+        <dd className="text-sm text-slate-700" data-testid="summary-missed">
+          {missed.length === 0 ? (
+            <span className="font-semibold text-success">なし</span>
+          ) : (
+            <>
+              <span className="font-mono text-xl font-bold text-amber-800 tabular-nums">{missed.length}</span> 語
+              <span className="ml-2 line-clamp-1 text-xs text-slate-600">
+                {missed
+                  .slice(0, 4)
+                  .map((t) => t.question.displayText.split("\n")[0])
+                  .join("・")}
+                {missed.length > 4 && " ほか"}
+              </span>
+            </>
+          )}
+        </dd>
+      </div>
+      <div className="rounded-lg bg-slate-50 px-3 py-2">
+        <dt className="text-xs text-slate-500">次の復習</dt>
+        <dd className="text-sm text-slate-700" data-testid="summary-next-review">
+          {next}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+function nextReview(save: SaveState): string {
+  if (save.status === "saving") return "記録を保存しています…";
+  if (save.status !== "saved") return "—";
+  const due = save.result.srs.map((s) => s.due_in).filter((d): d is number => d !== null);
+  if (due.length === 0) return "今回の用語は復習の対象ではありません";
+  const first = Math.max(0, Math.min(...due));
+  const count = due.filter((d) => Math.max(0, d) === first).length;
+  const when = first === 0 ? "今日" : first === 1 ? "明日" : `${first}日後`;
+  return `${when}・${count}語`;
 }
 
 function StatsGrid({ result, quiz, saved }: { result: Result; quiz: boolean; saved: SubmitResult | null }) {

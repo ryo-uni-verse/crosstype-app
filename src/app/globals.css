@@ -165,3 +165,8 @@ html[data-motion="reduce"] .animate-rise-in {
     animation-duration: 1ms;
   }
 }
+
+/* プレイ中はメニューを隠して、出題に集中できるようにする（PlayClient が <html data-playing> を付ける） */
+html[data-playing] .play-focus-hide {
+  display: none;
+}

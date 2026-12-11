@@ -1,13 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, cleanup, createUser, followGuide, login, RESULT } from "./support";
+import { admin, cleanup, createUser, followGuide, login, openPracticeSet, RESULT } from "./support";
 
 test.afterAll(() => cleanup());
 
 const nextKey = (page: Page) => page.locator("p:has-text('次のキー') kbd");
 
 async function startPractice(page: Page, title: RegExp, count: string) {
-  await page.goto("/play");
-  await page.getByRole("link", { name: title }).click();
+  await openPracticeSet(page, title);
   await page.getByRole("button", { name: /丁寧モード/ }).click();
   await page.getByRole("button", { name: "5", exact: true }).click();
   await page.getByRole("button", { name: count }).click();

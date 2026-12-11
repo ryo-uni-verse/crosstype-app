@@ -209,6 +209,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"practice_ranges": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string | null,"unit_ids": (string)[],"used_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name"?: string | null,"unit_ids": (string)[],"used_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string | null,"unit_ids"?: (string)[],"used_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "practice_ranges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"current_title": string | null,"display_name": string,"id": string,"last_played_on": string | null,"level": number,"login_id": string | null,"role": Database["public"]['Enums']["user_role"],"show_in_ranking": boolean,"streak_days": number,"updated_at": string,"xp": number
@@ -511,6 +531,11 @@ isOneToOne: false
               "attempts": number,"practiced_questions": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number,"wrong_attempts": number
             }[]
                            },
+"get_unit_progress":
+{ Args: { "p_course_ids"?: (string)[] }; Returns: {
+              "course_id": string,"due_today": number,"learning": number,"mastered": number,"total": number,"unit_id": string
+            }[]
+                           },
 "import_official_questions":
 { Args: { "p_course_id": string,"p_rows": Json,"p_suspend_missing"?: boolean }; Returns: Json
                            },
@@ -559,6 +584,9 @@ isOneToOne: false
                            },
 "my_student_ids":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"record_practice_range":
+{ Args: { "p_name"?: string,"p_unit_ids": (string)[] }; Returns: string
                            },
 "reset_display_name":
 { Args: { "p_user": string }; Returns: string

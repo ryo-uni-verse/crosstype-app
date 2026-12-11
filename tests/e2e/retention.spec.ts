@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildGraph, DEFAULT_PREFS } from "../../src/lib/typing";
-import { admin, cleanup, createUser, login } from "./support";
+import { admin, cleanup, createUser, login, openPracticeSet } from "./support";
 
 test.afterAll(() => cleanup());
 
@@ -32,8 +32,7 @@ test("記憶の定着: 単元で絞ってクイズ → 振り返り一覧・復�
   const keysByHint = new Map(qs!.map((q) => [q.prompt_hint!, buildGraph(q.reading_kana!, "romaji").preferredFrom(0, DEFAULT_PREFS)]));
 
   await login(page, s.email, s.password);
-  await page.goto("/play");
-  await page.getByRole("link", { name: /情報I 用語 2/ }).click();
+  await openPracticeSet(page, /情報I 用語 2/);
   await expect(page.getByTestId("unit-filter")).toBeVisible();
   await page.getByRole("link", { name: "モデル化とシミュレーション（4）" }).click();
   await expect(page).toHaveURL(/unit=/);

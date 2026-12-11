@@ -25,7 +25,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <UserMenu />
           </Suspense>
         </div>
-        <nav aria-label="メインメニュー" className="overflow-x-auto border-t border-slate-100 px-2 py-2 lg:hidden">
+        <nav aria-label="メインメニュー" className="play-focus-hide overflow-x-auto border-t border-slate-100 px-2 py-2 lg:hidden">
           <Suspense fallback={<NavList pathname={null} orientation="horizontal" />}>
             <SideNav orientation="horizontal" />
           </Suspense>
@@ -33,7 +33,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 sm:px-6">
-        <aside className="no-print hidden w-56 shrink-0 py-6 lg:block">
+        <aside className="no-print play-focus-hide hidden w-56 shrink-0 py-6 lg:block">
           <nav aria-label="メインメニュー" className="sticky top-22">
             <Suspense fallback={<NavList pathname={null} orientation="vertical" />}>
               <SideNav />
