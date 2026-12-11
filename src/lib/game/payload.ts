@@ -14,6 +14,8 @@ export const playPayloadSchema = z
     format: z.enum(["learning", "quiz"]),
     subject: subjectSchema.nullable(),
     question_set_id: z.guid().nullable(),
+    /** プレイ開始時にサーバーが発行した ID（start_play_session）。1 回の保存にだけ使える */
+    play_token: z.guid(),
     duration_sec: z.number().positive().max(7200),
     correct_keys: z.number().int().min(0),
     miss_count: z.number().int().min(0),
@@ -60,7 +62,13 @@ export function isSavable(result: GameResult): boolean {
 
 export function buildPayload(
   result: GameResult,
-  meta: { mode: PlayPayload["mode"]; format: PlayPayload["format"]; subject: PlayPayload["subject"]; questionSetId: string | null },
+  meta: {
+    mode: PlayPayload["mode"];
+    format: PlayPayload["format"];
+    subject: PlayPayload["subject"];
+    questionSetId: string | null;
+    playToken: string;
+  },
 ): PlayPayload {
   const m = result.metrics;
   return {
@@ -68,6 +76,7 @@ export function buildPayload(
     format: meta.format,
     subject: meta.subject,
     question_set_id: meta.questionSetId,
+    play_token: meta.playToken,
     duration_sec: Math.max(0.01, Math.round(m.elapsedMs / 10) / 100),
     correct_keys: m.correct,
     miss_count: m.misses,
@@ -83,7 +92,7 @@ export function buildPayload(
   };
 }
 
-/** submit_play_session の戻り値 */
+/** submit_practice_session（submit_play_session）の戻り値 */
 export const submitResultSchema = z.object({
   session_id: z.string(),
   wpm: z.coerce.number(),
@@ -99,6 +108,8 @@ export const submitResultSchema = z.object({
   achievements: z.array(
     z.object({ code: z.string(), name: z.string(), description: z.string(), is_title: z.boolean() }),
   ),
+  /** flagged = 実効WPM が人の上限を超えたため、確認が済むまでランキングに載らない */
+  ranking_status: z.enum(["ok", "flagged"]).default("ok"),
 });
 
 export type SubmitResult = z.infer<typeof submitResultSchema>;

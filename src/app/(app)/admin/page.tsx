@@ -29,6 +29,9 @@ const ACTION_LABEL: Record<string, string> = {
   set_role: "ロールの変更",
   invite_teacher: "教員アカウントの作成",
   reset_display_name: "ニックネームの初期化",
+  review_record: "ランキング記録の確認",
+  create_exam: "評価テスト実施回の作成",
+  delete_exam: "評価テスト実施回の削除",
 };
 
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {

@@ -7,7 +7,10 @@ import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { modeLabel } from "@/lib/analytics/export";
-import { getLeaderboard, listMyClasses, type RankingFilter } from "@/lib/data/ranking";
+import { ReviewButton } from "@/components/ranking/review-button";
+import { requireUser } from "@/lib/auth/dal";
+import { isStaff } from "@/lib/auth/roles";
+import { countFlaggedRecords, getLeaderboard, listMyClasses, type RankingFilter } from "@/lib/data/ranking";
 import { formatDateTimeJst } from "@/lib/evaluation/format";
 import { GAME_MODES, isGameMode, MODE_INFO } from "@/lib/game/modes";
 import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
@@ -73,8 +76,11 @@ function Chip({ active, href, children }: { active: boolean; href: string; child
 
 async function Ranking({ sp }: { sp: SP }) {
   const f = parse(sp);
-  const [rows, classes] = await Promise.all([getLeaderboard(f), listMyClasses()]);
+  const user = await requireUser();
+  const staff = isStaff(user.role);
+  const [rows, classes, flagged] = await Promise.all([getLeaderboard(f), listMyClasses(), staff ? countFlaggedRecords() : 0]);
   const me = rows.find((r) => r.is_me);
+  const reviewable = rows.some((r) => r.can_review);
 
   return (
     <div className="space-y-4">
@@ -111,6 +117,15 @@ async function Ranking({ sp }: { sp: SP }) {
         )}
       </Card>
 
+      {staff && (
+        <Alert tone={flagged > 0 ? "error" : "info"}>
+          {flagged > 0 ? `確認が必要な記録が ${flagged} 件あります（とても速い記録はランキングに載る前に確認します）。` : "確認が必要な記録はありません。"}
+          <Link href="/ranking/review" className="ml-2 font-semibold underline">
+            記録の確認へ
+          </Link>
+        </Alert>
+      )}
+
       {me && (
         <Alert tone="success" title={`あなたは ${me.rank} 位です`}>
           実効WPM {me.effective_wpm.toFixed(1)}（{modeLabel(me.mode)}・{formatDateTimeJst(me.achieved_at)}）
@@ -131,6 +146,7 @@ async function Ranking({ sp }: { sp: SP }) {
                   <th className="hidden px-2 py-2 text-right font-semibold sm:table-cell">WPM</th>
                   <th className="px-2 py-2 text-right font-semibold">正確率</th>
                   <th className="hidden px-4 py-2 font-semibold md:table-cell">記録</th>
+                  {reviewable && <th className="px-4 py-2 font-semibold">確認</th>}
                 </tr>
               </thead>
               <tbody>
@@ -157,6 +173,11 @@ async function Ranking({ sp }: { sp: SP }) {
                     <td className="hidden px-4 py-2 text-xs font-normal text-slate-500 md:table-cell">
                       {modeLabel(r.mode)}・{formatDateTimeJst(r.achieved_at)}
                     </td>
+                    {reviewable && (
+                      <td className="px-4 py-2">
+                        {r.can_review && <ReviewButton sessionId={r.session_id} name={r.display_name} to="excluded" label="除外" />}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

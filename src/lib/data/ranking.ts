@@ -47,3 +47,25 @@ export async function listMyClasses(): Promise<Array<{ id: string; name: string 
   if (error) throw new Error(`クラスの取得に失敗しました: ${error.message}`);
   return data.map((c) => ({ id: c.id, name: c.name }));
 }
+
+export type ReviewRow = Database["public"]["Functions"]["list_ranking_reviews"]["Returns"][number];
+
+/** 確認待ち（flagged）・除外済み（excluded）の記録。教員は自分のクラスの生徒、管理者は全員 */
+export async function listRankingReviews(status: "flagged" | "excluded"): Promise<ReviewRow[]> {
+  const user = await requireUser();
+  if (!isStaff(user.role)) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_ranking_reviews", { p_status: status, p_limit: 200 });
+  if (error) throw new Error(`記録の取得に失敗しました: ${error.message}`);
+  return data.map((r) => ({
+    ...r,
+    effective_wpm: Number(r.effective_wpm),
+    wpm: Number(r.wpm),
+    accuracy: Number(r.accuracy),
+    duration_sec: Number(r.duration_sec),
+  }));
+}
+
+export async function countFlaggedRecords(): Promise<number> {
+  return (await listRankingReviews("flagged")).length;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FLAG_LABEL, flagLabel } from "@/lib/evaluation/exams";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -21,7 +22,7 @@ const RANK_COLOR = {
   D: "text-slate-500",
 } as const;
 
-const EVENT_LABEL = { hidden: "タブ・画面を離れた", blur: "ウィンドウを離れた", return: "復帰" } as const;
+const EVENT_LABEL = { hidden: "タブ・画面を離れた", blur: "ウィンドウを離れた", return: "復帰", paste: "貼り付けを試みた" } as const;
 
 function download(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -116,6 +117,14 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
               <>
                 <dt className="text-slate-500">クラス</dt>
                 <dd>{student.classes.join(" / ")}</dd>
+              </>
+            )}
+            {attempt.exam && (
+              <>
+                <dt className="text-slate-500">実施回</dt>
+                <dd className="font-semibold" data-testid="exam-title">
+                  {attempt.exam.title}
+                </dd>
               </>
             )}
             <dt className="text-slate-500">受験日時</dt>
@@ -261,6 +270,16 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
 
         <section className="break-inside-avoid">
           <h2 className="text-sm font-bold text-slate-900">受験の記録</h2>
+          {!report.is_owner && attempt.flags.length > 0 && (
+            <div className="mt-1 flex flex-wrap items-center gap-1 text-xs" data-testid="report-flags">
+              <span className="text-slate-600">確認の印（自動の目安・減点なし）:</span>
+              {attempt.flags.map((f) => (
+                <span key={f} title={FLAG_LABEL[f]?.detail} className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">
+                  {flagLabel(f)}
+                </span>
+              ))}
+            </div>
+          )}
           {attempt.events.length === 0 ? (
             <p className="mt-1 text-xs text-slate-600">画面離脱はありませんでした（厳格モード・キーボードガイドなし）。</p>
           ) : (

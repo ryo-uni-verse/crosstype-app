@@ -464,3 +464,32 @@ RPG バトル（`rpg.ts`）:
 
 - GitHub Actions: 型チェック・lint・Vitest・ビルド／Supabase CLI で DB を立てて型の差分確認・Playwright e2e（`tests/e2e/`）。
 - e2e はテスト用アカウントを秘密鍵で作り、終わったら削除する。DB を共有するので直列実行。
+
+## 9. 評価の公正さ（Phase 6-B）
+
+### 9-1. 練習スコアの検証
+- `start_play_session()` がプレイ開始（`play_starts`）を記録して ID を返す。クライアントはゲーム開始と同時に取得し、保存時に `play_token` として送る。
+- `submit_practice_session(p)` が唯一の保存口。ID が本人のもので未使用か、`duration_sec ≦ now() - started_at + 5 秒` かを確かめてから `submit_play_session` を呼ぶ（`submit_play_session` は authenticated から直接実行できなくした）。
+- 3 時間より古い開始記録は次の開始時に片付ける。
+
+### 9-2. ランキングの確認
+- `play_sessions.ranking_status`: `ok` / `flagged`（実効WPM 150 超で自動）/ `excluded`（教員・管理者が除外）。ランキング（`get_leaderboard`）は `ok` だけを対象にする。
+- `set_ranking_status(session, 'ok'|'excluded', note)`: `can_manage_user(記録の持ち主)` が真のときだけ。操作は `audit_logs`（review_record）に残す。
+- `list_ranking_reviews('flagged'|'excluded')`: 自分が管理できる利用者の記録だけ。
+
+### 9-3. 評価テストの実施回
+- `evaluation_exams`: class_id・title・subject・time_limit_sec（60/180/300）・opens_at・closes_at（60 日以内）・max_attempts（1〜3）・score_policy（best/last）。RLS: 担任が作成・変更・削除、クラスの生徒は閲覧。
+- `start_exam_attempt(exam)`: クラスの生徒か・受験期間内か・始めた回数 < max_attempts か（advisory lock で同時開始も防ぐ）を確かめ、`start_evaluation_test` で出題して `exam_id` を付ける。
+- `get_exam_results(exam)`: 担任のみ。生徒ごとに評定に使う 1 件（best = 実効WPM 最高、last = 最後の提出）と、受験回数・印を返す。
+- 受験期間の入力は日本時間（datetime-local を +09:00 として解釈）。
+
+### 9-4. 不審な受験の印（`evaluation_attempts.flags`）
+| 印 | 条件 |
+|---|---|
+| leave | 画面離脱 3 回以上 |
+| paste | 貼り付けの試み（paste イベント・Ctrl/⌘+V を `log_evaluation_event('paste')` でサーバー時刻とともに記録。入力には使えない） |
+| mechanical | 1〜5000ms の打鍵間隔が 50 以上あり、変動係数（標準偏差 ÷ 平均）が 0.15 未満 |
+| synthetic | `isTrusted = false` のキー入力（入力には使わず数だけ送る） |
+| speed | 実効WPM 150 超 |
+
+- 印は提出時（`submit_evaluation_test`）に計算して保存する。減点はせず、成績一覧・レポート（担任が見るときだけ）に表示する。

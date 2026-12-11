@@ -13,6 +13,7 @@
 | 4 | 評価テスト・評価レポート・エクスポート（CSV / 印刷・PDF / PNG） | ✅ |
 | 5 | 分析ダッシュボード・ランキング・問題集管理 | ✅ |
 | 6-A | ログインID アカウント・一括発行・退会/削除・管理画面・監査ログ・CI / e2e | ✅ |
+| 6-B | 練習スコアの検証・ランキングの確認/除外・評定用の評価テスト（実施回）・不審な受験の印 | ✅ |
 
 ## セットアップ
 
@@ -21,7 +22,7 @@
 1. [Supabase](https://supabase.com) でプロジェクトを作成する（リージョンは **Tokyo (ap-northeast-1)** を推奨）。
 2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
    （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`
-   → `20261212000000_phase6a_admin_role.sql` → `20261212000100_phase6a_accounts.sql`）。
+   → `20261212000000_phase6a_admin_role.sql` → `20261212000100_phase6a_accounts.sql` → `20261213000000_phase6b_integrity.sql`）。
    `phase6a_admin_role.sql`（enum に `admin` を足すだけ）は**単独で実行**してから次のファイルを実行すること（同じ実行の中では新しい enum 値を使えないため）。
    Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`（ファイルごとに実行されるので順番どおりで問題ない）。
 3. **Authentication → Sign In / Providers** で **Allow new users to sign up を OFF** にする。
@@ -175,6 +176,18 @@ where id = (select id from auth.users where email = 'admin@example.com');
   最終的な認可は `src/lib/auth/dal.ts` と DB の RLS が担う。
 - `src/types/database.ts` は Supabase CLI で生成した型。migrations を変えたら `npx supabase start` → `npm run db:types` で作り直す
   （CI で生成結果との差分を確認している）。
+
+## 評価の公正さ（Phase 6-B）
+
+- **練習スコアの検証**: プレイを始めるとサーバーが開始時刻を記録し、保存時に「申告されたプレイ時間 ≦ サーバーで測った経過時間 + 5 秒」かを確かめる。
+  同じプレイを 2 回保存することはできない。毎秒 25 打鍵を超える記録は保存しない。
+- **ランキングの確認**: 実効WPM が 150 を超える記録は保存するが「要確認」となり、確認が済むまでランキングに載らない。
+  教員（自分のクラスの生徒）・管理者（全員）は「ランキング → 記録の確認」で載せる／除外する。ランキングの各行の「除外」からも除外できる（理由を残せる・操作記録に残る）。
+- **評定用の評価テスト（実施回）**: 教員がクラス画面で「実施回」（名前・教科・制限時間・受験期間・受験できる回数・評定に使う記録＝最高／最後）を作る。
+  生徒は「評価テスト」画面で実施回を選んで受験する（期間外・回数超過はサーバーが拒否。中断しても回数は戻らない）。
+  教員は「成績一覧」で生徒ごとの記録を確認し、CSV に書き出せる（本名は含めない）。自由に受ける評価テストは「練習」として残り、評定には使わない。
+- **不審な受験の印**（自動では減点しない・教員だけが見られる）: 画面離脱 3 回以上／貼り付けの試み／打鍵間隔が一定すぎる（変動係数 0.15 未満）／
+  スクリプトが作ったキー入力／実効WPM 150 超。
 
 ## テストと CI
 

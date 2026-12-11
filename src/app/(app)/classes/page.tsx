@@ -10,6 +10,7 @@ import { ClassOverviewTable } from "@/components/analytics/class-overview";
 import { getClassOverview } from "@/lib/data/class-overview";
 import { BulkDelete } from "@/components/classes/bulk-delete";
 import { IssuePanel } from "@/components/classes/issue-panel";
+import { ExamPanel } from "@/components/classes/exam-panel";
 import { isStaff } from "@/lib/auth/roles";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { deleteClass, removeMember } from "./actions";
@@ -92,6 +93,13 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
           <div className="mt-4 rounded-lg border border-slate-200 p-4">
             <p className="mb-3 text-sm font-semibold text-slate-700">生徒アカウントの発行</p>
             <IssuePanel classId={c.id} prefix={c.login_prefix} enabled={canAccount} />
+          </div>
+
+          <div className="mt-4 rounded-lg border border-slate-200 p-4">
+            <p className="mb-2 text-sm font-semibold text-slate-700">評価テストの実施回（評定用）</p>
+            <Suspense fallback={<Skeleton className="h-12" />}>
+              <ExamPanel classId={c.id} />
+            </Suspense>
           </div>
 
           <div className="mt-4 rounded-lg border border-slate-200">

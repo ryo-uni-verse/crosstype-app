@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
 import { listMyAttempts } from "@/lib/data/evaluation";
+import { listMyExams } from "@/lib/data/exams";
 import { subjectLabel } from "@/lib/evaluation/csv";
 import { formatDateTimeJst } from "@/lib/evaluation/format";
 
@@ -20,13 +21,21 @@ export default function Page() {
         description="授業・成績評価用のタイピングテストです。厳格モードで受験し、結果はレポートシートとして保存できます。"
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
-        <TestClient />
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+          <Setup />
+        </Suspense>
         <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
           <History />
         </Suspense>
       </div>
     </>
   );
+}
+
+async function Setup() {
+  await requireUser();
+  const exams = await listMyExams();
+  return <TestClient exams={exams} />;
 }
 
 const STATUS_LABEL = { submitted: "提出済み", abandoned: "中断", in_progress: "未提出" } as const;

@@ -56,8 +56,11 @@ export async function login(page: Page, identifier: string, password: string, ex
 
 /** 画面のガイド（次のキー）を読んで押し、結果画面が出るまで打つ */
 export const RESULT = /完走しました|途中で終了しました|ライフがなくなりました|タイムアップ/;
-/** 1 秒未満のプレイは保存されないので、人が打つくらいの間隔（既定 60ms）を空ける */
-export async function followGuide(page: Page, { delay = 60, maxKeys = 3000 } = {}) {
+/**
+ * 人が打つくらいの間隔（既定 110ms ≒ 実効WPM 100 前後）を空ける。
+ * 1 秒未満のプレイは保存されず、実効WPM 150 超は「要確認」になってランキングに載らないため。
+ */
+export async function followGuide(page: Page, { delay = 110, maxKeys = 3000 } = {}) {
   for (let i = 0; i < maxKeys; i++) {
     if (delay) await page.waitForTimeout(delay);
     if (await page.getByRole("heading", { name: RESULT }).isVisible()) return;

@@ -35,12 +35,15 @@ export function GameResultView({
   session,
   subject,
   questionSetId,
+  playToken,
   onRetry,
   onChangeMode,
 }: {
   session: GameSession;
   subject: SubjectCode | null;
   questionSetId: string | null;
+  /** プレイ開始時にサーバーが発行した保存用の ID */
+  playToken: Promise<string | null>;
   onRetry: () => void;
   onChangeMode?: () => void;
 }) {
@@ -54,11 +57,17 @@ export function GameResultView({
   const runSave = useCallback(async () => {
     if (!result) return;
     setSave({ status: "saving" });
+    const token = await playToken;
+    if (!token) {
+      setSave({ status: "error", message: "プレイの開始をサーバーに記録できなかったため、保存できません。通信状態を確認してください。" });
+      return;
+    }
     const payload = buildPayload(result, {
       mode: session.settings.mode,
       format: session.settings.format,
       subject,
       questionSetId,
+      playToken: token,
     });
     const res = await submitPlay(payload).catch(() => null);
     if (!res) {
@@ -77,7 +86,7 @@ export function GameResultView({
     } else if (res.result.achievements.length > 0) {
       sfx.play("achievement");
     }
-  }, [result, session, subject, questionSetId]);
+  }, [result, session, subject, questionSetId, playToken]);
 
   useEffect(() => {
     // 開発時の StrictMode で effect が 2 回走っても、保存は 1 回だけにする
@@ -231,6 +240,11 @@ function SavePanel({ save, onRetry }: { save: SaveState; onRetry: () => void }) 
   const progress = levelProgress(r.xp_total);
   return (
     <Card>
+      {r.ranking_status === "flagged" && (
+        <div className="mb-4" data-testid="ranking-flagged">
+          <Alert>とても速い記録のため、先生の確認が済むまでランキングには載りません。</Alert>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-slate-500">獲得 XP</p>

@@ -5,7 +5,7 @@ const subjectSchema = z.enum(["japanese", "math", "english", "science", "social"
 const num = z.coerce.number();
 
 export const evaluationEventSchema = z.object({
-  kind: z.enum(["hidden", "blur", "return"]),
+  kind: z.enum(["hidden", "blur", "return", "paste"]),
   at: z.string(),
   elapsed_ms: num,
   away_ms: num.optional(),
@@ -22,6 +22,10 @@ export const evaluationReportSchema = z.object({
     question_count: num,
     leave_count: num,
     events: z.array(evaluationEventSchema),
+    paste_count: num.default(0),
+    interval_cv: num.nullable().default(null),
+    flags: z.array(z.string()).default([]),
+    exam: z.object({ id: z.string(), title: z.string(), class_name: z.string() }).nullable().default(null),
   }),
   student: z.object({
     id: z.string(),
