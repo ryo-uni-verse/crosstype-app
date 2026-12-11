@@ -5,6 +5,7 @@ import type { GameMode } from "@/lib/game/modes";
 import type { SubjectCode } from "@/lib/subjects";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
+import { isStaff } from "@/lib/auth/roles";
 
 export type LeaderboardRow = Database["public"]["Functions"]["get_leaderboard"]["Returns"][number];
 
@@ -40,7 +41,7 @@ export async function listMyClasses(): Promise<Array<{ id: string; name: string 
   const user = await requireUser();
   const supabase = await createClient();
   const { data, error } =
-    user.role === "teacher"
+    isStaff(user.role)
       ? await supabase.from("classes").select("id, name").eq("teacher_id", user.id).order("name")
       : await supabase.from("classes").select("id, name, class_members!inner(user_id)").eq("class_members.user_id", user.id).order("name");
   if (error) throw new Error(`クラスの取得に失敗しました: ${error.message}`);

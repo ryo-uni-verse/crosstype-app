@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
+import { ROLE_LABEL } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { levelProgress } from "@/lib/game/level";
 
@@ -21,8 +22,10 @@ export async function UserMenu() {
     <div className="flex items-center gap-3 sm:gap-4">
       <div className="hidden text-right sm:block">
         <p className="flex items-center justify-end gap-2 text-sm font-semibold text-slate-900">
-          {user.role === "teacher" && (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">教員</span>
+          {user.role !== "student" && (
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">
+              {ROLE_LABEL[user.role]}
+            </span>
           )}
           {user.displayName}
         </p>
@@ -43,6 +46,11 @@ export async function UserMenu() {
           </div>
         </div>
       </div>
+      {user.role === "admin" && (
+        <Link href="/admin" className={buttonClass("secondary", "sm")}>
+          管理
+        </Link>
+      )}
       <form action={logout}>
         <Button type="submit" variant="secondary" size="sm">
           ログアウト

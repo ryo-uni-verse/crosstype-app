@@ -20,14 +20,16 @@ export const displayNameSchema = z
   .max(30, "表示名は30文字以内にしてください");
 
 export const loginSchema = z.object({
-  email,
+  /** ログインID（生徒）またはメールアドレス（教員・管理者） */
+  identifier: z.string().trim().min(1, "ログインIDまたはメールアドレスを入力してください").max(254, "長すぎます"),
   password: z.string().min(1, "パスワードを入力してください"),
 });
 
-export const signupSchema = z
+export const forgotPasswordSchema = z.object({ email });
+
+/** 新しいパスワード（英字と数字を両方含む 8 文字以上） */
+export const newPasswordSchema = z
   .object({
-    displayName: displayNameSchema,
-    email,
     password: password.refine(
       (v) => /[A-Za-z]/.test(v) && /[0-9]/.test(v),
       "パスワードには英字と数字を両方含めてください",

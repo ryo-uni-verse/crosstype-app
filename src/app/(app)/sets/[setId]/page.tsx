@@ -6,6 +6,7 @@ import { SetEditor } from "@/components/sets/set-editor";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
 import { getEditableSet } from "@/lib/data/my-sets";
+import { isStaff } from "@/lib/auth/roles";
 
 export const metadata: Metadata = { title: "問題集の編集" };
 
@@ -27,5 +28,5 @@ export default function Page({ params }: PageProps<"/sets/[setId]">) {
 async function Editor({ setId }: { setId: string }) {
   const [user, set] = await Promise.all([requireUser(), getEditableSet(setId)]);
   if (!set) notFound();
-  return <SetEditor set={set} isTeacher={user.role === "teacher"} />;
+  return <SetEditor set={set} isTeacher={isStaff(user.role)} />;
 }

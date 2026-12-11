@@ -6,7 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
 import { listMyAchievements, type AchievementItem } from "@/lib/data/achievements";
 import { levelProgress } from "@/lib/game/level";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
+import { ROLE_LABEL, isStaff } from "@/lib/auth/roles";
 import { ProfileForm } from "./profile-form";
+import { WithdrawForm } from "./withdraw-form";
 import { TitleForm } from "./title-form";
 
 export const metadata: Metadata = { title: "プロフィール" };
@@ -40,15 +44,19 @@ async function ProfileContent() {
         <Card>
           <CardTitle>アカウント情報</CardTitle>
           <dl className="mt-4 space-y-3 text-sm">
-            <Row label="メールアドレス" value={user.email ?? "—"} />
-            <Row label="種別" value={user.role === "teacher" ? "教員" : "生徒"} />
+            {user.loginId ? (
+              <Row label="ログインID" value={user.loginId} />
+            ) : (
+              <Row label="メールアドレス" value={user.email ?? "—"} />
+            )}
+            <Row label="種別" value={ROLE_LABEL[user.role]} />
             <Row label="レベル" value={`Lv.${level}（${user.xp.toLocaleString("ja-JP")} XP）`} />
             <Row label="連続学習日数" value={`${user.streakDays} 日`} />
             <Row label="称号" value={user.currentTitleName ?? "なし"} />
           </dl>
-          {user.role === "student" && (
-            <p className="mt-5 text-xs text-slate-500">教員アカウントへの変更は、管理者に依頼してください。</p>
-          )}
+          <Link href="/account/password" className={buttonClass("secondary", "sm") + " mt-5"}>
+            パスワードを変更する
+          </Link>
         </Card>
       </div>
 
@@ -60,6 +68,17 @@ async function ProfileContent() {
       </Card>
 
       <AchievementList items={achievements} />
+
+      <Card className="border-red-200">
+        <CardTitle className="text-danger">アカウントの削除（退会）</CardTitle>
+        <p className="mt-1 text-sm text-slate-600">
+          アカウントと、プレイ記録・評価テストの結果・実績などの学習データをすべて削除します。元に戻せません。
+          {isStaff(user.role) && " 担任しているクラスも削除されます（生徒のアカウントと記録は残ります）。"}
+        </p>
+        <div className="mt-4">
+          <WithdrawForm />
+        </div>
+      </Card>
     </div>
   );
 }

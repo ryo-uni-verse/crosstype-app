@@ -12,26 +12,33 @@
 | 3 | 5 つのプレイモード・ゲーミフィケーション | ✅ |
 | 4 | 評価テスト・評価レポート・エクスポート（CSV / 印刷・PDF / PNG） | ✅ |
 | 5 | 分析ダッシュボード・ランキング・問題集管理 | ✅ |
+| 6-A | ログインID アカウント・一括発行・退会/削除・管理画面・監査ログ・CI / e2e | ✅ |
 
 ## セットアップ
 
 ### 1. Supabase プロジェクト
 
-1. [Supabase](https://supabase.com) でプロジェクトを作成する。
+1. [Supabase](https://supabase.com) でプロジェクトを作成する（リージョンは **Tokyo (ap-northeast-1)** を推奨）。
 2. **SQL Editor** で `supabase/migrations/` の SQL をファイル名の順に実行する
-   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`）。
-   Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`。
-3. **Authentication → URL Configuration**
+   （`20261208000000_init_schema.sql` → `20261209000000_phase3_gamification.sql` → `20261210000000_phase4_evaluation.sql` → `20261211000000_phase5_analytics.sql`
+   → `20261212000000_phase6a_admin_role.sql` → `20261212000100_phase6a_accounts.sql`）。
+   `phase6a_admin_role.sql`（enum に `admin` を足すだけ）は**単独で実行**してから次のファイルを実行すること（同じ実行の中では新しい enum 値を使えないため）。
+   Supabase CLI を使う場合は `npx supabase link --project-ref <ref>` → `npx supabase db push`（ファイルごとに実行されるので順番どおりで問題ない）。
+3. **Authentication → Sign In / Providers** で **Allow new users to sign up を OFF** にする。
+   生徒のアカウントは教員が「クラス」画面で発行し、教員アカウントは管理者が「管理」画面で作成する（自己登録はない）。
+4. **Authentication → URL Configuration**
    - Site URL: `http://localhost:3000`（本番では公開 URL）
    - Redirect URLs: `http://localhost:3000/auth/callback`（本番 URL 分も追加）
-4. （推奨）**Authentication → Email Templates → Confirm signup** のリンクを token_hash 形式にすると、
-   登録したのと別の端末でメールを開いても確認できる:
+5. （推奨）**Authentication → Email Templates → Reset Password** のリンクを token_hash 形式にすると、
+   申請したのと別の端末でメールを開いても再設定できる（メールを使うのは教員・管理者のパスワード再設定だけ）:
    ```
-   {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/home
+   {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/account/password
    ```
-   既定テンプレート（PKCE の `?code=`）のままでも動作する（その場合は登録したブラウザで開く必要がある）。
+   既定テンプレート（PKCE の `?code=`）のままでも動作する（その場合は申請したブラウザで開く必要がある）。
+   Supabase の標準メールは送信数が少なく制限されている。教員が多い場合は **Authentication → SMTP Settings** で
+   学校や SendGrid などの SMTP を設定する（任意。生徒にはメールを一切送らないので、生徒数には関係しない）。
 
-5. 初期問題データ（6 教科・練習用 10 問題集 212 問＋評価テスト用プール 6 教科 122 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
+6. 初期問題データ（6 教科・練習用 10 問題集 212 問＋評価テスト用プール 6 教科 122 問）を **SQL Editor** で `supabase/seed.sql` を実行して投入する。
    何度実行しても同じ内容になる（問題集は upsert、問題は入れ直し）。
 
 ### 2. 環境変数
@@ -41,6 +48,9 @@ cp .env.example .env.local
 ```
 
 `.env.local` に、Supabase の **Project Settings → API** にある Project URL と Publishable key（旧 anon key でも可）を設定する。
+さらに **Project Settings → API Keys** の Secret key（旧 service_role key でも可）を `SUPABASE_SECRET_KEY` に設定する。
+これはサーバーだけで使う鍵で、生徒アカウントの発行・パスワード再発行・削除・退会に必要。
+**`NEXT_PUBLIC_` を付けない**こと、Git に入れないこと（Vercel では Environment Variables に登録する）。
 
 ### 3. 起動
 
@@ -54,18 +64,33 @@ npm run dev
 
 http://localhost:3000 を開く。
 
-## 教員アカウントの付与
+## アカウントと個人情報の扱い（Phase 6-A）
 
-新規登録したユーザーは必ず `student` になる。教員にするには、管理者が SQL Editor で次を実行する:
+- **生徒**: 教員が発行する**ログインID**（例 `26-1a-07` ＝ 年度-クラス-出席番号）と仮パスワードでログインする。
+  メールアドレスは登録しない。内部では `26-1a-07@students.invalid`（`.invalid` は実在しないドメイン）として
+  Supabase Auth に保存し、画面には出さない。初回ログインでパスワードとニックネームを決める。
+  ランキングなどに出るのはニックネームだけで、ログインIDを含む名前・数字だけの名前は使えない。
+- **パスワードを忘れたとき**: 生徒は先生に再発行を依頼する（クラス画面の「操作 ▾ → 仮パスワードを再発行」）。
+  教員・管理者はログイン画面の「パスワードを忘れた」からメールで再設定する。
+- **削除**: 生徒・教員は「プロフィール → アカウントの削除」で退会できる。教員は自分のクラスの生徒を削除でき、
+  年度末には「年度末の一括削除」でクラスと生徒のアカウントをまとめて削除できる（ほかのクラスにもいる生徒は外すだけ）。
+- **監査ログ**: 発行・再発行・削除・退会・ロール変更は `audit_logs` に記録され、管理画面で確認できる。
+
+### 最初の管理者
+
+最初の 1 人だけは、Supabase の **Authentication → Users → Add user** でメールアドレスとパスワードを指定して作成し、
+SQL Editor で管理者にする:
 
 ```sql
 update public.profiles
-set role = 'teacher'
-where id = (select id from auth.users where email = 'teacher@example.com');
+set role = 'admin'
+where id = (select id from auth.users where email = 'admin@example.com');
 ```
 
-教員は「クラス」画面で複数のクラスを作成でき、生徒は参加コードでクラスに参加する。
-教員が閲覧できるのは、自分のクラスに参加している生徒のデータだけ（RLS で強制）。
+以降は管理者が「管理」画面から教員・管理者のアカウントを作成できる（仮パスワードを画面に表示する。
+メールは送らない。本人は初回ログインでパスワードを変更する）。管理者は教員の機能に加えて、
+全利用者の一覧・ロール変更・削除・公式問題集の編集・操作記録の閲覧ができる。
+生徒の学習データを見られるのは、管理者でも自分が担任するクラスの生徒だけ。
 
 ## スクリプト
 
@@ -76,6 +101,8 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 | `npm run typecheck` | ルート型の生成と TypeScript の型検査 |
 | `npm run lint` | ESLint |
 | `npm test` | 単体テスト（Vitest） |
+| `npm run test:e2e` | e2e テスト（Playwright）。下の「テストと CI」を参照 |
+| `npm run db:types` | ローカルの Supabase（`npx supabase start`）から `src/types/database.ts` を生成 |
 | `npm run seed:build` | `supabase/seed/questions/*.json` から `supabase/seed.sql` を再生成 |
 
 ## 問題データの追加・修正
@@ -146,5 +173,26 @@ where id = (select id from auth.users where email = 'teacher@example.com');
   セッション（Cookie）を読む部分は必ず `<Suspense>` の内側に置く（外に置くとビルドエラーになる）。
 - `src/proxy.ts`（旧 middleware）がトークンの更新と未ログイン時のリダイレクトを行う。
   最終的な認可は `src/lib/auth/dal.ts` と DB の RLS が担う。
-- `src/types/database.ts` はスキーマに合わせた手書きの型。プロジェクトに接続できる環境では
-  `npx supabase gen types typescript --project-id <ref> --schema public > src/types/database.ts` で再生成できる。
+- `src/types/database.ts` は Supabase CLI で生成した型。migrations を変えたら `npx supabase start` → `npm run db:types` で作り直す
+  （CI で生成結果との差分を確認している）。
+
+## テストと CI
+
+- `.github/workflows/ci.yml`: push / PR ごとに
+  1. 型チェック・lint・単体テスト・ビルド
+  2. Supabase CLI でテスト用の DB を起動（migrations と seed.sql を適用）→ DB の型の差分確認 → Playwright の e2e テスト
+- ローカルで e2e を実行する（Docker が必要）:
+  ```bash
+  npx supabase start
+  ```
+  `npx supabase status -o env` の `API_URL` / `ANON_KEY` を `.env.local` に、`SERVICE_ROLE_KEY` を `SUPABASE_SECRET_KEY` に設定してから
+  ```bash
+  npm run build && npm run test:e2e
+  ```
+  e2e はテスト用のアカウントを作って最後に削除する。本番のプロジェクトには向けないこと。
+
+## 本番公開（Vercel + Supabase）
+
+1. Vercel でこのリポジトリをインポートし、環境変数 `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` /
+   `NEXT_PUBLIC_SITE_URL`（公開 URL）/ `SUPABASE_SECRET_KEY` を登録する（Function Region は Tokyo `hnd1` 推奨）。
+2. Supabase の Site URL と Redirect URLs に公開 URL（`https://<domain>/auth/callback`）を追加する。

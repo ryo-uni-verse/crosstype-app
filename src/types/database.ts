@@ -1,424 +1,492 @@
-/**
- * Supabase のデータベース型。
- * supabase/migrations/20261208000000_init_schema.sql と一致させること。
- * Supabase プロジェクト作成後は次のコマンドで再生成して置き換えられる:
- *   npx supabase gen types typescript --project-id <ref> --schema public > src/types/database.ts
- */
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
-
-type UserRole = "student" | "teacher";
-type SubjectCode = "japanese" | "math" | "english" | "science" | "social" | "info";
-type InputType = "romaji" | "english" | "code";
-type PlayMode = "score_attack" | "precision" | "rpg_battle" | "endless" | "weakness" | "evaluation";
-type PlayFormat = "learning" | "quiz";
-type EvalRank = "S" | "A" | "B" | "C" | "D";
-type AttemptStatus = "in_progress" | "submitted" | "abandoned";
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  __InternalSupabase: {
-    PostgrestVersion: "13";
-  };
-  public: {
-    Tables: {
-      profiles: {
-        Row: {
-          id: string;
-          display_name: string;
-          role: UserRole;
-          level: number;
-          xp: number;
-          current_title: string | null;
-          streak_days: number;
-          last_played_on: string | null;
-          show_in_ranking: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: never;
-        // クライアントが更新できるのは列 GRANT で許可した 3 列のみ
-        Update: {
-          display_name?: string;
-          current_title?: string | null;
-          show_in_ranking?: boolean;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "profiles_current_title_fkey";
-            columns: ["current_title"];
-            isOneToOne: false;
-            referencedRelation: "achievements";
-            referencedColumns: ["code"];
-          },
-        ];
-      };
-      classes: {
-        Row: {
-          id: string;
-          name: string;
-          teacher_id: string;
-          join_code: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          teacher_id: string;
-          join_code?: string;
-          created_at?: string;
-        };
-        Update: {
-          name?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "classes_teacher_id_fkey";
-            columns: ["teacher_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      class_members: {
-        Row: {
-          class_id: string;
-          user_id: string;
-          joined_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [
-          {
-            foreignKeyName: "class_members_class_id_fkey";
-            columns: ["class_id"];
-            isOneToOne: false;
-            referencedRelation: "classes";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "class_members_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      achievements: {
-        Row: {
-          code: string;
-          name: string;
-          description: string;
-          category: string;
-          is_title: boolean;
-          sort_order: number;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      user_achievements: {
-        Row: {
-          user_id: string;
-          achievement_code: string;
-          earned_at: string;
-          play_session_id: string | null;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [
-          {
-            foreignKeyName: "user_achievements_achievement_code_fkey";
-            columns: ["achievement_code"];
-            isOneToOne: false;
-            referencedRelation: "achievements";
-            referencedColumns: ["code"];
-          },
-        ];
-      };
-      question_sets: {
-        Row: {
-          id: string;
-          subject: SubjectCode;
-          title: string;
-          description: string;
-          is_public: boolean;
-          is_official_test_pool: boolean;
-          created_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          subject: SubjectCode;
-          title: string;
-          description?: string;
-          is_public?: boolean;
-          is_official_test_pool?: boolean;
-          created_by: string;
-        };
-        Update: {
-          subject?: SubjectCode;
-          title?: string;
-          description?: string;
-          is_public?: boolean;
-          is_official_test_pool?: boolean;
-        };
-        Relationships: [];
-      };
-      questions: {
-        Row: {
-          id: string;
-          set_id: string;
-          display_text: string;
-          reading_kana: string | null;
-          prompt_hint: string | null;
-          explanation: string | null;
-          input_type: InputType;
-          difficulty: number;
-          sort_order: number;
-          target_length: number;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          set_id: string;
-          display_text: string;
-          reading_kana?: string | null;
-          prompt_hint?: string | null;
-          explanation?: string | null;
-          input_type: InputType;
-          difficulty?: number;
-          sort_order?: number;
-        };
-        Update: {
-          display_text?: string;
-          reading_kana?: string | null;
-          prompt_hint?: string | null;
-          explanation?: string | null;
-          input_type?: InputType;
-          difficulty?: number;
-          sort_order?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "questions_set_id_fkey";
-            columns: ["set_id"];
-            isOneToOne: false;
-            referencedRelation: "question_sets";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      evaluation_attempts: {
-        Row: {
-          id: string;
-          user_id: string;
-          subject: SubjectCode | null;
-          question_ids: string[];
-          time_limit_sec: number;
-          status: AttemptStatus;
-          started_at: string;
-          submitted_at: string | null;
-          play_session_id: string | null;
-          events: Json;
-          leave_count: number;
-          question_results: Json;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [
-          {
-            foreignKeyName: "evaluation_attempts_play_session_fkey";
-            columns: ["play_session_id"];
-            isOneToOne: true;
-            referencedRelation: "play_sessions";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      play_sessions: {
-        Row: {
-          id: string;
-          user_id: string;
-          mode: PlayMode;
-          format: PlayFormat;
-          subject: SubjectCode | null;
-          question_set_id: string | null;
-          duration_sec: number;
-          correct_keys: number;
-          miss_count: number;
-          max_combo: number;
-          questions_answered: number;
-          first_try_correct: number;
-          no_miss_questions: number;
-          score: number;
-          cleared: boolean;
-          time_series_wpm: Json;
-          tab_blur_count: number;
-          wpm: number;
-          accuracy: number;
-          effective_wpm: number;
-          xp_gained: number;
-          is_evaluation_test: boolean;
-          eval_rank: EvalRank | null;
-          evaluation_attempt_id: string | null;
-          created_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      user_key_stats: {
-        Row: {
-          user_id: string;
-          key_char: string;
-          hit_count: number;
-          miss_count: number;
-          latency_samples: number;
-          total_latency_ms: number;
-          avg_latency_ms: number | null;
-          updated_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      user_question_stats: {
-        Row: {
-          user_id: string;
-          question_id: string;
-          attempts: number;
-          miss_count: number;
-          wrong_attempts: number;
-          quiz_attempts: number;
-          quiz_first_try: number;
-          last_played_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [
-          {
-            foreignKeyName: "user_question_stats_question_id_fkey";
-            columns: ["question_id"];
-            isOneToOne: false;
-            referencedRelation: "questions";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-    };
-    Views: { [_ in never]: never };
-    Functions: {
-      join_class: {
-        Args: { p_join_code: string };
-        Returns: string;
-      };
-      submit_play_session: {
-        Args: { p: Json };
-        Returns: Json;
-      };
-      submit_evaluation_test: {
-        Args: { p: Json };
-        Returns: Json;
-      };
-      log_evaluation_event: {
-        Args: { p_attempt_id: string; p_kind: string; p_away_ms?: number };
-        Returns: number;
-      };
-      get_evaluation_report: {
-        Args: { p_attempt_id: string };
-        Returns: Json;
-      };
-      start_evaluation_test: {
-        Args: { p_subject?: SubjectCode; p_time_limit_sec?: number; p_target_chars?: number };
-        Returns: Json;
-      };
-      get_leaderboard: {
-        Args: { p_mode?: PlayMode; p_subject?: SubjectCode; p_period?: string; p_limit?: number; p_class_id?: string };
-        Returns: {
-          rank: number;
-          is_me: boolean;
-          display_name: string;
-          level: number;
-          current_title: string | null;
-          effective_wpm: number;
-          wpm: number;
-          accuracy: number;
-          mode: PlayMode;
-          achieved_at: string;
-        }[];
-      };
-      get_daily_progress: {
-        Args: { p_user_id?: string; p_days?: number };
-        Returns: {
-          day: string;
-          plays: number;
-          correct_keys: number;
-          misses: number;
-          duration_sec: number;
-          best_effective_wpm: number | null;
-        }[];
-      };
-      get_subject_mastery: {
-        Args: { p_user_id?: string };
-        Returns: {
-          subject: SubjectCode;
-          total_questions: number;
-          practiced_questions: number;
-          attempts: number;
-          wrong_attempts: number;
-        }[];
-      };
-      get_class_overview: {
-        Args: { p_class_id: string };
-        Returns: {
-          user_id: string;
-          display_name: string;
-          level: number;
-          xp: number;
-          streak_days: number;
-          joined_at: string;
-          last_played_at: string | null;
-          plays_7d: number;
-          keys_7d: number;
-          best_effective_wpm: number | null;
-          recent_accuracy: number | null;
-          eval_attempt_id: string | null;
-          eval_status: AttemptStatus | null;
-          eval_rank: EvalRank | null;
-          eval_effective_wpm: number | null;
-          eval_started_at: string | null;
-          eval_leave_count: number | null;
-        }[];
-      };
-      save_question_set: {
-        Args: { p_set_id: string; p_questions: Json };
-        Returns: number;
-      };
-      compute_effective_wpm: { Args: { p_wpm: number; p_accuracy: number }; Returns: number };
-      compute_eval_rank: { Args: { p_effective_wpm: number; p_accuracy: number }; Returns: EvalRank };
-      level_for_xp: { Args: { p_xp: number }; Returns: number };
-      is_teacher: { Args: Record<PropertyKey, never>; Returns: boolean };
-      is_teacher_of: { Args: { student: string }; Returns: boolean };
-      is_class_member: { Args: { cid: string }; Returns: boolean };
-      is_class_teacher: { Args: { cid: string }; Returns: boolean };
-    };
-    Enums: {
-      user_role: UserRole;
-      subject_code: SubjectCode;
-      input_type: InputType;
-      play_mode: PlayMode;
-      play_format: PlayFormat;
-      eval_rank: EvalRank;
-      attempt_status: AttemptStatus;
-    };
-    CompositeTypes: { [_ in never]: never };
-  };
-};
+  
+  "public": {
+          Tables: {
+            "achievements": {
+                  Row: {
+                    "category": string,"code": string,"description": string,"is_title": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"code": string,"description": string,"is_title"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "category"?: string,"code"?: string,"description"?: string,"is_title"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"actor_label": string,"created_at": string,"detail": NonNullable<Json>,"id": number,"target_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"actor_label": string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"target_count"?: number
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"actor_label"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"target_count"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"class_members": {
+                  Row: {
+                    "class_id": string,"joined_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id": string,"joined_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "class_id"?: string,"joined_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_members_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "created_at": string,"id": string,"join_code": string,"login_prefix": string | null,"name": string,"teacher_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name": string,"teacher_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name"?: string,"teacher_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classes_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"evaluation_attempts": {
+                  Row: {
+                    "events": NonNullable<Json>,"id": string,"leave_count": number,"play_session_id": string | null,"question_ids": (string)[],"question_results": NonNullable<Json>,"started_at": string,"status": Database["public"]['Enums']["attempt_status"],"subject": Database["public"]['Enums']["subject_code"] | null,"submitted_at": string | null,"time_limit_sec": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "events"?: NonNullable<Json>,"id"?: string,"leave_count"?: number,"play_session_id"?: string | null,"question_ids": (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"time_limit_sec": number,"user_id": string
+                  }
+                  Update: {
+                    "events"?: NonNullable<Json>,"id"?: string,"leave_count"?: number,"play_session_id"?: string | null,"question_ids"?: (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"time_limit_sec"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evaluation_attempts_play_session_fkey"
+      columns: ["play_session_id"]
+isOneToOne: false
+      referencedRelation: "play_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evaluation_attempts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"play_sessions": {
+                  Row: {
+                    "accuracy": number,"cleared": boolean,"correct_keys": number,"created_at": string,"duration_sec": number,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id": string | null,"first_try_correct": number,"format": Database["public"]['Enums']["play_format"],"id": string,"is_evaluation_test": boolean,"max_combo": number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions": number,"question_set_id": string | null,"questions_answered": number,"score": number,"subject": Database["public"]['Enums']["subject_code"] | null,"tab_blur_count": number,"time_series_wpm": NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy": number,"cleared"?: boolean,"correct_keys": number,"created_at"?: string,"duration_sec": number,"effective_wpm": number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format": Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count": number,"mode": Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id": string,"wpm": number,"xp_gained"?: number
+                  }
+                  Update: {
+                    "accuracy"?: number,"cleared"?: boolean,"correct_keys"?: number,"created_at"?: string,"duration_sec"?: number,"effective_wpm"?: number,"eval_rank"?: Database["public"]['Enums']["eval_rank"] | null,"evaluation_attempt_id"?: string | null,"first_try_correct"?: number,"format"?: Database["public"]['Enums']["play_format"],"id"?: string,"is_evaluation_test"?: boolean,"max_combo"?: number,"miss_count"?: number,"mode"?: Database["public"]['Enums']["play_mode"],"no_miss_questions"?: number,"question_set_id"?: string | null,"questions_answered"?: number,"score"?: number,"subject"?: Database["public"]['Enums']["subject_code"] | null,"tab_blur_count"?: number,"time_series_wpm"?: NonNullable<Json>,"user_id"?: string,"wpm"?: number,"xp_gained"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "play_sessions_evaluation_attempt_id_fkey"
+      columns: ["evaluation_attempt_id"]
+isOneToOne: true
+      referencedRelation: "evaluation_attempts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "play_sessions_question_set_id_fkey"
+      columns: ["question_set_id"]
+isOneToOne: false
+      referencedRelation: "question_sets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "play_sessions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"current_title": string | null,"display_name": string,"id": string,"last_played_on": string | null,"level": number,"login_id": string | null,"role": Database["public"]['Enums']["user_role"],"show_in_ranking": boolean,"streak_days": number,"updated_at": string,"xp": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current_title"?: string | null,"display_name": string,"id": string,"last_played_on"?: string | null,"level"?: number,"login_id"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"show_in_ranking"?: boolean,"streak_days"?: number,"updated_at"?: string,"xp"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"current_title"?: string | null,"display_name"?: string,"id"?: string,"last_played_on"?: string | null,"level"?: number,"login_id"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"show_in_ranking"?: boolean,"streak_days"?: number,"updated_at"?: string,"xp"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_current_title_fkey"
+      columns: ["current_title"]
+isOneToOne: false
+      referencedRelation: "achievements"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"question_sets": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string,"id": string,"is_official_test_pool": boolean,"is_public": boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject": Database["public"]['Enums']["subject_code"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"is_official_test_pool"?: boolean,"is_public"?: boolean,"subject"?: Database["public"]['Enums']["subject_code"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "question_sets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"questions": {
+                  Row: {
+                    "created_at": string,"difficulty": number,"display_text": string,"explanation": string | null,"id": string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint": string | null,"reading_kana": string | null,"set_id": string,"sort_order": number,"target_length": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"difficulty"?: number,"display_text": string,"explanation"?: string | null,"id"?: string,"input_type": Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id": string,"sort_order"?: number,"target_length"?: never,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"difficulty"?: number,"display_text"?: string,"explanation"?: string | null,"id"?: string,"input_type"?: Database["public"]['Enums']["input_type"],"prompt_hint"?: string | null,"reading_kana"?: string | null,"set_id"?: string,"sort_order"?: number,"target_length"?: never,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "questions_set_id_fkey"
+      columns: ["set_id"]
+isOneToOne: false
+      referencedRelation: "question_sets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_achievements": {
+                  Row: {
+                    "achievement_code": string,"earned_at": string,"play_session_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achievement_code": string,"earned_at"?: string,"play_session_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "achievement_code"?: string,"earned_at"?: string,"play_session_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_achievements_achievement_code_fkey"
+      columns: ["achievement_code"]
+isOneToOne: false
+      referencedRelation: "achievements"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "user_achievements_play_session_fkey"
+      columns: ["play_session_id"]
+isOneToOne: false
+      referencedRelation: "play_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_achievements_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_key_stats": {
+                  Row: {
+                    "avg_latency_ms": number | null,"hit_count": number,"key_char": string,"latency_samples": number,"miss_count": number,"total_latency_ms": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avg_latency_ms"?: never,"hit_count"?: number,"key_char": string,"latency_samples"?: number,"miss_count"?: number,"total_latency_ms"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "avg_latency_ms"?: never,"hit_count"?: number,"key_char"?: string,"latency_samples"?: number,"miss_count"?: number,"total_latency_ms"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_key_stats_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_question_stats": {
+                  Row: {
+                    "attempts": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"user_id": string,"wrong_attempts": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"user_id": string,"wrong_attempts"?: number
+                  }
+                  Update: {
+                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"user_id"?: string,"wrong_attempts"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_question_stats_question_id_fkey"
+      columns: ["question_id"]
+isOneToOne: false
+      referencedRelation: "questions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_question_stats_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "admin_list_users":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_role"?: Database["public"]['Enums']["user_role"] }; Returns: {
+              "class_names": (string)[],"created_at": string,"display_name": string,"email": string,"last_sign_in_at": string,"login_id": string,"role": Database["public"]['Enums']["user_role"],"total_count": number,"user_id": string
+            }[]
+                           },
+"admin_set_role":
+{ Args: { "p_role": Database["public"]['Enums']["user_role"],"p_user": string }; Returns: undefined
+                           },
+"can_edit_set":
+{ Args: { "p_set": string }; Returns: boolean
+                           },
+"can_manage_user":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"class_deletion_plan":
+{ Args: { "p_class_id": string }; Returns: {
+              "delete_account": boolean,"display_name": string,"login_id": string,"user_id": string
+            }[]
+                           },
+"compute_effective_wpm":
+{ Args: { "p_accuracy": number,"p_wpm": number }; Returns: number
+                           },
+"compute_eval_rank":
+{ Args: { "p_accuracy": number,"p_effective_wpm": number }; Returns: Database["public"]['Enums']["eval_rank"]
+                           },
+"get_class_overview":
+{ Args: { "p_class_id": string }; Returns: {
+              "best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
+            }[]
+                           },
+"get_daily_progress":
+{ Args: { "p_days"?: number,"p_user_id"?: string }; Returns: {
+              "best_effective_wpm": number,"correct_keys": number,"day": string,"duration_sec": number,"misses": number,"plays": number
+            }[]
+                           },
+"get_evaluation_report":
+{ Args: { "p_attempt_id": string }; Returns: Json
+                           },
+"get_leaderboard":
+{ Args: { "p_class_id"?: string,"p_limit"?: number,"p_mode"?: Database["public"]['Enums']["play_mode"],"p_period"?: string,"p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: {
+              "accuracy": number,"achieved_at": string,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"wpm": number
+            }[]
+                           },
+"get_subject_mastery":
+{ Args: { "p_user_id"?: string }; Returns: {
+              "attempts": number,"practiced_questions": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number,"wrong_attempts": number
+            }[]
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_class_member":
+{ Args: { "cid": string }; Returns: boolean
+                           },
+"is_class_teacher":
+{ Args: { "cid": string }; Returns: boolean
+                           },
+"is_teacher":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_teacher_of":
+{ Args: { "student": string }; Returns: boolean
+                           },
+"join_class":
+{ Args: { "p_join_code": string }; Returns: string
+                           },
+"level_for_xp":
+{ Args: { "p_xp": number }; Returns: number
+                           },
+"log_evaluation_event":
+{ Args: { "p_attempt_id": string,"p_away_ms"?: number,"p_kind": string }; Returns: number
+                           },
+"reset_display_name":
+{ Args: { "p_user": string }; Returns: string
+                           },
+"save_question_set":
+{ Args: { "p_questions": Json,"p_set_id": string }; Returns: number
+                           },
+"start_evaluation_test":
+{ Args: { "p_subject"?: Database["public"]['Enums']["subject_code"],"p_target_chars"?: number,"p_time_limit_sec"?: number }; Returns: Json
+                           },
+"submit_evaluation_test":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"submit_play_session":
+{ Args: { "p": Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            "attempt_status": "in_progress"|"submitted"|"abandoned","eval_rank": "S"|"A"|"B"|"C"|"D","input_type": "romaji"|"english"|"code","play_format": "learning"|"quiz","play_mode": "score_attack"|"precision"|"rpg_battle"|"endless"|"weakness"|"evaluation","subject_code": "japanese"|"math"|"english"|"science"|"social"|"info","user_role": "student"|"teacher"|"admin"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
 
-type PublicSchema = Database["public"];
-export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T];
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "attempt_status": ["in_progress", "submitted", "abandoned"],"eval_rank": ["S", "A", "B", "C", "D"],"input_type": ["romaji", "english", "code"],"play_format": ["learning", "quiz"],"play_mode": ["score_attack", "precision", "rpg_battle", "endless", "weakness", "evaluation"],"subject_code": ["japanese", "math", "english", "science", "social", "info"],"user_role": ["student", "teacher", "admin"]
+          }
+        }
+} as const

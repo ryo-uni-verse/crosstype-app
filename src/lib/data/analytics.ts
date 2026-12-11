@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/dal";
 import type { SessionMode, PlayFormat } from "@/lib/game/modes";
 import type { SubjectCode } from "@/lib/subjects";
 import { createClient } from "@/lib/supabase/server";
+import { isStaff } from "@/lib/auth/roles";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -20,7 +21,7 @@ export type AnalyticsTarget = { id: string; displayName: string; isSelf: boolean
 export const resolveTarget = cache(async (studentId?: string | null): Promise<AnalyticsTarget | null> => {
   const user = await requireUser();
   if (!studentId || studentId === user.id) return { id: user.id, displayName: user.displayName, isSelf: true };
-  if (user.role !== "teacher" || !UUID_RE.test(studentId)) return null;
+  if (!isStaff(user.role) || !UUID_RE.test(studentId)) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("id, display_name").eq("id", studentId).maybeSingle();
   return data ? { id: data.id, displayName: data.display_name, isSelf: false } : null;

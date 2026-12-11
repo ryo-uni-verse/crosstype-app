@@ -11,6 +11,7 @@ import { listMySets } from "@/lib/data/my-sets";
 import { formatDateTimeJst } from "@/lib/evaluation/format";
 import { getSubject } from "@/lib/subjects";
 import { CreateSetForm } from "./create-form";
+import { isStaff } from "@/lib/auth/roles";
 
 export const metadata: Metadata = { title: "問題集" };
 
@@ -81,7 +82,7 @@ async function MySets() {
           })}
         </ul>
       )}
-      {user.role === "teacher" && (
+      {isStaff(user.role) && (
         <p className="mt-3 text-xs text-slate-500">
           教員は問題集を「評価テスト用プール」にできます。プールの問題は生徒には見えず、評価テストの出題に使われます。
         </p>

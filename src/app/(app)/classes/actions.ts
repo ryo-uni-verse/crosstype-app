@@ -2,13 +2,14 @@
 
 import { refresh } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
+import { isStaff } from "@/lib/auth/roles";
 import { classNameSchema, joinCodeSchema, type FormState } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
 /** 教員: クラスを作成する（1人の教員が複数作成可。作成権限は RLS でも教員に限定） */
 export async function createClass(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
-  if (user.role !== "teacher") return { status: "error", message: "クラスを作成できるのは教員のみです。" };
+  if (!isStaff(user.role)) return { status: "error", message: "クラスを作成できるのは教員のみです。" };
 
   const raw = String(formData.get("name") ?? "");
   const parsed = classNameSchema.safeParse(raw);
@@ -21,7 +22,7 @@ export async function createClass(_prev: FormState, formData: FormData): Promise
   if (error) return { status: "error", message: "クラスの作成に失敗しました。", values: { name: raw } };
 
   refresh();
-  return { status: "success", message: `「${parsed.data}」を作成しました。参加コードを生徒に伝えてください。` };
+  return { status: "success", message: `「${parsed.data}」を作成しました。続けて生徒のアカウントを発行してください。` };
 }
 
 /** 生徒: 参加コードでクラスに参加する（join_class RPC） */

@@ -8,6 +8,10 @@ import { requireUser, type CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { ClassOverviewTable } from "@/components/analytics/class-overview";
 import { getClassOverview } from "@/lib/data/class-overview";
+import { BulkDelete } from "@/components/classes/bulk-delete";
+import { IssuePanel } from "@/components/classes/issue-panel";
+import { isStaff } from "@/lib/auth/roles";
+import { isAdminConfigured } from "@/lib/supabase/admin";
 import { deleteClass, removeMember } from "./actions";
 import { ConfirmButton, CreateClassForm, JoinClassForm } from "./forms";
 
@@ -16,7 +20,9 @@ export const metadata: Metadata = { title: "クラス" };
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeZone: "Asia/Tokyo" }).format(new Date(iso));
 
-export default function ClassesPage() {
+type Search = { deleted?: string; n?: string; kept?: string };
+
+export default function ClassesPage({ searchParams }: PageProps<"/classes">) {
   return (
     <>
       <PageHeader
@@ -24,31 +30,41 @@ export default function ClassesPage() {
         description="教員はクラスを作成して参加コードを配布し、生徒はコードを入力して参加します。"
       />
       <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
-        <ClassesContent />
+        <ClassesContent searchParams={searchParams.then((p) => p as Search)} />
       </Suspense>
     </>
   );
 }
 
-async function ClassesContent() {
+async function ClassesContent({ searchParams }: { searchParams: Promise<Search> }) {
   const user = await requireUser();
-  return user.role === "teacher" ? <TeacherView user={user} /> : <StudentView user={user} />;
+  return isStaff(user.role) ? <TeacherView user={user} search={await searchParams} /> : <StudentView user={user} />;
 }
 
-async function TeacherView({ user }: { user: CurrentUser }) {
+/** 年度末の一括削除のあと（カードごと消えるので、結果をページ上部に出す） */
+function deletedMessage({ deleted, n, kept }: Search): string | null {
+  if (typeof deleted !== "string" || !deleted) return null;
+  const k = Number(kept) || 0;
+  return `「${deleted}」と生徒 ${Number(n) || 0} 人のアカウントを削除しました。${k ? `ほかのクラスにも所属している ${k} 人は、このクラスから外しました。` : ""}`;
+}
+
+async function TeacherView({ user, search }: { user: CurrentUser; search: Search }) {
+  const deleted = deletedMessage(search);
+  const canAccount = isAdminConfigured();
   const supabase = await createClient();
   const { data: classes, error } = await supabase
     .from("classes")
-    .select("id, name, join_code, created_at, class_members(user_id)")
+    .select("id, name, join_code, login_prefix, created_at, class_members(user_id)")
     .eq("teacher_id", user.id)
     .order("created_at", { ascending: true });
 
   return (
     <div className="space-y-6">
+      {deleted && <Alert tone="success">{deleted}</Alert>}
       <Card>
         <CardTitle>新しいクラスを作成</CardTitle>
         <p className="mt-1 text-sm text-slate-600">
-          担当する授業ごとにクラスを作成できます。クラスに参加した生徒の記録だけを閲覧できます。
+          担当する授業ごとにクラスを作成し、生徒のアカウント（ログインID）を発行します。自分のクラスの生徒の記録だけを閲覧できます。
         </p>
         <div className="mt-4">
           <CreateClassForm />
@@ -73,17 +89,23 @@ async function TeacherView({ user }: { user: CurrentUser }) {
             </div>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
+          <div className="mt-4 rounded-lg border border-slate-200 p-4">
+            <p className="mb-3 text-sm font-semibold text-slate-700">生徒アカウントの発行</p>
+            <IssuePanel classId={c.id} prefix={c.login_prefix} enabled={canAccount} />
+          </div>
+
+          <div className="mt-4 rounded-lg border border-slate-200">
             <p className="border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
               生徒の概況（{c.class_members.length} 人）
               <span className="ml-2 text-xs font-normal text-slate-500">名前を押すとその生徒のダッシュボードを開きます</span>
             </p>
             <Suspense fallback={<Skeleton className="m-3 h-20" />}>
-              <ClassOverview classId={c.id} />
+              <ClassOverview classId={c.id} canAccount={canAccount} />
             </Suspense>
           </div>
 
-          <div className="mt-4 flex justify-end">
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+            {canAccount ? <BulkDelete classId={c.id} className={c.name} /> : <span />}
             <ConfirmButton
               action={deleteClass.bind(null, c.id)}
               confirmMessage={`クラス「${c.name}」を削除しますか？生徒の参加情報も削除されます（プレイ記録は残ります）。`}
@@ -97,10 +119,10 @@ async function TeacherView({ user }: { user: CurrentUser }) {
   );
 }
 
-async function ClassOverview({ classId }: { classId: string }) {
+async function ClassOverview({ classId, canAccount }: { classId: string; canAccount: boolean }) {
   const rows = await getClassOverview(classId);
   if (!rows) return <p className="px-4 py-3 text-sm text-danger">概況の読み込みに失敗しました。</p>;
-  return <ClassOverviewTable classId={classId} rows={rows} />;
+  return <ClassOverviewTable classId={classId} rows={rows} canAccount={canAccount} />;
 }
 
 async function StudentView({ user }: { user: CurrentUser }) {

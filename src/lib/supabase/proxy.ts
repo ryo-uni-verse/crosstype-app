@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
-import { isAuthPage, isProtectedPath } from "@/lib/auth/routes";
+import { mustChangePassword } from "@/lib/auth/claims";
+import { isAuthPage, isPasswordSetupPath, isProtectedPath } from "@/lib/auth/routes";
 import { getSupabaseEnv } from "./env";
 
 /**
@@ -47,6 +48,14 @@ export async function updateSession(request: NextRequest) {
     loginUrl.search = "";
     loginUrl.searchParams.set("next", pathname + search);
     return redirectTo(loginUrl);
+  }
+
+  // 仮パスワードのまま（初回ログイン・再発行直後）は、パスワードの設定が済むまで他の画面を開かせない
+  if (isSignedIn && mustChangePassword(data?.claims) && isProtectedPath(pathname) && !isPasswordSetupPath(pathname)) {
+    const setupUrl = request.nextUrl.clone();
+    setupUrl.pathname = "/account/setup";
+    setupUrl.search = "";
+    return redirectTo(setupUrl);
   }
 
   if (isSignedIn && isAuthPage(pathname)) {

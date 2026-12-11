@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth/dal";
 import { draftsSchema, toDbRow, validateDraft } from "@/lib/sets/question";
 import { createClient } from "@/lib/supabase/server";
+import { isStaff } from "@/lib/auth/roles";
 
 const subjectSchema = z.enum(["japanese", "math", "english", "science", "social", "info"]);
 
@@ -60,7 +61,7 @@ export async function saveSet(setId: string, meta: unknown, drafts: unknown): Pr
   const user = await requireUser();
   const m = metaSchema.safeParse(meta);
   if (!m.success) return { ok: false, message: m.error.issues[0].message };
-  if (m.data.isPool && user.role !== "teacher") {
+  if (m.data.isPool && !isStaff(user.role)) {
     return { ok: false, message: "評価テスト用プールにできるのは教員だけです。" };
   }
   const d = draftsSchema.safeParse(drafts);
@@ -89,8 +90,8 @@ export async function saveSet(setId: string, meta: unknown, drafts: unknown): Pr
       },
       { count: "exact" },
     )
-    .eq("id", setId)
-    .eq("created_by", user.id);
+    // 自分の問題集（管理者は公式問題集も）だけが RLS で更新対象になる
+    .eq("id", setId);
   if (metaError || count === 0) return { ok: false, message: "問題集の設定を保存できませんでした。" };
 
   const { data, error } = await supabase.rpc("save_question_set", {
@@ -110,10 +111,10 @@ export async function saveSet(setId: string, meta: unknown, drafts: unknown): Pr
   return { ok: true, count: data, message: `${data} 問を保存しました。` };
 }
 
-/** 問題集を削除する（自分のものだけ） */
+/** 問題集を削除する（自分のもの。管理者は公式問題集も。RLS で制御） */
 export async function deleteSet(setId: string): Promise<void> {
   const user = await requireUser();
   const supabase = await createClient();
-  await supabase.from("question_sets").delete().eq("id", setId).eq("created_by", user.id);
-  redirect("/sets");
+  await supabase.from("question_sets").delete().eq("id", setId);
+  redirect(user.role === "admin" ? "/admin" : "/sets");
 }

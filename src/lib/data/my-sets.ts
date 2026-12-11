@@ -38,9 +38,13 @@ export async function listMySets(): Promise<MySet[]> {
   }));
 }
 
-export type EditableSet = Omit<MySet, "questionCount"> & { questions: QuestionDraft[] };
+export type EditableSet = Omit<MySet, "questionCount"> & {
+  questions: QuestionDraft[];
+  /** 公式問題集（管理者が編集している） */
+  isOfficial: boolean;
+};
 
-/** 編集できる問題集（自分が作ったものだけ。それ以外は null） */
+/** 編集できる問題集（自分が作ったもの。管理者は公式問題集も。それ以外は null） */
 export async function getEditableSet(setId: string): Promise<EditableSet | null> {
   const user = await requireUser();
   if (!/^[0-9a-f-]{36}$/i.test(setId)) return null;
@@ -53,7 +57,9 @@ export async function getEditableSet(setId: string): Promise<EditableSet | null>
     .eq("id", setId)
     .maybeSingle();
   if (error) throw new Error(`問題集の取得に失敗しました: ${error.message}`);
-  if (!data || data.created_by !== user.id) return null;
+  if (!data) return null;
+  const isOfficial = data.created_by === null;
+  if (!(data.created_by === user.id || (isOfficial && user.role === "admin"))) return null;
   return {
     id: data.id,
     subject: data.subject,
@@ -62,6 +68,7 @@ export async function getEditableSet(setId: string): Promise<EditableSet | null>
     isPublic: data.is_public,
     isPool: data.is_official_test_pool,
     updatedAt: data.updated_at,
+    isOfficial,
     questions: [...data.questions]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((q) => ({

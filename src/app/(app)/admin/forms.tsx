@@ -1,0 +1,121 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { resetStudentPassword } from "@/app/(app)/classes/account-actions";
+import { Alert } from "@/components/ui/alert";
+import { cn } from "@/components/ui/cn";
+import { Field } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { ROLE_LABEL, type Role } from "@/lib/auth/roles";
+import { initialFormState } from "@/lib/auth/validation";
+import { adminDeleteUser, createStaffAccount, setRole, type CreateStaffState } from "./actions";
+
+export function CreateStaffForm({ disabled }: { disabled: boolean }) {
+  const [state, action] = useActionState<CreateStaffState, FormData>(createStaffAccount, initialFormState);
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      {state.status === "error" && state.message && <Alert tone="error">{state.message}</Alert>}
+      {state.created && (
+        <Alert tone="success" title={state.message}>
+          <span data-testid="staff-temp-password">
+            ログイン: {state.created.email} ／ 仮パスワード: <span className="font-mono font-bold">{state.created.password}</span>
+          </span>
+          <br />
+          この仮パスワードは今だけ表示されます。本人に伝えてください。
+        </Alert>
+      )}
+      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+        <Field label="メールアドレス" name="email" type="email" autoComplete="off" defaultValue={state.values?.email} error={state.fieldErrors?.email} />
+        <Field label="表示名" name="displayName" placeholder="例: 情報科 山田" defaultValue={state.values?.displayName} error={state.fieldErrors?.displayName} />
+        <div className="space-y-1.5">
+          <label htmlFor="staff-role" className="block text-sm font-semibold text-slate-700">
+            ロール
+          </label>
+          <select id="staff-role" name="role" defaultValue="teacher" className="block h-11 rounded-lg border border-slate-300 bg-white px-3">
+            <option value="teacher">教員</option>
+            <option value="admin">管理者</option>
+          </select>
+        </div>
+      </div>
+      <SubmitButton disabled={disabled} pendingLabel="作成中…">
+        アカウントを作成
+      </SubmitButton>
+    </form>
+  );
+}
+
+export function UserRowActions({
+  userId,
+  name,
+  role,
+  isIssued,
+  canAccount,
+}: {
+  userId: string;
+  name: string;
+  role: Role;
+  isIssued: boolean;
+  canAccount: boolean;
+}) {
+  const [pending, start] = useTransition();
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const run = (confirmText: string, fn: () => Promise<{ ok: boolean; message: string }>) => {
+    if (!window.confirm(confirmText)) return;
+    start(async () => {
+      const r = await fn();
+      setNotice({ ok: r.ok, text: r.message });
+    });
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      <select
+        aria-label={`${name} のロール`}
+        value={role}
+        disabled={pending || isIssued}
+        title={isIssued ? "ログインIDで発行した生徒アカウントは、生徒のままです" : undefined}
+        onChange={(e) => {
+          const next = e.target.value as Role;
+          run(`${name} さんを「${ROLE_LABEL[next]}」にしますか？`, () => setRole(userId, next));
+        }}
+        className="h-8 rounded-md border border-slate-300 px-1.5 text-xs"
+      >
+        {(["student", "teacher", "admin"] as const).map((r) => (
+          <option key={r} value={r}>
+            {ROLE_LABEL[r]}
+          </option>
+        ))}
+      </select>
+      {canAccount && (
+        <>
+          <button
+            type="button"
+            disabled={pending}
+            className="rounded-md border border-slate-300 px-2 py-1 text-xs hover:bg-slate-100"
+            onClick={() =>
+              run(`${name} さんの仮パスワードを再発行しますか？`, async () => {
+                const r = await resetStudentPassword(userId);
+                return r.ok ? { ok: true, message: `新しい仮パスワード: ${r.password}` } : r;
+              })
+            }
+          >
+            パスワード再発行
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className="rounded-md border border-red-200 px-2 py-1 text-xs text-danger hover:bg-danger-soft"
+            onClick={() => run(`${name} さんのアカウントと学習記録を削除しますか？元に戻せません。`, () => adminDeleteUser(userId))}
+          >
+            削除
+          </button>
+        </>
+      )}
+      {notice && (
+        <p className={cn("w-full text-right text-xs", notice.ok ? "font-mono text-success" : "text-danger")} data-testid="admin-notice">
+          {notice.text}
+        </p>
+      )}
+    </div>
+  );
+}

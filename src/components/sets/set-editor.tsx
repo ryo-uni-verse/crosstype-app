@@ -119,6 +119,12 @@ export function SetEditor({ set, isTeacher }: { set: EditableSet; isTeacher: boo
     <div className="space-y-4 pb-24">
       <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <h1 className="text-lg font-bold text-slate-900">問題集の設定</h1>
+        {set.isOfficial && (
+          <Alert tone="info" className="mt-2">
+            公式問題集を管理者として編集しています。変更はすべての利用者に反映されます。
+            なお <code>supabase/seed.sql</code> を実行し直すと、初期データの内容に戻ります（JSON で書き出して保存しておくと安全です）。
+          </Alert>
+        )}
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
           <label className="space-y-1 text-sm font-semibold text-slate-700">
             タイトル

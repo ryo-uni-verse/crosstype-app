@@ -8,16 +8,25 @@ export const PROTECTED_PREFIXES = [
   "/sets",
   "/classes",
   "/profile",
+  "/account",
+  "/admin",
 ] as const;
 
+/** 仮パスワードのままでも開ける画面（パスワードの設定画面と、ログアウト） */
+export const PASSWORD_SETUP_PATHS = ["/account/setup", "/auth/signout"] as const;
+
 /** ログイン済みなら /home に送る画面 */
-export const AUTH_PAGES = ["/login", "/signup"] as const;
+export const AUTH_PAGES = ["/login", "/signup", "/forgot-password"] as const;
 
 const matchesPrefix = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => matchesPrefix(pathname, p));
+}
+
+export function isPasswordSetupPath(pathname: string): boolean {
+  return PASSWORD_SETUP_PATHS.some((p) => matchesPrefix(pathname, p));
 }
 
 export function isAuthPage(pathname: string): boolean {

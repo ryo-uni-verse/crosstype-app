@@ -19,18 +19,23 @@ export function LoginForm() {
   return (
     <form action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="next" value={next} />
-      {state.status === "idle" && queryError && <Alert tone="error">{queryError}</Alert>}
+      {state.status === "idle" && queryError && (
+        <Alert tone={searchParams.get("error") === "deleted" ? "success" : "error"}>{queryError}</Alert>
+      )}
       {state.status === "error" && state.message && <Alert tone="error">{state.message}</Alert>}
 
       <Field
-        label="メールアドレス"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
+        label="ログインID（教員はメールアドレス）"
+        name="identifier"
+        type="text"
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        placeholder="例: 26-1a-07"
         required
-        defaultValue={state.values?.email}
-        error={state.fieldErrors?.email}
+        defaultValue={state.values?.identifier}
+        error={state.fieldErrors?.identifier}
       />
       <Field
         label="パスワード"
@@ -45,12 +50,21 @@ export function LoginForm() {
         ログイン
       </SubmitButton>
 
-      <p className="text-center text-sm text-slate-600">
-        アカウントをお持ちでない方は{" "}
-        <Link href="/signup" className="font-semibold text-brand hover:underline">
-          新規登録
-        </Link>
-      </p>
+      <div className="space-y-1 text-center text-sm text-slate-600">
+        <p>
+          パスワードを忘れた生徒は、先生に再発行を依頼してください。
+        </p>
+        <p>
+          教員の方は{" "}
+          <Link href="/forgot-password" className="font-semibold text-brand hover:underline">
+            パスワードの再設定
+          </Link>
+          ・
+          <Link href="/signup" className="font-semibold text-brand hover:underline">
+            アカウントについて
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }

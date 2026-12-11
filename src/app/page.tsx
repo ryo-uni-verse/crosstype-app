@@ -27,7 +27,6 @@ export default function LandingPage() {
             <ButtonLink href="/login" variant="ghost">
               ログイン
             </ButtonLink>
-            <ButtonLink href="/signup">新規登録</ButtonLink>
           </nav>
         </div>
       </header>
@@ -46,11 +45,11 @@ export default function LandingPage() {
               自分の打鍵データを集めて分析し、次の学びにつなげます。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/signup" size="lg">
-                無料ではじめる
-              </ButtonLink>
-              <ButtonLink href="/login" size="lg" variant="secondary">
+              <ButtonLink href="/login" size="lg">
                 ログイン
+              </ButtonLink>
+              <ButtonLink href="/signup" size="lg" variant="secondary">
+                はじめて使う方へ
               </ButtonLink>
             </div>
           </div>

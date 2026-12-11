@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { removeMember } from "@/app/(app)/classes/actions";
-import { ConfirmButton } from "@/app/(app)/classes/forms";
+import { StudentActions } from "@/components/classes/student-actions";
 import { buttonClass } from "@/components/ui/button";
 import type { ClassOverviewRow } from "@/lib/data/class-overview";
 
@@ -13,15 +12,16 @@ const n1 = (v: number | null) => (v == null ? "—" : Number(v).toFixed(1));
 const STATUS_LABEL: Record<ClassOverviewRow["eval_status"] & string, string> = { in_progress: "受験中", submitted: "提出済み", abandoned: "中断" };
 
 /** 教員向け: クラスの生徒ごとの概況表 */
-export function ClassOverviewTable({ classId, rows }: { classId: string; rows: ClassOverviewRow[] }) {
+export function ClassOverviewTable({ classId, rows, canAccount }: { classId: string; rows: ClassOverviewRow[]; canAccount: boolean }) {
   if (rows.length === 0) return <p className="px-4 py-3 text-sm text-slate-500">まだ参加者はいません。</p>;
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm" data-testid="class-overview">
+        <table className="w-full min-w-[880px] text-sm" data-testid="class-overview">
           <thead className="bg-slate-50 text-xs text-slate-600">
             <tr>
-              <th className="px-3 py-2 text-left font-semibold">生徒</th>
+              <th className="px-3 py-2 text-left font-semibold">ログインID</th>
+              <th className="px-3 py-2 text-left font-semibold">ニックネーム</th>
               <th className="px-3 py-2 text-right font-semibold">Lv</th>
               <th className="px-3 py-2 text-right font-semibold">最終プレイ</th>
               <th className="px-3 py-2 text-right font-semibold">7日間（回 / 打鍵）</th>
@@ -34,6 +34,7 @@ export function ClassOverviewTable({ classId, rows }: { classId: string; rows: C
           <tbody className="divide-y divide-slate-200">
             {rows.map((r) => (
               <tr key={r.user_id} data-testid="class-student">
+                <td className="px-3 py-2 font-mono text-xs text-slate-600">{r.login_id ?? "（メール登録）"}</td>
                 <td className="px-3 py-2">
                   <Link href={`/dashboard?student=${r.user_id}`} className="font-medium text-brand hover:underline">
                     {r.display_name}
@@ -61,12 +62,7 @@ export function ClassOverviewTable({ classId, rows }: { classId: string; rows: C
                   )}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  <ConfirmButton
-                    action={removeMember.bind(null, classId, r.user_id)}
-                    confirmMessage={`${r.display_name} さんをクラスから外しますか？`}
-                  >
-                    外す
-                  </ConfirmButton>
+                  <StudentActions classId={classId} userId={r.user_id} name={r.display_name} canAccount={canAccount} />
                 </td>
               </tr>
             ))}

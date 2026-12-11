@@ -3,6 +3,9 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { isStudentEmail } from "@/lib/accounts/login-id";
+import { mustChangePassword } from "@/lib/auth/claims";
+import { isStaff } from "@/lib/auth/roles";
 import type { Enums } from "@/types/database";
 
 /** クライアントに渡してよい範囲に絞ったログインユーザー情報 */
@@ -18,6 +21,10 @@ export type CurrentUser = {
   /** 装備中の称号の表示名（achievements.name） */
   currentTitleName: string | null;
   showInRanking: boolean;
+  /** 教員が発行したアカウントのログインID（メール登録のアカウントは null） */
+  loginId: string | null;
+  /** 仮パスワードのまま（初回ログイン・再発行直後）。/account/setup で変更するまで他の画面を使えない */
+  mustChangePassword: boolean;
 };
 
 /**
@@ -34,7 +41,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const { data: profile, error } = await supabase
     .from("profiles")
     .select(
-      "id, display_name, role, level, xp, streak_days, current_title, show_in_ranking, title:achievements!profiles_current_title_fkey(name)",
+      "id, display_name, role, level, xp, streak_days, current_title, show_in_ranking, login_id, title:achievements!profiles_current_title_fkey(name)",
     )
     .eq("id", claims.sub)
     .maybeSingle();
@@ -47,7 +54,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   return {
     id: profile.id,
-    email: typeof claims.email === "string" ? claims.email : null,
+    // 生徒の内部アドレス（@students.invalid）は表示に使わない
+    email: typeof claims.email === "string" && !isStudentEmail(claims.email) ? claims.email : null,
     displayName: profile.display_name,
     role: profile.role,
     level: profile.level,
@@ -56,12 +64,29 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     currentTitle: profile.current_title,
     currentTitleName: profile.title?.name ?? null,
     showInRanking: profile.show_in_ranking,
+    loginId: profile.login_id,
+    mustChangePassword: mustChangePassword(claims),
   };
 });
 
-/** ログイン必須の画面で使う。未ログインならログイン画面へ。 */
+/** ログイン必須の画面で使う。未ログインならログイン画面へ、仮パスワードのままなら変更画面へ。 */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect("/account/setup");
+  return user;
+}
+
+/** 教員（または管理者）専用の操作で使う */
+export async function requireStaff(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!isStaff(user.role)) redirect("/home");
+  return user;
+}
+
+/** 管理者専用の画面・操作で使う */
+export async function requireAdmin(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (user.role !== "admin") redirect("/home");
   return user;
 }

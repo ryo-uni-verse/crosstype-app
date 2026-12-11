@@ -2,9 +2,11 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { mustChangePassword } from "@/lib/auth/claims";
+import { isLoginIdLike, loginIdSchema, loginIdToEmail } from "@/lib/accounts/login-id";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { safeNextPath } from "@/lib/auth/routes";
-import { loginSchema, signupSchema, toFieldErrors, type FormState } from "@/lib/auth/validation";
+import { forgotPasswordSchema, loginSchema, toFieldErrors, type FormState } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
 const str = (formData: FormData, key: string) => {
@@ -12,72 +14,70 @@ const str = (formData: FormData, key: string) => {
   return typeof v === "string" ? v : "";
 };
 
+/** ログイン。生徒はログインID、教員・管理者はメールアドレス */
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = { email: str(formData, "email") };
-  const parsed = loginSchema.safeParse({ email: values.email, password: str(formData, "password") });
+  const values = { identifier: str(formData, "identifier") };
+  const parsed = loginSchema.safeParse({ identifier: values.identifier, password: str(formData, "password") });
   if (!parsed.success) {
     return { status: "error", fieldErrors: toFieldErrors(parsed.error), values };
   }
 
+  let email = parsed.data.identifier;
+  if (isLoginIdLike(email)) {
+    const id = loginIdSchema.safeParse(email);
+    if (!id.success) return { status: "error", fieldErrors: { identifier: id.error.issues[0].message }, values };
+    email = loginIdToEmail(id.data);
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password });
   if (error) {
     return { status: "error", message: authErrorMessage(error), values };
   }
 
+  // 仮パスワードのまま（初回・再発行直後）は、まずパスワードの設定へ。
+  // サーバーアクションのリダイレクト先はプロキシを通らずに描画されるので、ここで振り分ける
+  if (mustChangePassword(data.user)) redirect("/account/setup");
   redirect(safeNextPath(str(formData, "next")));
 }
 
-/** 確認メールのリンク先（/auth/callback）の絶対 URL を組み立てる */
-async function callbackUrl(): Promise<string> {
+/** サイトの絶対 URL（メールのリンク先に使う） */
+async function siteUrl(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  if (configured) return `${configured}/auth/callback?next=/home`;
+  if (configured) return configured;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}/auth/callback?next=/home`;
+  return `${proto}://${host}`;
 }
 
-export async function signup(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = {
-    displayName: str(formData, "displayName"),
-    email: str(formData, "email"),
-  };
-  const parsed = signupSchema.safeParse({
-    ...values,
-    password: str(formData, "password"),
-    passwordConfirm: str(formData, "passwordConfirm"),
-  });
-  if (!parsed.success) {
-    return { status: "error", fieldErrors: toFieldErrors(parsed.error), values };
+/**
+ * 教員・管理者: パスワード再設定のメールを送る。
+ * 登録の有無を推測させないため、結果はいつも同じ文言にする。
+ */
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = str(formData, "email");
+  if (raw.trim() && isLoginIdLike(raw)) {
+    return {
+      status: "error",
+      message: "生徒のアカウント（ログインID）は、先生にパスワードの再発行を依頼してください。",
+      values: { email: raw },
+    };
   }
+  const parsed = forgotPasswordSchema.safeParse({ email: raw });
+  if (!parsed.success) return { status: "error", fieldErrors: toFieldErrors(parsed.error), values: { email: raw } };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      // handle_new_user トリガーが profiles.display_name に使う
-      data: { display_name: parsed.data.displayName },
-      emailRedirectTo: await callbackUrl(),
-    },
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${await siteUrl()}/auth/callback?next=/account/password`,
   });
-
-  const checkEmail: FormState = {
-    status: "success",
-    message: `${parsed.data.email} に確認メールを送信しました。メール内のリンクを開くと登録が完了します。`,
-  };
-
-  if (error) {
-    // 登録済みアドレスかどうかを推測させないため、成功時と同じ表示にする
-    if (error.code === "user_already_exists" || error.code === "email_exists") return checkEmail;
-    return { status: "error", message: authErrorMessage(error), values };
+  if (error && (error.status === 429 || error.code?.startsWith("over_"))) {
+    return { status: "error", message: authErrorMessage(error), values: { email: raw } };
   }
-
-  // メール確認を無効にしているプロジェクトでは即ログイン状態になる
-  if (data.session) redirect("/home");
-
-  return checkEmail;
+  return {
+    status: "success",
+    message: `${parsed.data.email} が登録されていれば、パスワード再設定のメールを送信しました。メール内のリンクを開いてください。`,
+  };
 }
 
 export async function logout(): Promise<void> {
