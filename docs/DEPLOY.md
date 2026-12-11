@@ -21,6 +21,8 @@
    - CLI を使う場合: `npx supabase link --project-ref <ref>` → `npx supabase db push`。
 3. **SQL Editor** で `supabase/seed.sql` を実行する（公式問題集）。何度実行しても学習記録は消えない。
    - Phase 6-C で追加した問題は、投入前に各教科の先生に内容を確認してもらう（README「問題データの追加・修正」）。
+   - AI 下書き（7-D・7-E）は「確認待ち」で入り、教科担当が「問題管理 › 確認」で公開するまで生徒には出ない。
+   - 2 回目以降の実行では、教科担当が確認した問題は上書きしない。内容が同じ問題は、先生が決めた状態（公開・差し戻し・停止）を残す。
 4. **Authentication → Sign In / Providers**: **Allow new users to sign up を OFF**。
 5. **Authentication → URL Configuration**（公開 URL が決まってから。手順 3 の後に戻ってきてよい）
    - Site URL: `https://<公開ドメイン>`

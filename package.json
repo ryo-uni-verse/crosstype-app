@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mts",
+    "seed:coverage": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-coverage.mts",
     "test:e2e": "playwright test",
     "db:types": "supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres --schema public > src/types/database.ts"
   },

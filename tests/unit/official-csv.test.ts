@@ -107,6 +107,17 @@ describe("公式問題の CSV 取り込み: 検証", () => {
     expect(ok.errors).toEqual([]);
     expect(ok.rows.map((r) => r.kind)).toEqual(["explain", "cloze", "reorder"]);
 
+    // 穴埋めは答えが同じでも、文が違えば別の問題（同じ文なら重複）
+    const cloze = parseOfficialCsv(
+      csv(
+        ",物質の構成,穴埋め,to,,英字,I want ( ) go.,,,,,",
+        ",物質の構成,穴埋め,to,,英字,I'm looking forward ( ) it.,,,,,",
+        ",物質の構成,穴埋め,to,,英字,I want ( ) go.,,,,,",
+      ),
+      course,
+    );
+    expect(cloze.errors.map((e) => e.line)).toEqual([4]);
+
     const bad = parseOfficialCsv(
       csv(
         ',物質の構成,説明文,原子は粒子である,げんしはりゅうしである,かな,原子とは,,,,,"{""keywords"":[""分子""]}"',
