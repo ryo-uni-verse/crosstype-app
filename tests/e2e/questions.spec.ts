@@ -2,7 +2,15 @@ import { expect, test } from "@playwright/test";
 import { acceptNextDialog, admin, cleanup, createUser, login } from "./support";
 
 // 取り込んだ問題（化学基礎の公式問題集）を消す
+/** seed の「化学基礎 化学式（AI 下書き）」 */
+async function draftFormulaSetId(): Promise<string> {
+  const { data, error } = await admin.from("question_sets").select("id").eq("title", "化学基礎 化学式（AI 下書き）").single();
+  if (error) throw error;
+  return data.id;
+}
+
 test.afterAll(async () => {
+  await admin.from("questions").update({ status: "review" }).eq("set_id", await draftFormulaSetId());
   await admin.from("question_sets").delete().eq("course_id", "chem-basic").eq("is_official", true);
   await cleanup();
 });
@@ -82,6 +90,9 @@ test("問題管理: 管理者が教科担当を設定 → CSV 検証・差分 �
     ["review", "teacher", "化学基礎 > 物質の構成"],
     ["review", "ai_draft", "化学基礎 > 物質の変化とその利用"],
   ]);
+
+  // seed の化学式の AI 下書き（同じ科目の確認待ち）は、このテストの間だけ下書きにして一覧から外す（afterAll で戻す）
+  await admin.from("questions").update({ status: "draft" }).eq("set_id", await draftFormulaSetId());
 
   // 確認: P で公開、R で差し戻し（理由を書いて Enter）
   await tp.goto("/questions/review?course=chem-basic");

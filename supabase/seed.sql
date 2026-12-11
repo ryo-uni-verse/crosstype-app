@@ -215,6 +215,102 @@ on conflict (id) do update set course_id = excluded.course_id, parent_id = exclu
   name = excluded.name, sort_order = excluded.sort_order, is_active = true;
 update public.units set is_active = false where id not in ('jp-gendai.kanji', 'jp-gendai.goku', 'jp-gendai.hyoron', 'jp-gendai.jitsuyo', 'jp-gengo.kobun-word', 'jp-gengo.kobun-grammar', 'jp-gengo.kanbun', 'jp-gengo.waka', 'jp-gengo.bungakushi', 'jp-ronri.keyword', 'jp-ronri.logic', 'jp-bungaku.term', 'jp-bungaku.history', 'jp-hyogen.rhetoric', 'jp-hyogen.honorific', 'jp-hyogen.writing', 'jp-koten.kobun-word', 'jp-koten.grammar', 'jp-koten.honorific', 'jp-koten.kanbun', 'jp-koten.bungakushi', 'math-1.number', 'math-1.set', 'math-1.trig', 'math-1.quad', 'math-1.data', 'math-2.expr', 'math-2.figure', 'math-2.explog', 'math-2.trig', 'math-2.calculus', 'math-3.limit', 'math-3.diff', 'math-3.integ', 'math-a.figure', 'math-a.prob', 'math-a.human', 'math-b.seq', 'math-b.stat', 'math-b.society', 'math-c.vector', 'math-c.curve', 'math-c.expression', 'en-vocab.basic', 'en-vocab.frequent', 'en-vocab.advanced', 'en-vocab.affix', 'en-idiom.phrase', 'en-idiom.conversation', 'en-grammar.tense', 'en-grammar.perfect', 'en-grammar.aux', 'en-grammar.passive', 'en-grammar.infinitive', 'en-grammar.gerund', 'en-grammar.participle', 'en-grammar.relative', 'en-grammar.comparison', 'en-grammar.subjunctive', 'en-grammar.emphasis', 'en-grammar.conjunction', 'en-sentence.basic', 'en-sentence.structure', 'en-sentence.opinion', 'sci-life.tech', 'sci-life.matter', 'sci-life.life', 'sci-life.light-heat', 'sci-life.space', 'phys-basic.motion', 'phys-basic.phenomena', 'phys-basic.wave', 'phys-basic.heat', 'phys-basic.electric', 'phys-basic.energy', 'phys.motion', 'phys.wave', 'phys.em', 'phys.atom', 'chem-basic.life', 'chem-basic.structure', 'chem-basic.change', 'chem.state', 'chem.change', 'chem.inorganic', 'chem.organic', 'chem.role', 'bio-basic.features', 'bio-basic.gene', 'bio-basic.body', 'bio-basic.eco', 'bio.evolution', 'bio.molecule', 'bio.gene', 'bio.response', 'bio.ecology', 'earth-basic.sphere', 'earth-basic.planet', 'earth-basic.active', 'earth-basic.atmos', 'earth-basic.change', 'earth-basic.history', 'earth-basic.environment', 'earth.overview', 'earth.activity', 'earth.atmos', 'earth.space', 'geo-sogo.map', 'geo-sogo.intl', 'geo-sogo.region', 'geo-tankyu.systematic', 'geo-tankyu.regional', 'geo-tankyu.japan', 'hist-sogo.door', 'hist-sogo.modern', 'hist-sogo.mass', 'hist-sogo.global', 'jhist.ancient', 'jhist.medieval', 'jhist.early-modern', 'jhist.modern', 'jhist.years', 'whist.view', 'whist.formation', 'whist.exchange', 'whist.connection', 'whist.global', 'civ-kokyo.door', 'civ-kokyo.society', 'civ-kokyo.sustain', 'civ-rinri.self', 'civ-rinri.issues', 'civ-seikei.japan', 'civ-seikei.politics', 'civ-seikei.economy', 'civ-seikei.global', 'info-1.society', 'info-1.law', 'info-1.design', 'info-1.digital', 'info-1.infodesign', 'info-1.programming', 'info-1.computer', 'info-1.algorithm', 'info-1.python', 'info-1.model', 'info-1.network', 'info-1.security', 'info-1.data', 'info-2.society', 'info-2.content', 'info-2.datasci', 'info-2.system', 'info-2.inquiry', 'cross-vocab.study', 'cross-vocab.connective', 'cross-vocab.loanword', 'cross-vocab.unit-symbol', 'cross-explain.define', 'cross-explain.compare', 'cross-explain.cause', 'cross-explain.procedure', 'cross-explain.evidence');
 
+-- 化学基礎 化学式（AI 下書き）（12問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('6152a950-e880-5ef1-829a-7d3dc19e5012', 'science', '化学基礎 化学式（AI 下書き）', '物質名・イオン名から化学式を半角で打つ。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('a61c6d86-d5fa-5700-943f-1197286f5df6', 'draft-chem-formulas#0', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'H2O', null, '水', '水素原子 2 個と酸素原子 1 個からなる分子。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('ef476599-563e-5b8e-a3da-128024c8392c', 'draft-chem-formulas#1', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'CO2', null, '二酸化炭素', '炭素原子 1 個と酸素原子 2 個からなる分子。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('fee794d8-9f0c-5b34-856c-bafaa8cc6ea6', 'draft-chem-formulas#2', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'NH3', null, 'アンモニア', '刺激臭のある気体。水に溶けると弱塩基性を示す。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('d32b9a36-04ff-5787-8a93-d4dee22ff9a5', 'draft-chem-formulas#3', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'CH4', null, 'メタン', '天然ガスの主成分。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('bf56eceb-20ed-5efb-9b4d-c64db9f779bd', 'draft-chem-formulas#4', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'NaCl', null, '塩化ナトリウム', 'Na⁺ と Cl⁻ がイオン結合した物質（組成式）。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('e907ab96-899a-5aae-b0dd-26aa3d27bb92', 'draft-chem-formulas#5', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'HCl', null, '塩化水素', '水溶液は塩酸で、強酸。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('4f1275dc-2297-570a-8817-399883efcbe3', 'draft-chem-formulas#6', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'H2SO4', null, '硫酸', '2 価の強酸。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('c41ca6a9-a40e-5ab9-bcc1-dab872e6e4c3', 'draft-chem-formulas#7', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'NaOH', null, '水酸化ナトリウム', '強塩基。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('aadb7fff-46a8-52d7-b506-daf9029c1f7a', 'draft-chem-formulas#8', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'Ca(OH)2', null, '水酸化カルシウム', '水溶液は石灰水。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('57a62d40-3fdf-559b-bb11-c83b58600f08', 'draft-chem-formulas#9', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'SO4^2-', null, '硫酸イオン', '価数は ^ の後に書く（SO4^2-）。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('6061a927-fd7b-5239-b197-078335e97f9f', 'draft-chem-formulas#10', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'NH4^+', null, 'アンモニウムイオン', '1 価の陽イオン。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('bc8a7048-5578-5b44-9039-c9816b4d1dc9', 'draft-chem-formulas#11', '6152a950-e880-5ef1-829a-7d3dc19e5012', 'OH^-', null, '水酸化物イオン', '塩基の性質を示すもとになるイオン。', 'english', 1,
+   'chem-basic.structure', '化学基礎 > 物質の構成', 'formula', 'review', 'ai_draft', null, '{}'::jsonb, 11)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order;
+update public.questions set status = 'suspended' where set_id = '6152a950-e880-5ef1-829a-7d3dc19e5012' and status <> 'suspended' and id not in ('a61c6d86-d5fa-5700-943f-1197286f5df6', 'ef476599-563e-5b8e-a3da-128024c8392c', 'fee794d8-9f0c-5b34-856c-bafaa8cc6ea6', 'd32b9a36-04ff-5787-8a93-d4dee22ff9a5', 'bf56eceb-20ed-5efb-9b4d-c64db9f779bd', 'e907ab96-899a-5aae-b0dd-26aa3d27bb92', '4f1275dc-2297-570a-8817-399883efcbe3', 'c41ca6a9-a40e-5ab9-bcc1-dab872e6e4c3', 'aadb7fff-46a8-52d7-b506-daf9029c1f7a', '57a62d40-3fdf-559b-bb11-c83b58600f08', '6061a927-fd7b-5239-b197-078335e97f9f', 'bc8a7048-5578-5b44-9039-c9816b4d1dc9');
+
+-- 説明テンプレート（AI 下書き）（5問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', 'cross', '説明テンプレート（AI 下書き）', 'お題と説明の型を見て、模範解答を写して打つ。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('28f1d316-20e0-5049-9850-59f43b511a55', 'draft-cross-explain#0', '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', '光合成とは、光のエネルギーを使って二酸化炭素と水から有機物をつくるはたらきである。', 'こうごうせいとは、ひかりのえねるぎーをつかってにさんかたんそとみずからゆうきぶつをつくるはたらきである。', '光合成とは何か', '「〇〇とは、△△である。」の形で、何をもとに何をつくるかまで書く。', 'romaji', 5,
+   'cross-explain.define', '教科横断（説明テンプレート） > 定義する', 'explain', 'review', 'ai_draft', null, '{"template":"define","keywords":["光","二酸化炭素","有機物"]}'::jsonb, 0),
+  ('35814f4e-458c-5304-a700-d8988bfb6333', 'draft-cross-explain#1', '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', '植物細胞には細胞壁と葉緑体があるのに対し、動物細胞にはそれらがない。', 'しょくぶつさいぼうにはさいぼうへきとようりょくたいがあるのにたいし、どうぶつさいぼうにはそれらがない。', '植物細胞と動物細胞の違い', '比べる観点（つくり）をそろえて、違いを「〜のに対し」でつなぐ。', 'romaji', 5,
+   'cross-explain.compare', '教科横断（説明テンプレート） > 比較する', 'explain', 'review', 'ai_draft', null, '{"template":"compare","keywords":["細胞壁","葉緑体"]}'::jsonb, 1),
+  ('a2c42655-11a5-5b2e-9d8b-6bd246aed4d3', 'draft-cross-explain#2', '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', '夏は太陽の南中高度が高く昼の時間も長いため、地面が受け取る熱が多くなる。', 'なつはたいようのなんちゅうこうどがたかくひるのじかんもながいため、じめんがうけとるねつがおおくなる。', '夏に気温が高くなる理由', '原因（〜ため）と結果（〜となる）の順に書く。', 'romaji', 5,
+   'cross-explain.cause', '教科横断（説明テンプレート） > 因果を説明する', 'explain', 'review', 'ai_draft', null, '{"template":"cause","keywords":["南中高度","昼の時間"]}'::jsonb, 2),
+  ('594c749c-0e0d-5b3b-b7e9-8a339f207589', 'draft-cross-explain#3', '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', 'まず目的を書き、次に方法と結果を書き、最後に考察をまとめる。', 'まずもくてきをかき、つぎにほうほうとけっかをかき、さいごにこうさつをまとめる。', '実験レポートの書き方', '「まず・次に・最後に」で順序をはっきりさせる。', 'romaji', 5,
+   'cross-explain.procedure', '教科横断（説明テンプレート） > 手順を説明する', 'explain', 'review', 'ai_draft', null, '{"template":"procedure","keywords":["目的","結果","考察"]}'::jsonb, 3),
+  ('0d374674-e5f6-5d53-bd63-8f58ac002c22', 'draft-cross-explain#4', '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5', '日光が必要だと考える。なぜなら、暗い場所に置いた株だけが枯れたからである。', 'にっこうがひつようだとかんがえる。なぜなら、くらいばしょにおいたかぶだけがかれたからである。', 'この植物に日光が必要だと言える理由を、実験の結果を根拠に説明する', '主張を先に書き、「なぜなら〜からである」で根拠となる事実を示す。', 'romaji', 5,
+   'cross-explain.evidence', '教科横断（説明テンプレート） > 根拠を示す', 'explain', 'review', 'ai_draft', null, '{"template":"evidence","keywords":["なぜなら"]}'::jsonb, 4)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order;
+update public.questions set status = 'suspended' where set_id = '4c8c7fc4-6c3d-5be7-a81e-2854600d7fb5' and status <> 'suspended' and id not in ('28f1d316-20e0-5049-9850-59f43b511a55', '35814f4e-458c-5304-a700-d8988bfb6333', 'a2c42655-11a5-5b2e-9d8b-6bd246aed4d3', '594c749c-0e0d-5b3b-b7e9-8a339f207589', '0d374674-e5f6-5d53-bd63-8f58ac002c22');
+
+-- 英文法 穴埋め・並べ替え（AI 下書き）（10問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('63cf6308-b0a3-597e-840f-efbeb93899ae', 'english', '英文法 穴埋め・並べ替え（AI 下書き）', '空欄に入る語を打つ・語群を正しい順に並べて打つ。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('a9e1e449-49c9-55e4-91e3-bdc5252d8e70', 'draft-english-grammar#0', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'to', null, 'I''m looking forward ( ) seeing you.', 'look forward to ～ing「～するのを楽しみに待つ」。to の後は動名詞。', 'english', 1,
+   'en-idiom.phrase', '英語（熟語・会話表現） > 熟語', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('270b4fd5-f841-5522-a2bb-e27938343b15', 'draft-english-grammar#1', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'been', null, 'I have ( ) to Kyoto twice.', 'have been to ～「～へ行ったことがある」（経験）。', 'english', 1,
+   'en-grammar.perfect', '英語（文法） > 完了形', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('abb7de96-d129-54c9-9788-c4642932b7ca', 'draft-english-grammar#2', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'whose', null, 'I have a friend ( ) father is a doctor.', '所有格の関係代名詞 whose。', 'english', 1,
+   'en-grammar.relative', '英語（文法） > 関係詞', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('08df6e54-a810-5329-80ef-acdf4a2466d3', 'draft-english-grammar#3', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'had', null, 'If I ( ) known the truth, I would have told you.', '仮定法過去完了: If + had + 過去分詞, would have + 過去分詞。', 'english', 1,
+   'en-grammar.subjunctive', '英語（文法） > 仮定法', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('903c98af-4bfe-5bbb-9370-f1f9a22d0eb6', 'draft-english-grammar#4', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'than', null, 'This box is heavier ( ) that one.', '比較級 + than。', 'english', 1,
+   'en-grammar.comparison', '英語（文法） > 比較', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('fad6c6b8-6afa-5250-a605-a94b001f1549', 'draft-english-grammar#5', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'by', null, 'This letter was written ( ) my sister.', '受動態の動作主は by で表す。', 'english', 1,
+   'en-grammar.passive', '英語（文法） > 受動態', 'cloze', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('c66b1dee-b1fd-5959-ab26-9ca2a507657a', 'draft-english-grammar#6', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'It is important for us to learn history', null, '私たちが歴史を学ぶことは大切だ', 'It is ～ for 人 to do「人が…することは～だ」。', 'english', 4,
+   'en-grammar.infinitive', '英語（文法） > 不定詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('aa008be5-202c-5a5a-bc15-9f61591a0ec9', 'draft-english-grammar#7', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'She is good at playing the piano', null, '彼女はピアノを弾くのが得意だ', 'be good at ～ing「～するのが得意だ」。', 'english', 4,
+   'en-grammar.gerund', '英語（文法） > 動名詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('cf5fb0d9-9ed5-5279-b8d6-492cc51f1103', 'draft-english-grammar#8', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'This is the house where he was born', null, 'ここは彼が生まれた家です', '場所を表す関係副詞 where。', 'english', 4,
+   'en-grammar.relative', '英語（文法） > 関係詞', 'reorder', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('d23da22e-8fb9-5325-bbb8-4388dc550ac0', 'draft-english-grammar#9', '63cf6308-b0a3-597e-840f-efbeb93899ae', 'The man standing over there is my uncle', null, '向こうに立っている男性は私のおじです', '現在分詞 standing が後ろから名詞を修飾する。', 'english', 4,
+   'en-grammar.participle', '英語（文法） > 分詞', 'reorder', 'review', 'ai_draft', null, '{"chunks":["The man","standing","over there","is","my uncle"]}'::jsonb, 9)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, status = excluded.status, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order;
+update public.questions set status = 'suspended' where set_id = '63cf6308-b0a3-597e-840f-efbeb93899ae' and status <> 'suspended' and id not in ('a9e1e449-49c9-55e4-91e3-bdc5252d8e70', '270b4fd5-f841-5522-a2bb-e27938343b15', 'abb7de96-d129-54c9-9788-c4642932b7ca', '08df6e54-a810-5329-80ef-acdf4a2466d3', '903c98af-4bfe-5bbb-9370-f1f9a22d0eb6', 'fad6c6b8-6afa-5250-a605-a94b001f1549', 'c66b1dee-b1fd-5959-ab26-9ca2a507657a', 'aa008be5-202c-5a5a-bc15-9f61591a0ec9', 'cf5fb0d9-9ed5-5279-b8d6-492cc51f1103', 'd23da22e-8fb9-5325-bbb8-4388dc550ac0');
+
 -- 英熟語 基本（30問）
 insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
 values ('6fae821b-33b1-5f2f-92de-e67111917e32', 'english', '英熟語 基本', 'よく使う熟語・句動詞。語と語の間のスペースも正確に入力します。', true, false, true, null)

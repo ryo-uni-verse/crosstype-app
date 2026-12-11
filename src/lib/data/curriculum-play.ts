@@ -28,6 +28,7 @@ export async function getUnitProgress(courseIds?: string[]): Promise<UnitProgres
     learning: Number(r.learning),
     mastered: Number(r.mastered),
     due: Number(r.due_today),
+    explain: Number(r.explain),
   }));
 }
 
@@ -87,7 +88,7 @@ export async function getRangeQuestions(range: RangeMeta): Promise<GameQuestion[
   const { data, error } = await supabase
     .from("questions")
     .select(
-      "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, unit_id, sort_order, question_sets!inner(is_official, is_official_test_pool)",
+      "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, kind, extra, unit_id, sort_order, question_sets!inner(is_official, is_official_test_pool)",
     )
     .in("unit_id", ids)
     .eq("status", "published")
@@ -109,6 +110,8 @@ export async function getRangeQuestions(range: RangeMeta): Promise<GameQuestion[
       inputType: q.input_type,
       difficulty: q.difficulty,
       unit: q.unit,
+      kind: q.kind,
+      extra: q.extra,
     }));
 }
 

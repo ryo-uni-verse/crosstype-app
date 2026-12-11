@@ -95,10 +95,28 @@ describe("公式問題の CSV 取り込み: 検証", () => {
     expect(parseOfficialCsv(H, course).errors[0].message).toMatch(/1 行も/);
   });
 
-  it("並べ替え・穴埋め・説明文は取り込めるが、専用の出題画面がまだ無いことを注意する", () => {
-    const r = parseOfficialCsv(csv(",物質の構成,説明文,原子は物質をつくる最小の粒子である,げんしはぶっしつをつくるさいしょうのりゅうしである,かな,原子とは何か,,,,,"), course);
-    expect(r.errors).toEqual([]);
-    expect(r.warnings.some((w) => /専用の出題画面/.test(w.message))).toBe(true);
+  it("並べ替え・穴埋め・説明文・年代は形式ごとの書き方を確かめる", () => {
+    const ok = parseOfficialCsv(
+      csv(
+        ',物質の構成,説明文,原子は物質をつくる最小の粒子である,げんしはぶっしつをつくるさいしょうのりゅうしである,かな,原子とは何か,,,,,"{""template"":""define"",""keywords"":[""粒子""]}"',
+        ",物質の構成,穴埋め,atom,,英字,An ( ) is the smallest particle.,,,,,",
+        ",物質の構成,並べ替え,It is an atom,,英字,それは原子です,,,,,",
+      ),
+      course,
+    );
+    expect(ok.errors).toEqual([]);
+    expect(ok.rows.map((r) => r.kind)).toEqual(["explain", "cloze", "reorder"]);
+
+    const bad = parseOfficialCsv(
+      csv(
+        ',物質の構成,説明文,原子は粒子である,げんしはりゅうしである,かな,原子とは,,,,,"{""keywords"":[""分子""]}"',
+        ",物質の構成,穴埋め,atom,,英字,An atom is small.,,,,,",
+        ",物質の構成,並べ替え,atom,,英字,原子,,,,,",
+        ",物質の構成,年代,鉄砲伝来,てっぽうでんらい,かな,種子島,,,,,",
+      ),
+      course,
+    );
+    expect(bad.errors.map((e) => e.line)).toEqual([2, 3, 4, 5]);
   });
 });
 

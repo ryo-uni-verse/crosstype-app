@@ -5,7 +5,7 @@ import { saveRange, startRange } from "@/app/(app)/play/range-actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { masteredPercent, unlearned, type UnitNode } from "@/lib/game/curriculum-progress";
+import { masteredPercent, questionTotal, unlearned, type UnitCounts, type UnitNode } from "@/lib/game/curriculum-progress";
 
 /** 単元を選んで練習する（親の単元を選ぶと、その下の単元もまとめて出題する） */
 export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[]; initialSelected: string[] }) {
@@ -30,7 +30,7 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
   }, [units, selected]);
   const questionCount = flat
     .filter((n) => selected.has(n.node.id) && !n.ancestors.some((a) => selected.has(a)))
-    .reduce((sum, n) => sum + n.node.counts.total, 0);
+    .reduce((sum, n) => sum + questionTotal(n.node.counts), 0);
 
   const toggle = (node: UnitNode, on: boolean) => {
     setSelected((prev) => {
@@ -81,7 +81,6 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
         {flat.map(({ node, depth, ancestors }) => {
           const inherited = ancestors.some((a) => selected.has(a));
           const checked = covered.has(node.id);
-          const pct = masteredPercent(node.counts);
           return (
             <li key={node.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3", depth > 0 && "bg-slate-50/60")}>
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3" style={{ paddingLeft: `${depth * 1.5}rem` }}>
@@ -94,9 +93,9 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
                   className="size-4 shrink-0 accent-brand"
                 />
                 <span className={cn("font-semibold text-slate-900", depth > 0 && "font-normal text-slate-700")}>{node.name}</span>
-                <span className="shrink-0 text-xs text-slate-500">{node.counts.total}問</span>
+                <span className="shrink-0 text-xs text-slate-500">{questionTotal(node.counts)}問</span>
               </label>
-              <UnitStats pct={pct} unlearnedCount={unlearned(node.counts)} due={node.counts.due} />
+              <UnitStats counts={node.counts} />
             </li>
           );
         })}
@@ -140,20 +139,30 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
   );
 }
 
-/** 定着の割合・未学習の数・復習日が来た数 */
-export function UnitStats({ pct, unlearnedCount, due }: { pct: number; unlearnedCount: number; due: number }) {
+/** 定着の割合・未学習の数・復習日が来た数（説明文は定着の対象外なので題数だけ） */
+export function UnitStats({ counts }: { counts: UnitCounts }) {
+  const pct = masteredPercent(counts);
   return (
-    <span className="flex shrink-0 items-center gap-3 text-xs text-slate-600">
-      <span className="flex items-center gap-1.5" title="30日後の復習まで進んだ用語の割合">
-        <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
-          <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+    <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+      {counts.total > 0 && (
+        <>
+          <span className="flex items-center gap-1.5" title="30日後の復習まで進んだ用語の割合">
+            <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+              <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+            </span>
+            定着 <span className="font-mono font-semibold text-slate-800 tabular-nums">{pct}%</span>
+          </span>
+          <span>
+            未学習 <span className="font-mono font-semibold text-slate-800 tabular-nums">{unlearned(counts)}</span>語
+          </span>
+        </>
+      )}
+      {counts.explain > 0 && (
+        <span title="お題を見て、模範解答を写して打つ問題">
+          説明文 <span className="font-mono font-semibold text-slate-800 tabular-nums">{counts.explain}</span>題
         </span>
-        定着 <span className="font-mono font-semibold text-slate-800 tabular-nums">{pct}%</span>
-      </span>
-      <span>
-        未学習 <span className="font-mono font-semibold text-slate-800 tabular-nums">{unlearnedCount}</span>語
-      </span>
-      {due > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">復習 {due}</span>}
+      )}
+      {counts.due > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">復習 {counts.due}</span>}
     </span>
   );
 }

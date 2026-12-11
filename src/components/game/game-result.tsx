@@ -7,12 +7,14 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
+import { AnswerText } from "./kind-parts";
 import { getSoundEffects } from "@/lib/audio/sfx";
 import { effectiveWpm } from "@/lib/game/effective";
 import { levelProgress } from "@/lib/game/level";
 import { MODE_INFO } from "@/lib/game/modes";
 import { buildPayload, isSavable, type SubmitResult } from "@/lib/game/payload";
 import { needsReview, summarizeTerms, TERM_STATUS_LABEL, type TermReview, type TermStatus } from "@/lib/game/review";
+import { answerLabel } from "@/lib/game/question-kinds";
 import { SRS_STAGE_LABEL, splitUnit } from "@/lib/game/srs";
 import type { EndReason, GameResult as Result, GameSession } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
@@ -217,7 +219,7 @@ function ResultSummary({ result, terms, save }: { result: Result; terms: TermRev
               <span className="ml-2 line-clamp-1 text-xs text-slate-600">
                 {missed
                   .slice(0, 4)
-                  .map((t) => t.question.displayText.split("\n")[0])
+                  .map((t) => answerLabel(t.question).split("\n")[0])
                   .join("・")}
                 {missed.length > 4 && " ほか"}
               </span>
@@ -489,9 +491,13 @@ function TermReviewCard({ terms, srs }: { terms: TermReview[]; srs: SubmitResult
                   {TERM_STATUS_LABEL[t.status]}
                 </span>
                 <span className="font-bold text-slate-900">
-                  {q.displayText.includes("\n") ? <code className="font-mono text-sm">{q.displayText.split("\n")[0]} …</code> : q.displayText}
+                  {q.displayText.includes("\n") ? (
+                    <code className="font-mono text-sm">{q.displayText.split("\n")[0]} …</code>
+                  ) : (
+                    <AnswerText layout={q.layout} text={answerLabel(q)} />
+                  )}
                 </span>
-                {q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && (
+                {q.inputType === "romaji" && q.readingKana && q.readingKana !== q.displayText && q.layout?.type !== "year" && (
                   <span className="text-sm text-slate-500">（{q.readingKana}）</span>
                 )}
                 {unit && (

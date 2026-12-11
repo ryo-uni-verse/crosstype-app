@@ -4,7 +4,8 @@
  *   未学習 = まだ 1 度も解いていない用語
  */
 
-export type UnitCounts = { total: number; learning: number; mastered: number; due: number };
+/** total・learning・mastered・due は説明文を除いた数。説明文（写し打ち）は定着の対象外なので explain に別に数える */
+export type UnitCounts = { total: number; learning: number; mastered: number; due: number; explain: number };
 export type UnitProgressRow = { courseId: string; unitId: string } & UnitCounts;
 
 export type ProgressUnit = { id: string; name: string; parentId: string | null };
@@ -13,11 +14,20 @@ export type ProgressCourse = { id: string; name: string; units: ProgressUnit[] }
 export type UnitNode = { id: string; name: string; counts: UnitCounts; children: UnitNode[] };
 export type CourseProgress = { id: string; name: string; counts: UnitCounts; units: UnitNode[] };
 
-export const EMPTY_COUNTS: UnitCounts = { total: 0, learning: 0, mastered: 0, due: 0 };
+export const EMPTY_COUNTS: UnitCounts = { total: 0, learning: 0, mastered: 0, due: 0, explain: 0 };
 
 export function addCounts(a: UnitCounts, b: UnitCounts): UnitCounts {
-  return { total: a.total + b.total, learning: a.learning + b.learning, mastered: a.mastered + b.mastered, due: a.due + b.due };
+  return {
+    total: a.total + b.total,
+    learning: a.learning + b.learning,
+    mastered: a.mastered + b.mastered,
+    due: a.due + b.due,
+    explain: a.explain + b.explain,
+  };
 }
+
+/** 出題できる問題の数（説明文を含む） */
+export const questionTotal = (c: UnitCounts) => c.total + c.explain;
 
 /** 未学習の数 */
 export const unlearned = (c: UnitCounts) => Math.max(0, c.total - c.learning - c.mastered);
@@ -43,7 +53,7 @@ export function buildCourseProgress(course: ProgressCourse, rows: ReadonlyArray<
         const counts = children.reduce((acc, ch) => addCounts(acc, ch.counts), own.get(u.id) ?? EMPTY_COUNTS);
         return { id: u.id, name: u.name, counts, children };
       })
-      .filter((n) => n.counts.total > 0);
+      .filter((n) => questionTotal(n.counts) > 0);
   const units = build(null);
   return {
     id: course.id,

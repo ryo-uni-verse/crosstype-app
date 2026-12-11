@@ -12,9 +12,9 @@ import { parseCsv } from "@/lib/sets/io";
 import { difficultyOf, normalizeDraft, validateDraft, type QuestionDraft } from "@/lib/sets/question";
 import type { InputKind } from "@/lib/typing";
 import {
-  FORMULA_RE,
+  checkKind,
+  checksHintLeak,
   KIND_LABEL,
-  KINDS_PENDING_UI,
   ORIGIN_LABEL,
   QUESTION_KEY_RE,
   STATUS_LABEL,
@@ -273,17 +273,23 @@ export function parseOfficialCsv(text: string, course: CourseUnits): ParseResult
     const invalid = validateDraft(draft);
     if (invalid) err(invalid);
 
-    if (kind === "formula" && (input !== "english" || !FORMULA_RE.test(draft.display_text))) {
-      err(`化学式は半角英数字で、入力を「英字」にしてください（例: H2O、SO4^2-）: ${draft.display_text}`);
-    }
+    const kindCheck = checkKind({
+      kind,
+      display: draft.display_text,
+      reading: draft.reading_kana || null,
+      input: draft.input_type,
+      hint: draft.prompt_hint,
+      extra,
+    });
+    kindCheck.errors.forEach(err);
+    kindCheck.warnings.forEach(warn);
     if (!draft.prompt_hint) err("ヒント（クイズで出すお題）が空です");
-    else if ([...draft.display_text].length >= 2 && kind !== "code" && draft.prompt_hint.includes(draft.display_text)) {
+    else if ([...draft.display_text].length >= 2 && checksHintLeak(kind) && draft.prompt_hint.includes(draft.display_text)) {
       err("ヒントに答え（問題）がそのまま入っています");
-    } else if (draft.input_type === "romaji" && draft.reading_kana.length >= 3 && draft.prompt_hint.includes(draft.reading_kana)) {
+    } else if (checksHintLeak(kind) && draft.input_type === "romaji" && draft.reading_kana.length >= 3 && draft.prompt_hint.includes(draft.reading_kana)) {
       err("ヒントに答えの読みがそのまま入っています");
     }
     if (!draft.explanation) warn("解説が空です（学習モードで表示されます）");
-    if (KINDS_PENDING_UI.includes(kind)) warn(`「${KIND_LABEL[kind]}」の専用の出題画面はこれから作ります。それまでは通常のタイピング問題として出題されます`);
 
     const dupKey = `${kind}\u0000${draft.display_text}`;
     const prevDisplay = seenDisplay.get(dupKey);

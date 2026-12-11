@@ -1,0 +1,20 @@
+{
+  "key": "draft-english-grammar",
+  "subject": "english",
+  "inputType": "english",
+  "title": "英文法 穴埋め・並べ替え（AI 下書き）",
+  "description": "空欄に入る語を打つ・語群を正しい順に並べて打つ。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    { "kind": "cloze", "display": "to", "hint": "I'm looking forward ( ) seeing you.", "explanation": "look forward to ～ing「～するのを楽しみに待つ」。to の後は動名詞。", "unit": "en-idiom.phrase" },
+    { "kind": "cloze", "display": "been", "hint": "I have ( ) to Kyoto twice.", "explanation": "have been to ～「～へ行ったことがある」（経験）。", "unit": "en-grammar.perfect" },
+    { "kind": "cloze", "display": "whose", "hint": "I have a friend ( ) father is a doctor.", "explanation": "所有格の関係代名詞 whose。", "unit": "en-grammar.relative" },
+    { "kind": "cloze", "display": "had", "hint": "If I ( ) known the truth, I would have told you.", "explanation": "仮定法過去完了: If + had + 過去分詞, would have + 過去分詞。", "unit": "en-grammar.subjunctive" },
+    { "kind": "cloze", "display": "than", "hint": "This box is heavier ( ) that one.", "explanation": "比較級 + than。", "unit": "en-grammar.comparison" },
+    { "kind": "cloze", "display": "by", "hint": "This letter was written ( ) my sister.", "explanation": "受動態の動作主は by で表す。", "unit": "en-grammar.passive" },
+    { "kind": "reorder", "display": "It is important for us to learn history", "hint": "私たちが歴史を学ぶことは大切だ", "explanation": "It is ～ for 人 to do「人が…することは～だ」。", "unit": "en-grammar.infinitive" },
+    { "kind": "reorder", "display": "She is good at playing the piano", "hint": "彼女はピアノを弾くのが得意だ", "explanation": "be good at ～ing「～するのが得意だ」。", "unit": "en-grammar.gerund" },
+    { "kind": "reorder", "display": "This is the house where he was born", "hint": "ここは彼が生まれた家です", "explanation": "場所を表す関係副詞 where。", "unit": "en-grammar.relative" },
+    { "kind": "reorder", "display": "The man standing over there is my uncle", "hint": "向こうに立っている男性は私のおじです", "explanation": "現在分詞 standing が後ろから名詞を修飾する。", "unit": "en-grammar.participle", "extra": { "chunks": ["The man", "standing", "over there", "is", "my uncle"] } }
+  ]
+}

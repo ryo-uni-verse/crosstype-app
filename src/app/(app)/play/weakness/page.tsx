@@ -17,6 +17,7 @@ export default function WeaknessPage({ searchParams }: PageProps<"/play/weakness
   return (
     <>
       <PageHeader
+        className="play-focus-hide"
         title="苦手克服モード"
         description={`これまでのプレイデータから苦手なキーと間違えた用語を集計し、重点的に ${WEAKNESS_QUESTION_COUNT} 問を出題します。`}
       />
@@ -34,7 +35,7 @@ async function WeaknessContent({ searchParams }: { searchParams: PageProps<"/pla
 
   return (
     <div className="space-y-6">
-      <nav aria-label="教科で絞り込む" className="flex flex-wrap gap-2">
+      <nav aria-label="教科で絞り込む" className="play-focus-hide flex flex-wrap gap-2">
         <FilterLink href="/play/weakness" active={subject === null} label="全教科" />
         {SUBJECTS.map((s) => (
           <FilterLink key={s.code} href={`/play/weakness?subject=${s.code}`} active={subject === s.code} label={s.name} />
@@ -48,7 +49,7 @@ async function WeaknessContent({ searchParams }: { searchParams: PageProps<"/pla
       )}
 
       {plan.hasData && (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="play-focus-hide grid gap-4 md:grid-cols-3">
           <WeakList title="ミス率が高いキー" items={plan.missKeys} empty="目立って多いミスはありません" />
           <WeakList title="反応が遅いキー" items={plan.slowKeys} empty="目立って遅いキーはありません" />
           <Card>

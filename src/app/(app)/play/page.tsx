@@ -11,7 +11,7 @@ import { UnitStats } from "@/components/play/course-range-form";
 import { getCurriculum } from "@/lib/data/official-questions";
 import { getUnitProgress, listPracticeRanges } from "@/lib/data/curriculum-play";
 import { listPracticeSets } from "@/lib/data/question-sets";
-import { buildCourseProgress, masteredPercent, unlearned } from "@/lib/game/curriculum-progress";
+import { buildCourseProgress, questionTotal } from "@/lib/game/curriculum-progress";
 import { GAME_MODES, isDedicatedMode, MODE_INFO, type GameMode } from "@/lib/game/modes";
 
 const DEDICATED_HREF: Partial<Record<GameMode, string>> = { weakness: "/play/weakness", review: "/play/review" };
@@ -48,7 +48,7 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
   const courses = curriculum
     .filter((c) => !selected || c.subject === selected)
     .map((c) => ({ subject: c.subject, progress: buildCourseProgress(c, progressRows) }))
-    .filter((c) => c.progress.counts.total > 0);
+    .filter((c) => questionTotal(c.progress.counts) > 0);
   // 公開中の問題が 1 問もない問題集（確認待ちだけの科目の問題集など）は出さない
   const sets = allSets.filter((s) => s.questionCount > 0);
   const visible = selected ? sets.filter((s) => s.subject === selected) : sets;
@@ -90,11 +90,11 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
                     <span className="flex items-start justify-between gap-3">
                       <span className="font-bold text-slate-900">{c.name}</span>
                       <span className="shrink-0 text-xs text-slate-500">
-                        {c.units.length}単元・{c.counts.total}問
+                        {c.units.length}単元・{questionTotal(c.counts)}問
                       </span>
                     </span>
                     <span className="mt-2 block">
-                      <UnitStats pct={masteredPercent(c.counts)} unlearnedCount={unlearned(c.counts)} due={c.counts.due} />
+                      <UnitStats counts={c.counts} />
                     </span>
                   </Link>
                 </li>

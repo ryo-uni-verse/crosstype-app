@@ -2,6 +2,7 @@
  * タイピング画面の読み上げ文（スクリーンリーダー用）。
  * 1 打鍵ごとには読み上げず、出題・答え合わせ・ヒント・（設定で）ミスしたキーを短く伝える。
  */
+import { answerLabel, formulaLabel, quizLabel, quizPrompt, type QuestionLayout } from "@/lib/game/question-kinds";
 import { MAX_HINT_LEVEL, isQuizQuestion, maskAnswer } from "@/lib/game/quiz";
 
 type Q = {
@@ -10,7 +11,12 @@ type Q = {
   promptHint: string | null;
   explanation: string | null;
   inputType: "romaji" | "english" | "code";
+  kind?: string;
+  layout?: QuestionLayout;
 };
+
+/** 答えの読み上げ（化学式は下付き・上付きを言葉にする） */
+const spokenAnswer = (q: Q) => (q.layout?.type === "formula" ? formulaLabel(q.displayText) : answerLabel(q));
 
 const KEY_NAMES: Record<string, string> = {
   " ": "スペース",
@@ -64,7 +70,10 @@ export function announceQuestion(q: Q, opts: { index: number; total: number | nu
   if (opts.quiz && isQuizQuestion(q)) {
     const length = [...opts.target].length;
     const unit = q.inputType === "romaji" ? "読み" : "答え";
-    return `${head}この用語は？ ${q.promptHint}。${unit}は${length}文字。`;
+    const l = q.layout;
+    const main = l?.type === "cloze" ? `${l.before}、空欄、${l.after}` : (quizPrompt(q).main ?? "");
+    const chunks = l?.type === "reorder" ? `語群は ${l.chunks.join("、")}。` : "";
+    return `${head}${quizLabel(q)} ${main}。${chunks}${unit}は${length}文字。`;
   }
   if (q.inputType === "romaji") {
     const reading = q.readingKana && q.readingKana !== q.displayText ? `、読み ${opts.target}` : "";
@@ -80,8 +89,9 @@ export function announceQuestion(q: Q, opts: { index: number; total: number | nu
 /** 答え合わせの読み上げ（次の出題の前に続けて読む） */
 export function announceAnswered(q: Q, opts: { firstTry: boolean; quiz: boolean }): string {
   if (opts.quiz && isQuizQuestion(q)) {
-    if (opts.firstTry) return `初回正答、${q.displayText}。`;
-    return `もう一度覚えよう。答えは ${q.displayText}。${q.promptHint ? `意味は ${q.promptHint}。` : ""}`;
+    if (opts.firstTry) return `初回正答、${spokenAnswer(q)}。`;
+    const meaning = q.layout?.type === "cloze" ? null : q.promptHint;
+    return `もう一度覚えよう。答えは ${spokenAnswer(q)}。${meaning ? `意味は ${meaning}。` : ""}`;
   }
   return opts.firstTry ? "ノーミス。" : "完了。";
 }

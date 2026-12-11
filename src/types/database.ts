@@ -523,7 +523,7 @@ isOneToOne: false
                            },
 "get_review_queue":
 { Args: { "p_limit"?: number,"p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: {
-              "difficulty": number,"display_text": string,"explanation": string,"id": string,"input_type": Database["public"]['Enums']["input_type"],"is_new": boolean,"prompt_hint": string,"reading_kana": string,"srs_due_on": string,"srs_stage": number,"subject": Database["public"]['Enums']["subject_code"],"unit": string
+              "difficulty": number,"display_text": string,"explanation": string,"extra": Json,"id": string,"input_type": Database["public"]['Enums']["input_type"],"is_new": boolean,"kind": Database["public"]['Enums']["question_kind"],"prompt_hint": string,"reading_kana": string,"srs_due_on": string,"srs_stage": number,"subject": Database["public"]['Enums']["subject_code"],"unit": string
             }[]
                            },
 "get_subject_mastery":
@@ -533,7 +533,7 @@ isOneToOne: false
                            },
 "get_unit_progress":
 { Args: { "p_course_ids"?: (string)[] }; Returns: {
-              "course_id": string,"due_today": number,"learning": number,"mastered": number,"total": number,"unit_id": string
+              "course_id": string,"due_today": number,"explain": number,"learning": number,"mastered": number,"total": number,"unit_id": string
             }[]
                            },
 "import_official_questions":

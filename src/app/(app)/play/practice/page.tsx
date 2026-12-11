@@ -32,7 +32,8 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
   const base = `/play/practice?set=${data.set.id}`;
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      {/* プレイ中は隠して出題を上に出す（play-focus-hide） */}
+      <header className="play-focus-hide flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={cn("flex items-center gap-2 text-sm font-bold", subject.textClass)}>
             <span aria-hidden className={cn("size-2 rounded-full", subject.dotClass)} />
@@ -45,7 +46,7 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
         </Link>
       </header>
       {units.length > 1 && (
-        <nav aria-label="単元で絞り込む" className="flex flex-wrap gap-2" data-testid="unit-filter">
+        <nav aria-label="単元で絞り込む" className="play-focus-hide flex flex-wrap gap-2" data-testid="unit-filter">
           <UnitLink href={base} active={unit === null} label={`すべて（${data.questions.length}）`} />
           {units.map((u) => (
             <UnitLink
