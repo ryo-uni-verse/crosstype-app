@@ -128,7 +128,7 @@ test("英文法: 穴埋め（空欄に入る語）と並べ替え（語群）", 
 test("年代: クイズでは「出来事 → 年」「年 → 出来事」のどちらかで出題する", async ({ page }) => {
   const s = await createUser("student", "年代 さん");
   await login(page, s.email, s.password);
-  const { data: qs } = await admin.from("questions").select("display_text, reading_kana, prompt_hint, input_type").eq("unit_id", "jhist.years");
+  const { data: qs } = await admin.from("questions").select("display_text, reading_kana, prompt_hint, input_type").eq("unit_id", "jhist.years").eq("status", "published");
   expect(qs!.length).toBeGreaterThan(0);
 
   await page.goto("/play/range?units=jhist.years");
