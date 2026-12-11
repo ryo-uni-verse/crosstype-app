@@ -29,7 +29,7 @@ test("生徒の画面（ホーム〜プレイ・結果・評価テスト・ダ�
   await login(page, s.email, s.password);
   const { data: set } = await admin.from("question_sets").select("id").like("title", "情報I 用語（情報デザイン%").single();
 
-  for (const path of ["/home", "/play", "/play/review", "/play/weakness", "/test", "/dashboard", "/ranking", "/sets", "/profile"]) {
+  for (const path of ["/home", "/play", "/play/course/phys-basic", "/play/range?units=phys-basic.motion", "/play/review", "/play/weakness", "/test", "/dashboard", "/ranking", "/sets", "/profile"]) {
     await page.goto(path);
     await expectNoViolations(page, path);
   }

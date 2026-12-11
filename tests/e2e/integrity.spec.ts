@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { acceptNextDialog, admin, cleanup, createUser, followGuide, login, RESULT, type TestUser } from "./support";
+import { acceptNextDialog, admin, cleanup, createUser, followGuide, login, openPracticeSet, RESULT, type TestUser } from "./support";
 
 /**
  * 6-B 評価の公正さ
@@ -16,8 +16,7 @@ async function classWith(teacher: TestUser, students: TestUser[], name: string) 
 }
 
 async function playPractice(page: Page, delay: number) {
-  await page.goto("/play");
-  await page.getByRole("link", { name: /情報I 用語（情報デザイン/ }).click();
+  await openPracticeSet(page, /情報I 用語（情報デザイン/);
   await page.getByRole("button", { name: /丁寧モード/ }).click();
   await page.getByRole("button", { name: "5", exact: true }).click();
   await page.getByRole("button", { name: "10問" }).click();

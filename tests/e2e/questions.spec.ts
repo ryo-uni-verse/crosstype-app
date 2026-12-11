@@ -126,7 +126,8 @@ test("問題管理: 管理者が教科担当を設定 → CSV 検証・差分 �
   await login(sp, s.email, s.password);
   await expect(sp.locator("header").getByRole("link", { name: "問題管理" })).toHaveCount(0);
   await sp.goto("/play?subject=science");
-  const setLink = sp.getByRole("link", { name: /^化学基礎 / });
+  await sp.getByTestId("set-list").locator("summary").click();
+  const setLink = sp.getByTestId("set-list").getByRole("link", { name: /^化学基礎 / });
   await expect(setLink).toContainText("1問");
   await sctx.close();
 });

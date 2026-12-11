@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { VirtualKeyboard } from "@/components/keyboard/virtual-keyboard";
@@ -46,7 +46,10 @@ export function PlayClient({
   questionSetId,
   initialMode,
   lockedMode,
+  header,
 }: {
+  /** 見出し（教科・単元など）。プレイ中は出題に集中できるよう隠す */
+  header?: ReactNode;
   questions: GameQuestion[];
   subject: SubjectCode | null;
   questionSetId: string | null;
@@ -100,15 +103,43 @@ export function PlayClient({
   };
 
   const status = useStore(session?.store ?? EMPTY_STORE, (v) => v.status);
+  const playing = !!session && status === "playing";
+
+  // プレイ中はメニューを隠して出題を画面の上に出す（<html data-playing> を見て CSS が隠す）
+  useEffect(() => {
+    if (!playing) return;
+    document.documentElement.dataset.playing = "true";
+    return () => {
+      delete document.documentElement.dataset.playing;
+    };
+  }, [playing]);
+
+  // マウス・タッチで最後に押したボタン類（Tab で移動したら忘れる）。
+  // :focus-visible はキーを押した瞬間にブラウザが付け直すため、判定に使えない
+  const pointerPressed = useRef<Element | null>(null);
+  useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      pointerPressed.current = e.target instanceof Element ? e.target.closest(PRESSABLE) : null;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") pointerPressed.current = null;
+    };
+    window.addEventListener("pointerdown", onPointer, { capture: true });
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, { capture: true });
+      window.removeEventListener("keydown", onKey, { capture: true });
+    };
+  }, []);
 
   useKeyCapture((e) => {
     if (!session || status !== "playing") {
-      // ダイアログやフォーム操作中は奪わない
-      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement) return;
-      if (e.key === " " && !e.repeat && !document.querySelector("[role=dialog]")) {
-        e.preventDefault();
-        start();
-      }
+      if (e.key !== " " || e.repeat || document.querySelector("[role=dialog]")) return;
+      // 文字を入力する欄と、キーボードで選んでいるボタン（Tab で移動したもの）はスペースで押せるように残す。
+      // マウスで押したボタンにフォーカスが残っているだけなら、スペースで開始する
+      if (!spaceStarts(e.target, pointerPressed.current)) return;
+      e.preventDefault();
+      start();
       return;
     }
     if (e.key === "Escape") {
@@ -139,6 +170,7 @@ export function PlayClient({
   if (!session || status === "ready") {
     return (
       <div className="space-y-4">
+        {header}
         <TouchKeyboardNotice />
         <SettingsBar />
         <GameSetup
@@ -155,7 +187,9 @@ export function PlayClient({
 
   if (status === "finished") {
     return (
-      <GameResultView
+      <div className="space-y-4">
+        {header}
+        <GameResultView
         key={session.finishedAt}
         session={session}
         subject={subject}
@@ -163,7 +197,8 @@ export function PlayClient({
         playToken={playTokens.get(session) ?? Promise.resolve(null)}
         onRetry={start}
         onChangeMode={() => setSession(null)}
-      />
+        />
+      </div>
     );
   }
 
@@ -177,10 +212,10 @@ export function PlayClient({
         </Alert>
       )}
       {warning === "caps" && <Alert tone="info">CapsLock がオンになっています。大文字・小文字に注意してください。</Alert>}
-      {session.settings.mode === "rpg_battle" && <RpgArena session={session} subject={subject} />}
-      <LastAnswer session={session} />
       <PromptView session={session} />
       <KeyboardGuide session={session} />
+      <LastAnswer session={session} />
+      {session.settings.mode === "rpg_battle" && <RpgArena session={session} subject={subject} />}
       <div className="flex justify-end">
         <Button variant="ghost" size="sm" onClick={() => session.finish(performance.now(), "quit")}>
           終了して結果を見る（Esc）
@@ -188,6 +223,19 @@ export function PlayClient({
       </div>
     </div>
   );
+}
+
+const PRESSABLE = "button, a, summary, input, [role=button], [role=radio], [role=switch], [role=checkbox]";
+
+/** 設定画面・結果画面でスペースキーを「開始」に使ってよいか */
+function spaceStarts(target: EventTarget | null, pointerPressed: Element | null): boolean {
+  if (!(target instanceof HTMLElement)) return true;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return false;
+  if (target instanceof HTMLInputElement && !["radio", "checkbox", "range", "button", "submit"].includes(target.type)) return false;
+  const pressable = target.closest(PRESSABLE);
+  if (!pressable) return true;
+  // マウスで押してフォーカスが残っているだけなら開始。Tab で選んだボタンはスペースで押せるように残す
+  return pressable === pointerPressed;
 }
 
 function KeyboardGuide({ session }: { session: GameSession }) {

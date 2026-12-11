@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@/components/ui/cn";
 import { useSettings } from "@/stores/settings-store";
 
-/** タイピング設定（端末ごとに保存）。プレイ中もキー操作を妨げないよう、すべてマウス操作のトグル */
+/** タイピング設定（端末ごとに保存）。よく使う項目だけを並べ、残りは「詳細設定」に畳む */
 export function SettingsBar() {
   const s = useSettings();
   const prefs = s.romajiPrefs;
@@ -13,7 +13,6 @@ export function SettingsBar() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
       <Toggle label="キーボード" checked={s.showKeyboard} onChange={(v) => s.update({ showKeyboard: v })} />
-      <Toggle label="運指の色" checked={s.showFingers} onChange={(v) => s.update({ showFingers: v })} />
       <Toggle label="効果音" checked={s.soundOn} onChange={(v) => s.update({ soundOn: v })} />
       <Segment
         label="配列"
@@ -24,37 +23,44 @@ export function SettingsBar() {
         ]}
         onChange={(layout) => s.update({ layout })}
       />
-      <Segment
-        label="ん"
-        value={prefs.nDisplay}
-        options={[
-          ["nn", "nn"],
-          ["n", "n"],
-        ]}
-        onChange={(nDisplay) => s.setRomajiPrefs({ ...prefs, nDisplay })}
-      />
-      <Segment
-        label="っ"
-        value={prefs.sokuon}
-        options={[
-          ["double", "重ね打ち"],
-          ["ltu", "ltu"],
-          ["xtu", "xtu"],
-        ]}
-        onChange={(sokuon) => s.setRomajiPrefs({ ...prefs, sokuon })}
-      />
-      <Toggle label="自動インデント" checked={s.autoIndent} onChange={(v) => s.update({ autoIndent: v })} />
-      <button
-        type="button"
-        onClick={s.resetRomajiPrefs}
-        className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
-        title="打ち方から学習したローマ字の表示（shi / si など）を初期状態に戻します"
-      >
-        ローマ字表示の学習をリセット
-      </button>
-      <Link href="/profile" className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
-        文字の大きさ・読み上げの設定
-      </Link>
+      {/* よく変える 3 つ以外は「詳細設定」にまとめる */}
+      <details className="group w-full sm:ml-auto sm:w-auto" data-testid="settings-more">
+        <summary className="cursor-pointer text-slate-600 select-none hover:text-slate-900">詳細設定</summary>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-slate-100 pt-3 sm:max-w-xl">
+          <Toggle label="運指の色" checked={s.showFingers} onChange={(v) => s.update({ showFingers: v })} />
+          <Segment
+            label="ん"
+            value={prefs.nDisplay}
+            options={[
+              ["nn", "nn"],
+              ["n", "n"],
+            ]}
+            onChange={(nDisplay) => s.setRomajiPrefs({ ...prefs, nDisplay })}
+          />
+          <Segment
+            label="っ"
+            value={prefs.sokuon}
+            options={[
+              ["double", "重ね打ち"],
+              ["ltu", "ltu"],
+              ["xtu", "xtu"],
+            ]}
+            onChange={(sokuon) => s.setRomajiPrefs({ ...prefs, sokuon })}
+          />
+          <Toggle label="自動インデント" checked={s.autoIndent} onChange={(v) => s.update({ autoIndent: v })} />
+          <button
+            type="button"
+            onClick={s.resetRomajiPrefs}
+            className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
+            title="打ち方から学習したローマ字の表示（shi / si など）を初期状態に戻します"
+          >
+            ローマ字表示の学習をリセット
+          </button>
+          <Link href="/profile" className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
+            文字の大きさ・読み上げの設定
+          </Link>
+        </div>
+      </details>
     </div>
   );
 }

@@ -76,3 +76,11 @@ export async function followGuide(page: Page, { delay = 110, maxKeys = 3000 } = 
 
 /** window.confirm を承認する（1 回分） */
 export const acceptNextDialog = (page: Page) => page.once("dialog", (d) => d.accept());
+
+/** プレイ画面の「問題集から選ぶ」を開いて、問題集を選ぶ */
+export async function openPracticeSet(page: Page, title: RegExp | string, path = "/play") {
+  await page.goto(path);
+  await page.getByTestId("set-list").locator("summary").click();
+  await page.getByTestId("set-list").getByRole("link", { name: title }).click();
+  await expect(page).toHaveURL(/\/play\/practice\?set=/);
+}
