@@ -4,6 +4,7 @@
   "inputType": "romaji",
   "title": "評論語彙",
   "description": "評論文の読解に欠かせない抽象語。漢字の読みと意味を指で覚えます。",
+  "unit": "現代の国語 > 評論語彙",
   "questions": [
     { "display": "概念", "reading": "がいねん", "hint": "物事の本質をとらえた、一般的な意味内容", "explanation": "個々の事物から共通する性質を取り出してまとめた考え。" },
     { "display": "抽象", "reading": "ちゅうしょう", "hint": "個々の事物から共通の性質を抜き出してとらえること", "explanation": "対義語は「具体」。" },

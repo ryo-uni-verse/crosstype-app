@@ -24,6 +24,23 @@ describe("シードデータ", () => {
     expect(() => buildSeedSql(sets)).not.toThrow();
   });
 
+  it("練習用の問題には全問に単元（「科目 > 単元」、60 文字以内）がある", () => {
+    for (const set of sets.filter((s) => !s.testPool)) {
+      for (const q of set.questions) {
+        const unit = q.unit ?? set.unit;
+        expect(unit, `${set.key}: ${q.display}`).toMatch(/^.+ > .+$/);
+        expect(unit!.length).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+
+  it("問題は ID ごとに上書きし、消えた問題だけを削除する（生徒の成績を消さない）", () => {
+    const sql = buildSeedSql(sets.slice(0, 1));
+    expect(sql).toMatch(/on conflict \(id\) do update set set_id = excluded\.set_id/);
+    expect(sql).toMatch(/delete from public\.questions where set_id = '[0-9a-f-]+' and id not in \(/);
+    expect(sql).not.toMatch(/delete from public\.questions where set_id = '[0-9a-f-]+';/);
+  });
+
   for (const set of sets) {
     it(`${set.title}: 全問がガイドどおりにミスなしで打ち切れる`, () => {
       for (const q of set.questions) {

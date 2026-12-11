@@ -26,6 +26,8 @@ export type GameQuestion = {
   explanation: string | null;
   inputType: InputKind;
   difficulty: number;
+  /** 単元（「科目 > 単元」）。結果画面の振り返りに表示する */
+  unit?: string | null;
 };
 
 export type EndReason = "completed" | "time_up" | "lives_out" | "victory" | "defeat" | "quit";
@@ -208,6 +210,11 @@ export class GameSession<M extends SessionMode = GameMode> {
       }
     });
     this.store = createStore<GameView>(() => this.makeView("ready"));
+  }
+
+  /** 出題できる問題（結果画面の振り返りで、ID から問題を引くのに使う） */
+  get questions(): readonly GameQuestion[] {
+    return this.queue;
   }
 
   get playableCount(): number {

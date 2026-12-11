@@ -4,6 +4,7 @@
   "inputType": "english",
   "title": "英語 基本例文",
   "description": "文法事項を含む基本例文。大文字・句読点・アポストロフィまで正確に入力します。",
+  "unit": "英語 > 基本例文（文法）",
   "questions": [
     { "display": "How are you doing today?", "hint": "今日の調子はどうですか。", "explanation": "あいさつの定番表現。" },
     { "display": "I have been studying English for three years.", "hint": "私は3年間英語を勉強しています。", "explanation": "現在完了進行形（have been + -ing）。" },

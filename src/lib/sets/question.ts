@@ -21,7 +21,11 @@ export type QuestionDraft = {
   explanation: string;
   /** null = 長さから自動 */
   difficulty: number | null;
+  /** 単元（「科目 > 単元」の形を推奨。空 = なし） */
+  unit: string;
 };
+
+export const MAX_UNIT_LENGTH = 60;
 
 export const emptyDraft = (input_type: InputKind = "romaji"): QuestionDraft => ({
   display_text: "",
@@ -30,6 +34,7 @@ export const emptyDraft = (input_type: InputKind = "romaji"): QuestionDraft => (
   prompt_hint: "",
   explanation: "",
   difficulty: null,
+  unit: "",
 });
 
 /** 打鍵対象の長さから難易度を付ける（かなは 1 文字 ≒ 2 打鍵） */
@@ -51,6 +56,7 @@ export function normalizeDraft(q: QuestionDraft): QuestionDraft {
     reading_kana: q.input_type === "romaji" ? katakanaToHiragana(q.reading_kana.trim()) : "",
     prompt_hint: q.prompt_hint.trim(),
     explanation: q.explanation.trim(),
+    unit: (q.unit ?? "").replace(/\s+/g, " ").trim(),
   };
 }
 
@@ -60,6 +66,7 @@ export function validateDraft(raw: QuestionDraft): string | null {
   if (!q.display_text) return "問題（表示）を入力してください";
   if ([...q.display_text].length > 500) return "問題（表示）は 500 文字以内にしてください";
   if (q.prompt_hint.length > 1000 || q.explanation.length > 1000) return "ヒント・解説は 1000 文字以内にしてください";
+  if (q.unit.length > MAX_UNIT_LENGTH) return `単元は ${MAX_UNIT_LENGTH} 文字以内にしてください`;
   if (q.input_type === "romaji") {
     if (!q.reading_kana) return "読み（ひらがな）を入力してください";
     if (!KANA_RE.test(q.reading_kana)) return "読みに使えない文字があります（ひらがな・ー・、。・「」！？・英数字のみ）";
@@ -90,6 +97,7 @@ export const draftSchema = z.object({
   prompt_hint: z.string().max(2000),
   explanation: z.string().max(2000),
   difficulty: z.number().int().min(1).max(5).nullable(),
+  unit: z.string().max(200).default(""),
 });
 
 export const draftsSchema = z.array(draftSchema).max(MAX_QUESTIONS);
@@ -105,5 +113,6 @@ export function toDbRow(raw: QuestionDraft) {
     prompt_hint: q.prompt_hint || null,
     explanation: q.explanation || null,
     difficulty: difficultyOf(q),
+    unit: q.unit || null,
   };
 }

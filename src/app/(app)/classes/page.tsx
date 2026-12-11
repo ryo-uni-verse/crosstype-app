@@ -8,6 +8,9 @@ import { requireUser, type CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { ClassOverviewTable } from "@/components/analytics/class-overview";
 import { getClassOverview } from "@/lib/data/class-overview";
+import { getClassRetention } from "@/lib/data/retention";
+import { classMasteredRate } from "@/lib/game/srs";
+import { getSubject } from "@/lib/subjects";
 import { BulkDelete } from "@/components/classes/bulk-delete";
 import { IssuePanel } from "@/components/classes/issue-panel";
 import { ExamPanel } from "@/components/classes/exam-panel";
@@ -102,6 +105,13 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
             </Suspense>
           </div>
 
+          <div className="mt-4 rounded-lg border border-slate-200 p-4">
+            <p className="text-sm font-semibold text-slate-700">クラス全体の記憶の定着（公式問題集）</p>
+            <Suspense fallback={<Skeleton className="mt-2 h-16" />}>
+              <ClassRetention classId={c.id} />
+            </Suspense>
+          </div>
+
           <div className="mt-4 rounded-lg border border-slate-200">
             <p className="border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
               生徒の概況（{c.class_members.length} 人）
@@ -124,6 +134,43 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
         </Card>
       ))}
     </div>
+  );
+}
+
+async function ClassRetention({ classId }: { classId: string }) {
+  const rows = await getClassRetention(classId);
+  if (!rows) return <p className="mt-2 text-sm text-danger">定着の集計を読み込めませんでした。</p>;
+  if (rows.length === 0 || rows[0].memberCount === 0) {
+    return <p className="mt-2 text-sm text-slate-500">生徒が参加すると、教科ごとの定着率が表示されます。</p>;
+  }
+  return (
+    <>
+      <table className="mt-2 w-full text-sm" data-testid="class-retention">
+        <thead>
+          <tr className="text-left text-xs text-slate-500">
+            <th className="py-1 font-medium">教科</th>
+            <th className="py-1 text-right font-medium">定着率</th>
+            <th className="py-1 text-right font-medium">定着（延べ）</th>
+            <th className="py-1 text-right font-medium">覚えている途中</th>
+            <th className="py-1 text-right font-medium">今日の復習待ち</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+          {rows.map((r) => (
+            <tr key={r.subject}>
+              <td className={`py-1.5 font-sans ${getSubject(r.subject).textClass}`}>{getSubject(r.subject).name}</td>
+              <td className="py-1.5 text-right font-bold text-slate-900">{classMasteredRate(r.mastered, r.memberCount, r.totalQuestions)}%</td>
+              <td className="py-1.5 text-right text-slate-700">{r.mastered}</td>
+              <td className="py-1.5 text-right text-slate-700">{r.learning}</td>
+              <td className="py-1.5 text-right text-slate-700">{r.dueToday}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-slate-500">
+        定着率 = 定着した用語の延べ数 ÷（生徒 {rows[0].memberCount} 人 × 教科の公式問題数）。生徒ごとの内訳は、名前からダッシュボードを開くと見られます。
+      </p>
+    </>
   );
 }
 

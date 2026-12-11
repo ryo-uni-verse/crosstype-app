@@ -4,12 +4,12 @@ import { MAX_QUESTIONS, type QuestionDraft } from "./question";
 
 /**
  * 問題集の一括インポート・エクスポート。
- *   CSV : 見出し行あり。display_text, reading_kana, input_type, prompt_hint, explanation, difficulty
- *         （日本語の見出し 問題, 読み, 入力種別, ヒント, 解説, 難易度 も可）
- *   JSON: シードと同じ形 { title, subject, description, questions: [{ display, reading, inputType, hint, explanation, difficulty }] }
+ *   CSV : 見出し行あり。display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit
+ *         （日本語の見出し 問題, 読み, 入力種別, ヒント, 解説, 難易度, 単元 も可。unit 列はなくてもよい）
+ *   JSON: シードと同じ形 { title, subject, description, questions: [{ display, reading, inputType, hint, explanation, difficulty, unit }] }
  *         または questions の配列だけ
  */
-export const CSV_HEADER = ["display_text", "reading_kana", "input_type", "prompt_hint", "explanation", "difficulty"] as const;
+export const CSV_HEADER = ["display_text", "reading_kana", "input_type", "prompt_hint", "explanation", "difficulty", "unit"] as const;
 
 const HEADER_ALIASES: Record<string, (typeof CSV_HEADER)[number]> = {
   display_text: "display_text",
@@ -32,6 +32,8 @@ const HEADER_ALIASES: Record<string, (typeof CSV_HEADER)[number]> = {
   解説: "explanation",
   difficulty: "difficulty",
   難易度: "difficulty",
+  unit: "unit",
+  単元: "unit",
 };
 
 const TYPE_ALIASES: Record<string, InputKind> = {
@@ -90,7 +92,15 @@ function inferType(display: string, reading: string): InputKind {
 }
 
 function toDraft(
-  v: { display?: unknown; reading?: unknown; type?: unknown; hint?: unknown; explanation?: unknown; difficulty?: unknown },
+  v: {
+    display?: unknown;
+    reading?: unknown;
+    type?: unknown;
+    hint?: unknown;
+    explanation?: unknown;
+    difficulty?: unknown;
+    unit?: unknown;
+  },
   line: string,
   errors: string[],
 ): QuestionDraft | null {
@@ -122,6 +132,7 @@ function toDraft(
     prompt_hint: str(v.hint),
     explanation: str(v.explanation),
     difficulty,
+    unit: str(v.unit),
   };
 }
 
@@ -140,7 +151,7 @@ export function importCsv(text: string): ImportResult {
   const header = rows[0].map((h) => HEADER_ALIASES[h.trim().toLowerCase()] ?? HEADER_ALIASES[h.trim()]);
   const hasHeader = header.includes("display_text");
   const columns = hasHeader ? header : [...CSV_HEADER];
-  if (!hasHeader) errors.push("見出し行がないので、列の順を display_text, reading_kana, input_type, prompt_hint, explanation, difficulty とみなしました");
+  if (!hasHeader) errors.push("見出し行がないので、列の順を display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit とみなしました");
   const drafts: QuestionDraft[] = [];
   rows.slice(hasHeader ? 1 : 0).forEach((r, i) => {
     const get = (k: (typeof CSV_HEADER)[number]) => {
@@ -156,6 +167,7 @@ export function importCsv(text: string): ImportResult {
         hint: get("prompt_hint"),
         explanation: get("explanation"),
         difficulty: get("difficulty"),
+        unit: get("unit"),
       },
       `${i + (hasHeader ? 2 : 1)} 行目`,
       errors,
@@ -192,6 +204,7 @@ export function importJson(text: string): ImportResult & { meta?: Omit<JsonSet, 
         hint: o.hint ?? o.prompt_hint,
         explanation: o.explanation,
         difficulty: o.difficulty,
+        unit: o.unit,
       },
       `${i + 1} 問目`,
       errors,
@@ -213,12 +226,13 @@ export type ExportQuestion = {
   prompt_hint: string | null;
   explanation: string | null;
   difficulty: number;
+  unit?: string | null;
 };
 
 export function exportCsv(questions: readonly ExportQuestion[]): string {
   return toCsv(
     CSV_HEADER,
-    questions.map((q) => [q.display_text, q.reading_kana, q.input_type, q.prompt_hint, q.explanation, q.difficulty]),
+    questions.map((q) => [q.display_text, q.reading_kana, q.input_type, q.prompt_hint, q.explanation, q.difficulty, q.unit ?? null]),
   );
 }
 
@@ -239,6 +253,7 @@ export function exportJson(
           ...(q.prompt_hint ? { hint: q.prompt_hint } : {}),
           ...(q.explanation ? { explanation: q.explanation } : {}),
           difficulty: q.difficulty,
+          ...(q.unit ? { unit: q.unit } : {}),
         })),
       },
       null,

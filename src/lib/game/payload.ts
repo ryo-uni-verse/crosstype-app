@@ -110,6 +110,18 @@ export const submitResultSchema = z.object({
   ),
   /** flagged = 実効WPM が人の上限を超えたため、確認が済むまでランキングに載らない */
   ranking_status: z.enum(["ok", "flagged"]).default("ok"),
+  /** 間隔反復の更新結果（問題ごと）。due_in = 次の復習まであと何日 */
+  srs: z
+    .array(
+      z.object({
+        question_id: z.string(),
+        stage: z.number(),
+        previous_stage: z.number(),
+        due_on: z.string().nullable(),
+        due_in: z.number().nullable(),
+      }),
+    )
+    .default([]),
 });
 
 export type SubmitResult = z.infer<typeof submitResultSchema>;

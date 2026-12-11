@@ -52,7 +52,7 @@ export async function getEditableSet(setId: string): Promise<EditableSet | null>
   const { data, error } = await supabase
     .from("question_sets")
     .select(
-      "id, subject, title, description, is_public, is_official_test_pool, created_by, updated_at, questions(id, display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, sort_order)",
+      "id, subject, title, description, is_public, is_official_test_pool, created_by, updated_at, questions(id, display_text, reading_kana, input_type, prompt_hint, explanation, difficulty, unit, sort_order)",
     )
     .eq("id", setId)
     .maybeSingle();
@@ -79,6 +79,7 @@ export async function getEditableSet(setId: string): Promise<EditableSet | null>
         prompt_hint: q.prompt_hint ?? "",
         explanation: q.explanation ?? "",
         difficulty: q.difficulty,
+        unit: q.unit ?? "",
       })),
   };
 }

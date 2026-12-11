@@ -5,6 +5,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
 import { listRecentPlays } from "@/lib/data/play-history";
+import { getRetentionSummary } from "@/lib/data/retention";
 import { MODE_INFO } from "@/lib/game/modes";
 import { levelProgress } from "@/lib/game/level";
 import { getSubject, SUBJECTS } from "@/lib/subjects";
@@ -16,6 +17,10 @@ export default function HomePage() {
     <div className="space-y-8">
       <Suspense fallback={<StatusSkeleton />}>
         <Status />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton className="h-28 rounded-xl" />}>
+        <TodayReview />
       </Suspense>
 
       <section aria-labelledby="subjects-heading">
@@ -94,6 +99,41 @@ async function Status() {
         <RecentPlays />
       </Suspense>
     </div>
+  );
+}
+
+/** 今日の復習（期限が来た用語の数と、定着した用語の数） */
+async function TodayReview() {
+  const rows = await getRetentionSummary();
+  const due = rows.reduce((n, r) => n + r.dueToday, 0);
+  const mastered = rows.reduce((n, r) => n + r.stages[5], 0);
+  const learning = rows.reduce((n, r) => n + r.stages[1] + r.stages[2] + r.stages[3] + r.stages[4], 0);
+  return (
+    <section
+      aria-labelledby="review-heading"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-5"
+    >
+      <div>
+        <h2 id="review-heading" className="text-sm font-bold text-amber-900">
+          今日の復習
+        </h2>
+        <p className="mt-1 text-slate-800">
+          {due > 0 ? (
+            <>
+              復習日が来た用語が <span className="font-mono text-3xl font-black text-amber-700" data-testid="home-review-due">{due}</span> 語あります。
+            </>
+          ) : (
+            <span data-testid="home-review-due-none">復習日が来た用語はありません。新しい用語を覚えましょう。</span>
+          )}
+        </p>
+        <p className="mt-1 text-xs text-slate-600">
+          覚えている途中 {learning} 語・定着 {mastered} 語（30日後の復習まで進んだ用語）
+        </p>
+      </div>
+      <Link href="/play/review" className="rounded-lg bg-amber-600 px-5 py-2.5 font-bold text-white hover:bg-amber-700">
+        {due > 0 ? "復習を始める" : "新しい用語に挑戦"}
+      </Link>
+    </section>
   );
 }
 

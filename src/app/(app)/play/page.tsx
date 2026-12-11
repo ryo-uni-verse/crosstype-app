@@ -7,7 +7,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ModeIcon } from "@/components/game/mode-icon";
 import { listPracticeSets } from "@/lib/data/question-sets";
-import { GAME_MODES, MODE_INFO } from "@/lib/game/modes";
+import { GAME_MODES, isDedicatedMode, MODE_INFO, type GameMode } from "@/lib/game/modes";
+
+const DEDICATED_HREF: Partial<Record<GameMode, string>> = { weakness: "/play/weakness", review: "/play/review" };
 import { SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "プレイ" };
@@ -85,12 +87,12 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
 
 function ModeGuide() {
   return (
-    <section aria-label="モード" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <section aria-label="モード" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {GAME_MODES.map((mode) =>
-        mode === "weakness" ? (
+        isDedicatedMode(mode) ? (
           <Link
             key={mode}
-            href="/play/weakness"
+            href={DEDICATED_HREF[mode] ?? "/play"}
             className="flex flex-col rounded-xl border-2 border-brand bg-brand-soft p-4 transition-colors hover:bg-indigo-100"
           >
             <span className="flex items-center gap-2 font-bold text-brand">

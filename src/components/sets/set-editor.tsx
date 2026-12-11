@@ -229,10 +229,10 @@ export function SetEditor({ set, isTeacher }: { set: EditableSet; isTeacher: boo
         <details className="mt-2 text-xs text-slate-600">
           <summary className="cursor-pointer font-semibold">ファイルの形式</summary>
           <p className="mt-1">
-            CSV は 1 行目に見出し <code>display_text,reading_kana,input_type,prompt_hint,explanation,difficulty</code>
+            CSV は 1 行目に見出し <code>display_text,reading_kana,input_type,prompt_hint,explanation,difficulty,unit</code>
             （日本語の「問題,読み,入力種別,ヒント,解説,難易度」も可）。入力種別は romaji / english / code（かな / 英字 / コード）、
             空欄なら読みがあれば かな。難易度は 1〜5、空欄なら長さから自動。JSON はシードと同じ形
-            <code>{"{ title, subject, questions: [{ display, reading, inputType, hint, explanation, difficulty }] }"}</code>。
+            <code>{"{ title, subject, questions: [{ display, reading, inputType, hint, explanation, difficulty, unit }] }"}</code>。
             書き出したファイルはそのまま読み込めます。
           </p>
         </details>
@@ -345,6 +345,16 @@ export function SetEditor({ set, isTeacher }: { set: EditableSet; isTeacher: boo
                       value={q.explanation}
                       onChange={(e) => patch(i, { explanation: e.target.value })}
                       aria-label={`${i + 1} 問目の解説`}
+                    />
+                  </label>
+                  <label className="space-y-0.5 text-xs font-semibold text-slate-600">
+                    単元（例: 情報I &gt; データの活用。単元で絞り込んで練習できます）
+                    <input
+                      className={inputClass}
+                      value={q.unit}
+                      maxLength={60}
+                      onChange={(e) => patch(i, { unit: e.target.value })}
+                      aria-label={`${i + 1} 問目の単元`}
                     />
                   </label>
                 </div>

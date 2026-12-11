@@ -17,7 +17,7 @@ async function classWith(teacher: TestUser, students: TestUser[], name: string) 
 
 async function playPractice(page: Page, delay: number) {
   await page.goto("/play");
-  await page.getByRole("link", { name: /情報I 用語/ }).click();
+  await page.getByRole("link", { name: /情報I 用語（情報デザイン/ }).click();
   await page.getByRole("button", { name: /丁寧モード/ }).click();
   await page.getByRole("button", { name: "5", exact: true }).click();
   await page.getByRole("button", { name: "10問" }).click();

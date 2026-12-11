@@ -60,9 +60,9 @@ describe("CSV の読み書き", () => {
 
   it("書き出したものを読み込むと元に戻る（数式よけの ' も外す）", () => {
     const qs = [
-      { display_text: "x = -b", reading_kana: null, input_type: "english" as const, prompt_hint: "=式", explanation: null, difficulty: 2 },
-      { display_text: "if x:\n    y = 1", reading_kana: null, input_type: "code" as const, prompt_hint: null, explanation: 'a,"b"', difficulty: 3 },
-      { display_text: "光合成", reading_kana: "こうごうせい", input_type: "romaji" as const, prompt_hint: null, explanation: null, difficulty: 3 },
+      { display_text: "x = -b", reading_kana: null, input_type: "english" as const, prompt_hint: "=式", explanation: null, difficulty: 2, unit: "情報I > テスト" },
+      { display_text: "if x:\n    y = 1", reading_kana: null, input_type: "code" as const, prompt_hint: null, explanation: 'a,"b"', difficulty: 3, unit: null },
+      { display_text: "光合成", reading_kana: "こうごうせい", input_type: "romaji" as const, prompt_hint: null, explanation: null, difficulty: 3, unit: null },
     ];
     const csv = exportCsv(qs);
     expect(csv).toContain("'=式");
@@ -91,8 +91,17 @@ describe("JSON の読み込み", () => {
     );
     expect(r.meta?.title).toBe("英単語");
     expect(r.drafts).toEqual([
-      { display_text: "apple", reading_kana: "", input_type: "english", prompt_hint: "りんご", explanation: "", difficulty: null },
+      { display_text: "apple", reading_kana: "", input_type: "english", prompt_hint: "りんご", explanation: "", difficulty: null, unit: "" },
     ]);
+  });
+
+  it("単元（unit）も読み書きできる。見出しは「単元」でもよい", () => {
+    const r = importCsv("問題,ヒント,単元\napple,りんご,英語 > 基本単語\n");
+    expect(r.drafts[0].unit).toBe("英語 > 基本単語");
+    expect(toDbRow({ ...r.drafts[0], unit: "  " }).unit).toBeNull();
+    const j = importJson(JSON.stringify({ questions: [{ display: "x", unit: "情報I > データ" }] }));
+    expect(j.drafts[0].unit).toBe("情報I > データ");
+    expect(validateDraft({ ...j.drafts[0], unit: "あ".repeat(61) })).toMatch(/単元/);
   });
 
   it("配列だけでもよい・壊れた JSON はエラー", () => {
