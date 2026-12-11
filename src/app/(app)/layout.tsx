@@ -12,6 +12,12 @@ import { Logo } from "@/components/ui/logo";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-col">
+      <a
+        href="#main"
+        className="no-print sr-only z-50 rounded-md bg-brand px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        本文へスキップ
+      </a>
       <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo href="/home" />
@@ -34,7 +40,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </nav>
         </aside>
-        <main id="main" className="min-w-0 flex-1 py-6 sm:py-8">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 py-6 outline-none sm:py-8">
           {children}
         </main>
       </div>

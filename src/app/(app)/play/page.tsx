@@ -73,7 +73,7 @@ async function SetList({ searchParams }: { searchParams: PageProps<"/play">["sea
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-slate-600">{set.description}</p>
-                    <p className="mt-2 text-xs text-slate-400">{set.isOfficial ? "公式" : "オリジナル"}</p>
+                    <p className="mt-2 text-xs text-slate-500">{set.isOfficial ? "公式" : "オリジナル"}</p>
                   </Link>
                 </li>
               ))}

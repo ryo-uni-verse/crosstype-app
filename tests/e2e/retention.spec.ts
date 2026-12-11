@@ -45,7 +45,7 @@ test("記憶の定着: 単元で絞ってクイズ → 振り返り一覧・復�
   await page.getByRole("button", { name: /スタート/ }).click();
 
   // 1 問目はヒントを見てから答える → 「もう一度覚えよう」で意味と解説が出る
-  await expect(page.getByText("この用語は？")).toBeVisible();
+  await expect(page.getByText("この用語は？", { exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
   await answer(page, keysByHint);
   await expect(page.getByTestId("last-answer-missed")).toContainText("意味:");

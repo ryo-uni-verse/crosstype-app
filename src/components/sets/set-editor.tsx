@@ -164,7 +164,7 @@ export function SetEditor({ set, isTeacher }: { set: EditableSet; isTeacher: boo
           />
         </label>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <label className={cn("flex items-center gap-2", meta.isPool && "text-slate-400")}>
+          <label className={cn("flex items-center gap-2", meta.isPool && "text-slate-500")}>
             <input
               type="checkbox"
               className="size-4 accent-brand"

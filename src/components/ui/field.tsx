@@ -25,7 +25,7 @@ export function Field({ label, name, error, hint, className, id, ...props }: Fie
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
         className={cn(
           "block h-11 w-full rounded-lg border bg-white px-3 text-base text-slate-900 shadow-xs",
-          "placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
+          "placeholder:text-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
           error ? "border-danger" : "border-slate-300",
           className,
         )}

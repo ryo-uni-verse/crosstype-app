@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { cn } from "@/components/ui/cn";
+import { prefersReducedMotion } from "@/lib/a11y/display";
 import { PLAYER_MAX_HP } from "@/lib/game/rpg";
 import type { GameSession } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
@@ -19,7 +20,8 @@ export function RpgArena({ session, subject }: { session: GameSession; subject: 
   const hitTick = rpg?.lastHit?.tick ?? 0;
   const critical = rpg?.lastHit?.critical ?? false;
   useEffect(() => {
-    if (hitTick === 0 || !monsterRef.current) return;
+    // 動きを減らす設定では揺らさない（HP バーと数値で伝わる）
+    if (hitTick === 0 || !monsterRef.current || prefersReducedMotion()) return;
     monsterRef.current.animate(
       critical
         ? [{ transform: "scale(1)" }, { transform: "scale(0.9) rotate(-6deg)", filter: "brightness(1.6)" }, { transform: "scale(1)" }]
@@ -32,9 +34,10 @@ export function RpgArena({ session, subject }: { session: GameSession; subject: 
   const hurtTick = rpg?.lastHurt?.tick ?? 0;
   useEffect(() => {
     if (hurtTick === 0 || !arenaRef.current) return;
+    // 点滅は動きを減らす設定では短く 1 回だけ（色の変化で被ダメージを伝える）
     arenaRef.current.animate(
       [{ boxShadow: "inset 0 0 0 0 rgba(220,38,38,0)" }, { boxShadow: "inset 0 0 0 6px rgba(220,38,38,0.6)" }, { boxShadow: "inset 0 0 0 0 rgba(220,38,38,0)" }],
-      { duration: 320 },
+      { duration: prefersReducedMotion() ? 160 : 320 },
     );
   }, [hurtTick]);
 

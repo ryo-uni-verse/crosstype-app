@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { cn } from "@/components/ui/cn";
 import { useSettings } from "@/stores/settings-store";
 
@@ -51,6 +52,9 @@ export function SettingsBar() {
       >
         ローマ字表示の学習をリセット
       </button>
+      <Link href="/profile" className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
+        文字の大きさ・読み上げの設定
+      </Link>
     </div>
   );
 }

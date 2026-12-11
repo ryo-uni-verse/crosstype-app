@@ -12,16 +12,23 @@ import { ROLE_LABEL, isStaff } from "@/lib/auth/roles";
 import { ProfileForm } from "./profile-form";
 import { WithdrawForm } from "./withdraw-form";
 import { TitleForm } from "./title-form";
+import { DisplaySettings } from "./display-settings";
 
 export const metadata: Metadata = { title: "プロフィール" };
 
 export default function ProfilePage() {
   return (
     <>
-      <PageHeader title="プロフィール" description="表示名・ランキングへの掲載・称号を設定し、獲得した実績を確認します。" />
+      <PageHeader title="プロフィール" description="表示名・ランキングへの掲載・称号・表示の設定を変更し、獲得した実績を確認します。" />
       <Suspense fallback={<Skeleton className="h-80 rounded-xl" />}>
         <ProfileContent />
       </Suspense>
+      <Card className="mt-6">
+        <CardTitle>表示とアクセシビリティ</CardTitle>
+        <div className="mt-4">
+          <DisplaySettings />
+        </div>
+      </Card>
     </>
   );
 }
@@ -100,7 +107,7 @@ function AchievementList({ items }: { items: AchievementItem[] }) {
             className={
               a.earnedAt
                 ? "rounded-lg border border-amber-200 bg-amber-50 px-3 py-2"
-                : "rounded-lg border border-dashed border-slate-200 px-3 py-2 opacity-70"
+                : "rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-3 py-2"
             }
           >
             <p className={a.earnedAt ? "font-bold text-slate-900" : "font-bold text-slate-500"}>

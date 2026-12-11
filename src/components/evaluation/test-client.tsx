@@ -8,6 +8,8 @@ import { useShallow } from "zustand/react/shallow";
 import { logEvaluationEvent, startEvaluation, startExam, submitEvaluation } from "@/app/(app)/test/actions";
 import { useGameClock } from "@/components/game/game-hud";
 import { PromptView } from "@/components/game/prompt-view";
+import { TypingAnnouncer } from "@/components/game/typing-announcer";
+import { TouchKeyboardNotice } from "@/components/typing/touch-keyboard-notice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -261,6 +263,7 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
   if (phase.name === "setup" || phase.name === "starting") {
     return (
       <div className="space-y-5">
+        <TouchKeyboardNotice />
         {phase.name === "setup" && phase.error && <Alert tone="error">{phase.error}</Alert>}
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
           {exams.length > 0 && (
@@ -445,6 +448,7 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
 
   return (
     <div className="space-y-4">
+      <TypingAnnouncer session={attempt.session} allowKeyHints={false} />
       <TestHud session={attempt.session} />
       {leaveCount > 0 && (
         <Alert tone="error" title={`画面離脱が記録されました（${leaveCount} 回）`}>

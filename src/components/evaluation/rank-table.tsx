@@ -7,7 +7,7 @@ import { RANK_LABEL, rankBasis, RANK_THRESHOLDS } from "@/lib/evaluation/rank";
 export function RankTable({ result }: { result?: { effectiveWpm: number; accuracy: number } }) {
   const basis = result ? rankBasis(result.effectiveWpm, result.accuracy) : null;
   const mark = (ok: boolean) => (
-    <span className={ok ? "text-success" : "text-slate-400"} aria-label={ok ? "達成" : "未達"}>
+    <span className={ok ? "text-success" : "text-slate-500"} aria-label={ok ? "達成" : "未達"}>
       {ok ? "✓" : "—"}
     </span>
   );

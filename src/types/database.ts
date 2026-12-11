@@ -447,6 +447,12 @@ isOneToOne: false
 "log_evaluation_event":
 { Args: { "p_attempt_id": string,"p_away_ms"?: number,"p_kind": string }; Returns: number
                            },
+"my_class_ids":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"my_student_ids":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "reset_display_name":
 { Args: { "p_user": string }; Returns: string
                            },

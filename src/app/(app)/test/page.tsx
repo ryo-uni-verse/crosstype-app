@@ -58,7 +58,7 @@ async function History() {
                 <span
                   className={cn(
                     "w-8 text-center font-mono text-xl font-black",
-                    a.rank ? "text-brand" : "text-slate-300",
+                    a.rank ? "text-brand" : "text-slate-500",
                   )}
                 >
                   {a.rank ?? "—"}
