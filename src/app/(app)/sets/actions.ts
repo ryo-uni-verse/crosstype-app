@@ -1,9 +1,10 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/dal";
+import { QUESTIONS_TAG } from "@/lib/data/question-cache";
 import { draftsSchema, toDbRow, validateDraft } from "@/lib/sets/question";
 import { createClient } from "@/lib/supabase/server";
 import { isStaff } from "@/lib/auth/roles";
@@ -107,7 +108,8 @@ export async function saveSet(setId: string, meta: unknown, drafts: unknown): Pr
           : "問題を保存できませんでした。",
     };
   }
-  refresh();
+  // 公式問題集（管理者が編集）の変更を出題にすぐ反映する（画面の描き直しも兼ねる）
+  updateTag(QUESTIONS_TAG);
   return { ok: true, count: data, message: `${data} 問を保存しました。` };
 }
 
@@ -116,5 +118,6 @@ export async function deleteSet(setId: string): Promise<void> {
   const user = await requireUser();
   const supabase = await createClient();
   await supabase.from("question_sets").delete().eq("id", setId);
+  updateTag(QUESTIONS_TAG);
   redirect(user.role === "admin" ? "/admin" : "/sets");
 }

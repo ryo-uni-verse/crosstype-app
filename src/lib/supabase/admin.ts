@@ -5,7 +5,9 @@ import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
 /**
- * サーバー専用の秘密鍵（RLS を通らない）。アカウントの作成・削除・パスワードの再発行にだけ使う。
+ * サーバー専用の秘密鍵（RLS を通らない）。アカウントの作成・削除・パスワードの再発行と、
+ * 公開データのキャッシュ（科目・単元マスタ: lib/data/official-questions.ts、公開中の公式問題: lib/data/question-cache.ts。
+ * どちらも公開してよい行・列だけに絞って読む）に使う。
  *   SUPABASE_SECRET_KEY（新形式 sb_secret_...）または SUPABASE_SERVICE_ROLE_KEY（旧形式）
  * NEXT_PUBLIC_ を付けないこと（ブラウザに渡ってしまう）。
  * 使う前に必ず、呼び出し元がその操作をしてよいかを利用者自身の権限（RLS / can_manage_user）で確かめる。

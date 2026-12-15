@@ -1,18 +1,23 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { requireStaff, type CurrentUser } from "@/lib/auth/dal";
 import type { CourseUnits, ExistingQuestion } from "@/lib/questions/official-csv";
 import type { QuestionKind, QuestionOrigin, QuestionStatus } from "@/lib/questions/kinds";
 import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
+import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurriculumUnit = { id: string; name: string; parentId: string | null; sortOrder: number };
 export type CurriculumCourse = { id: string; subject: SubjectCode; name: string; units: CurriculumUnit[] };
 
-/** 科目・単元のマスタ（有効なものだけ。科目・単元の並び順どおり） */
-export const getCurriculum = cache(async (): Promise<CurriculumCourse[]> => {
-  const supabase = await createClient();
+/** 科目・単元マスタのキャッシュの目印。seed で科目・単元を変えたら管理画面の「公開データのキャッシュを更新」で作り直す */
+export const CURRICULUM_TAG = "public-curriculum";
+
+type CurriculumClient = Awaited<ReturnType<typeof createClient>>;
+
+async function queryCurriculum(supabase: CurriculumClient): Promise<CurriculumCourse[]> {
   const [courses, units] = await Promise.all([
     supabase.from("courses").select("id, subject, name, sort_order").eq("is_active", true).order("sort_order"),
     supabase.from("units").select("id, course_id, parent_id, name, sort_order").eq("is_active", true).order("sort_order"),
@@ -26,6 +31,24 @@ export const getCurriculum = cache(async (): Promise<CurriculumCourse[]> => {
       .filter((u) => u.course_id === c.id)
       .map((u) => ({ id: u.id, name: u.name, parentId: u.parent_id, sortOrder: u.sort_order })),
   }));
+}
+
+/**
+ * 科目・単元マスタ（Phase 8-A-2 からサーバーにキャッシュ）。全員共通で、読むのは有効な科目・単元の名前と並びだけ。
+ * キャッシュの中では Cookie を読めないため、サーバー専用の鍵で読む。最大 1 時間で入れ替わる。
+ */
+async function cachedCurriculum(): Promise<CurriculumCourse[]> {
+  "use cache";
+  cacheTag(CURRICULUM_TAG);
+  cacheLife({ stale: 300, revalidate: 1800, expire: 3600 });
+  return queryCurriculum(createAdminClient() as unknown as CurriculumClient);
+}
+
+/** 科目・単元のマスタ（有効なものだけ。科目・単元の並び順どおり） */
+export const getCurriculum = cache(async (): Promise<CurriculumCourse[]> => {
+  if (isAdminConfigured()) return cachedCurriculum();
+  // 秘密鍵がない環境（開発の一部）では、利用者の権限で毎回読む
+  return queryCurriculum(await createClient());
 });
 
 export const toCourseUnits = (c: CurriculumCourse): CourseUnits => ({

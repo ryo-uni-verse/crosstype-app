@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -89,6 +90,30 @@ export async function requireSession(): Promise<{ id: string }> {
   if (error || !claims?.sub) redirect("/login");
   if (mustChangePassword(claims)) redirect("/account/setup");
   return { id: claims.sub };
+}
+
+/**
+ * 先読み（prefetch）できる画面用のセッション確認（Phase 8-A-2）。
+ * "use cache: private" はこの利用者のブラウザの中だけで結果を持ち（サーバーには保存しない）、
+ * 先読みの段階でもセッションを確かめられる。これでログイン必須のまま、問題を押す前に読み込める。
+ */
+async function sessionClaims(): Promise<{ id: string; mustChangePassword: boolean } | null> {
+  "use cache: private";
+  // 先読みは 30 秒以上（stale）有効でないと使われない
+  cacheLife({ stale: 60, revalidate: 120, expire: 300 });
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+  return { id: claims.sub, mustChangePassword: mustChangePassword(claims) };
+}
+
+/** requireSession の先読み対応版。画面（Server Component）で使う */
+export async function requirePrefetchableSession(): Promise<{ id: string }> {
+  const session = await sessionClaims();
+  if (!session) redirect("/login");
+  if (session.mustChangePassword) redirect("/account/setup");
+  return { id: session.id };
 }
 
 /** 教員（または管理者）専用の操作で使う */

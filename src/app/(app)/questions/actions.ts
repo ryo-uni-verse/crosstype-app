@@ -1,8 +1,9 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/dal";
+import { QUESTIONS_TAG } from "@/lib/data/question-cache";
 import {
   findExistingForImport,
   getCurriculum,
@@ -121,7 +122,8 @@ export async function applyImport(courseId: string, csv: string, suspendMissing:
     return { ok: false, message };
   }
   const res = data as { added: number; updated: number; suspended: number };
-  refresh();
+  // 停止した問題を生徒の出題からすぐ外す（公開中の問題のキャッシュを作り直す。画面の描き直しも兼ねる）
+  updateTag(QUESTIONS_TAG);
   return {
     ok: true,
     message: `${course.name}: 追加 ${res.added} 問・変更 ${res.updated} 問・停止 ${res.suspended} 問。追加・変更した問題は「確認待ち」になりました。`,
@@ -153,6 +155,10 @@ export async function reviewQuestions(
   if (error) {
     return { ok: false, message: error.message.includes("forbidden") ? "担当教科の問題だけ確認できます。" : "保存に失敗しました。" };
   }
+  // 公開・停止を生徒の出題にすぐ反映する。
+  // updateTag だと確認画面そのものも描き直して 1 問ずつの操作が止まるため、サーバーのキャッシュだけを捨てる
+  // （expire: 1 = 1 秒後の読み込みからは必ず新しい内容。0 にすると updateTag と同じく画面を描き直す）
+  revalidateTag(QUESTIONS_TAG, { expire: 1 });
   const label = { publish: "公開しました", reject: "差し戻しました", suspend: "停止しました" }[parsed.data.action];
   return { ok: true, message: `${data} 問を${label}。` };
 }
