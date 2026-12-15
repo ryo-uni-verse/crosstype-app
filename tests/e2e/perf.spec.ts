@@ -1,4 +1,6 @@
+import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page, type Request } from "@playwright/test";
+import type { Database } from "../../src/types/database";
 import { admin, cleanup, createUser, followGuide, login, RESULT } from "./support";
 
 /**
@@ -188,4 +190,51 @@ test("範囲を選ぶと練習画面を先読みし、押した瞬間に開く�
 
   await page.goto("/play/course/info-1");
   await expect(page.getByTestId("continue-last-range")).toBeVisible();
+});
+
+test("教科の絞り込みはブラウザだけで切り替わり、URL に残る（戻るで元に戻る）", async ({ page }) => {
+  const s = await createUser("student", "絞り込み さん");
+  await login(page, s.email, s.password);
+  await page.goto("/play");
+  await expect(page.getByTestId("courses-info")).toBeVisible();
+  await expect(page.getByTestId("courses-science")).toBeVisible();
+
+  const filtering = recordAppRequests(page);
+  await page.getByRole("link", { name: "情報", exact: true }).click();
+  await expect(page).toHaveURL(/\/play\?subject=info$/);
+  await expect(page.getByTestId("courses-info")).toBeVisible();
+  await expect(page.getByTestId("courses-science")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "情報", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.waitForTimeout(500);
+  filtering.stop();
+  // ページを作り直す問い合わせなし（以前は押すたびにサーバーでページを作り直していた）。
+  // 新しく見えたリンクの先読み（next-router-prefetch）は絞り込みとは関係ないので除く
+  expect(filtering.list.filter((r) => !r.headers()["next-router-prefetch"]).map((r) => r.url())).toEqual([]);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/play$/);
+  await expect(page.getByTestId("courses-science")).toBeVisible();
+
+  // URL で開いても同じ表示（共有・再読み込み）
+  await page.goto("/play?subject=science");
+  await expect(page.getByTestId("courses-science")).toBeVisible();
+  await expect(page.getByTestId("courses-info")).toHaveCount(0);
+});
+
+test("未ログインで読めるのは有効な科目・単元の名前と並びだけ（問題・成績は読めない）", async () => {
+  const anon = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false },
+  });
+  const courses = await anon.from("courses").select("id, subject, name, sort_order").eq("is_active", true);
+  expect(courses.error).toBeNull();
+  expect(courses.data!.length).toBeGreaterThan(10);
+  const units = await anon.from("units").select("id, course_id, parent_id, name, sort_order");
+  expect(units.data!.length).toBeGreaterThan(10);
+  // 列を絞っている（作成日時などは読めない）
+  expect((await anon.from("courses").select("created_at")).error).not.toBeNull();
+  // 問題・記録・集計は従来どおりログイン必須
+  expect((await anon.from("questions").select("id").limit(1)).data ?? []).toEqual([]);
+  expect((await anon.from("play_sessions").select("id").limit(1)).data ?? []).toEqual([]);
+  expect((await anon.rpc("get_unit_question_totals", {})).error).not.toBeNull();
+  expect((await anon.rpc("get_my_unit_stats", {})).error).not.toBeNull();
 });

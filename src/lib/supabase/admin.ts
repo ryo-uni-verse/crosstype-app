@@ -6,7 +6,7 @@ import { getSupabaseEnv } from "./env";
 
 /**
  * サーバー専用の秘密鍵（RLS を通らない）。アカウントの作成・削除・パスワードの再発行と、
- * 公開データのキャッシュ（科目・単元マスタ: lib/data/official-questions.ts、公開中の公式問題: lib/data/question-cache.ts。
+ * 公開データのキャッシュ（公開中の公式問題と単元ごとの問題数: lib/data/question-cache.ts。科目・単元マスタは anon で読み、migration 前だけこれを使う。
  * どちらも公開してよい行・列だけに絞って読む）に使う。
  *   SUPABASE_SECRET_KEY（新形式 sb_secret_...）または SUPABASE_SERVICE_ROLE_KEY（旧形式）
  * NEXT_PUBLIC_ を付けないこと（ブラウザに渡ってしまう）。

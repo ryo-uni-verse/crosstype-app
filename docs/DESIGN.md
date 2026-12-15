@@ -635,7 +635,7 @@ RPG バトル（`rpg.ts`）:
   選んだ範囲の問題数をその場で出す。前回の範囲がこの科目のものなら、最初から選んだ状態で開く。
 - `/play/range?units=a,b`: 選んだ単元（と子の単元）の公開中の公式問題を、科目・単元の並び順で最大 1000 問読み込んで練習する。
   問題集に属さないプレイとして保存する（`question_set_id = null`。成績・間隔反復は通常どおり）。マスタにない単元だけなら「見つかりません」。
-- 進み具合は `get_unit_progress(course_ids)`: 公開中の公式問題（評価テスト用プールを除く）を単元ごとに数え、
+- 進み具合は `get_unit_progress(course_ids)`（8-A-3 から `get_unit_question_totals` ＋ `get_my_unit_stats` に分割。17-4）: 公開中の公式問題（評価テスト用プールを除く）を単元ごとに数え、
   本人の段階（1〜4 = 覚えている途中、5 = 定着）と復習日が来た数を返す。親の単元への合算はアプリ側（`buildCourseProgress`）。
 
 ### 14-2. 練習する範囲（`practice_ranges`）
@@ -740,3 +740,19 @@ RPG バトル（`rpg.ts`）:
     保存用の ID（`play_starts`）はサーバーで 3 時間たつと消えるので、3 時間を過ぎた保存待ちも捨てる。同じ記録を同時に 2 回送らないよう送信中の ID を覚えておく。
 - テスト: `tests/e2e/perf.spec.ts` に「保存待ち → 通信が戻ると自動で保存」「seed 相当の変更はキャッシュが残り、管理画面の更新で反映」
   「範囲を選ぶと先読みし、押したあとはページを取りに行かない」を追加。`tests/unit/pending-saves.test.ts`。
+
+### 17-4. 8-A-3 の変更
+- **教科の絞り込みをブラウザで**: 「プレイ」は全教科の一覧を 1 回で受け取り、教科ボタンでは `history.pushState` で `?subject=` だけを変える
+  （`components/play/subject-filter.tsx`。`useSearchParams` が連動するのでサーバーへの通信はない）。URL に残るので、戻る・再読み込み・共有でも同じ表示。
+  ページ（`SetList`）は `searchParams` を読まなくなった。結果: 押してから表示が変わるまで 284ms（8-A の前）→ 約 55ms（クリックの処理を含む）。
+- **科目・単元マスタを未ログインで読める**ように（migration `20261220000000_phase8a_public_curriculum.sql`。管理者の承認済み）。
+  anon に許すのは有効な科目・単元の `id`・教科・名前・並び・親だけ（列の権限で `created_at` は見せない）。問題・成績・集計の関数は従来どおりログイン必須。
+  `getCurriculum` のキャッシュは Cookie を使わない anon のクライアント（`lib/supabase/public.ts`）で読むので、秘密鍵がなくてもキャッシュできる。
+  migration を流す前（anon で 0 件）は秘密鍵で読み直す。
+- **進み具合の集計を分割**: `get_unit_progress` は公開中の全問題を数え、そのつど自分の記録を突き合わせていた。
+  - `get_unit_question_totals`: 単元ごとの公開中の問題数（全員共通）。`public-questions` タグでキャッシュし、公開・停止・取り込み・管理画面の更新で作り直す。
+  - `get_my_unit_stats`: 自分の記録（`user_question_stats` の取り組んだ問題）だけを数える。生徒の記録の数で済み、問題が増えても重くならない。
+  - 両者を合わせた結果は `get_unit_progress` と同じ（ランダムな記録 900 件で全 67 単元が一致することを SQL で確認）。今の問題数（約 2,000 問）では DB の時間はどちらも約 1ms。
+  - `get_unit_progress` は、新しいコードに切り替わるまでの間のために残している。
+- e2e の下準備で DB の問題を直接変えるテスト（`kinds`・`questions`）は、`refreshPublicCache`（管理画面のボタンを押す）でキャッシュを作り直す。
+- テスト: `tests/e2e/perf.spec.ts` に「絞り込みはページを取りに行かず URL に残る（戻るで戻る）」「未ログインで読めるのは科目・単元の名前と並びだけ」を追加。

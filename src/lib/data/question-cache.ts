@@ -74,3 +74,27 @@ export async function getPublishedUnitQuestions(unitId: string): Promise<GameQue
   // 秘密鍵がない環境（開発の一部）では、利用者の権限で毎回読む
   return queryUnit((await createClient()) as unknown as ReturnType<typeof createAdminClient>, unitId);
 }
+
+export type UnitQuestionTotal = { courseId: string; unitId: string; total: number; explain: number };
+
+async function queryUnitTotals(
+  client: ReturnType<typeof createAdminClient>,
+  courseIds: string[] | null,
+): Promise<UnitQuestionTotal[]> {
+  const { data, error } = await client.rpc("get_unit_question_totals", courseIds ? { p_course_ids: courseIds } : {});
+  if (error) throw new Error(`単元の問題数の取得に失敗しました: ${error.message}`);
+  return data.map((r) => ({ courseId: r.course_id, unitId: r.unit_id, total: Number(r.total), explain: Number(r.explain) }));
+}
+
+/** 単元ごとの公開中の問題数（Phase 8-A-3。全員共通なのでキャッシュ。問題の公開・停止で作り直す） */
+async function cachedUnitTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[]> {
+  "use cache";
+  cacheTag(QUESTIONS_TAG);
+  cacheLife({ stale: 300, revalidate: 1800, expire: 3600 });
+  return queryUnitTotals(createAdminClient(), courseIds);
+}
+
+export async function getUnitQuestionTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[]> {
+  if (isAdminConfigured()) return cachedUnitTotals(courseIds);
+  return queryUnitTotals((await createClient()) as unknown as ReturnType<typeof createAdminClient>, courseIds);
+}
