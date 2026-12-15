@@ -44,8 +44,11 @@ async function cachedCurriculum(): Promise<CurriculumCourse[]> {
   "use cache";
   cacheTag(CURRICULUM_TAG);
   cacheLife({ stale: 300, revalidate: 1800, expire: 3600 });
-  const curriculum = await queryCurriculum(createPublicClient() as unknown as CurriculumClient);
-  // 8-A-3 の migration（anon の読み取り許可）を流す前は空になる。そのときはサーバー専用の鍵で読む
+  // 8-A-3 の migration（anon の読み取り許可）を流す前は、権限エラーか 0 件になる。そのときはサーバー専用の鍵で読む
+  const curriculum = await queryCurriculum(createPublicClient() as unknown as CurriculumClient).catch((e: unknown) => {
+    if (isAdminConfigured()) return [];
+    throw e;
+  });
   if (curriculum.length === 0 && isAdminConfigured()) {
     return queryCurriculum(createAdminClient() as unknown as CurriculumClient);
   }

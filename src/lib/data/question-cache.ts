@@ -80,21 +80,24 @@ export type UnitQuestionTotal = { courseId: string; unitId: string; total: numbe
 async function queryUnitTotals(
   client: ReturnType<typeof createAdminClient>,
   courseIds: string[] | null,
-): Promise<UnitQuestionTotal[]> {
+): Promise<UnitQuestionTotal[] | null> {
   const { data, error } = await client.rpc("get_unit_question_totals", courseIds ? { p_course_ids: courseIds } : {});
+  // PGRST202: 関数がない（8-A-3 の migration をまだ流していない）。null を返し、呼び出し側が旧関数に切り替える
+  if (error?.code === "PGRST202") return null;
   if (error) throw new Error(`単元の問題数の取得に失敗しました: ${error.message}`);
   return data.map((r) => ({ courseId: r.course_id, unitId: r.unit_id, total: Number(r.total), explain: Number(r.explain) }));
 }
 
 /** 単元ごとの公開中の問題数（Phase 8-A-3。全員共通なのでキャッシュ。問題の公開・停止で作り直す） */
-async function cachedUnitTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[]> {
+async function cachedUnitTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[] | null> {
   "use cache";
   cacheTag(QUESTIONS_TAG);
   cacheLife({ stale: 300, revalidate: 1800, expire: 3600 });
   return queryUnitTotals(createAdminClient(), courseIds);
 }
 
-export async function getUnitQuestionTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[]> {
+/** null: DB に関数がまだない（migration 前） */
+export async function getUnitQuestionTotals(courseIds: string[] | null): Promise<UnitQuestionTotal[] | null> {
   if (isAdminConfigured()) return cachedUnitTotals(courseIds);
   return queryUnitTotals((await createClient()) as unknown as ReturnType<typeof createAdminClient>, courseIds);
 }

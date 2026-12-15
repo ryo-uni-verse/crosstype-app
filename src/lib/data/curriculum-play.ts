@@ -27,6 +27,8 @@ export async function getUnitProgress(courseIds?: string[]): Promise<UnitProgres
     getUnitQuestionTotals(courseIds ?? null),
     supabase.rpc("get_my_unit_stats", courseIds ? { p_course_ids: courseIds } : {}),
   ]);
+  if (totals === null) return getUnitProgressLegacy(courseIds);
+  if (mine.error?.code === "PGRST202") return getUnitProgressLegacy(courseIds);
   if (mine.error) throw new Error(`単元の進み具合の取得に失敗しました: ${mine.error.message}`);
   const stats = new Map(mine.data.map((r) => [r.unit_id, r]));
   return totals.map((t) => {
@@ -41,6 +43,25 @@ export async function getUnitProgress(courseIds?: string[]): Promise<UnitProgres
       explain: t.explain,
     };
   });
+}
+
+/**
+ * 8-A-3 の migration を流す前の DB 用（新しい関数がまだない）。コードを先に公開しても画面が開けるようにする。
+ * migration を流したあとは使われない。
+ */
+async function getUnitProgressLegacy(courseIds?: string[]): Promise<UnitProgressRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_unit_progress", courseIds ? { p_course_ids: courseIds } : {});
+  if (error) throw new Error(`単元の進み具合の取得に失敗しました: ${error.message}`);
+  return data.map((r) => ({
+    courseId: r.course_id,
+    unitId: r.unit_id,
+    total: Number(r.total),
+    learning: Number(r.learning),
+    mastered: Number(r.mastered),
+    due: Number(r.due_today),
+    explain: Number(r.explain),
+  }));
 }
 
 export async function getCourse(courseId: string): Promise<CurriculumCourse | null> {

@@ -754,6 +754,8 @@ RPG バトル（`rpg.ts`）:
   - `get_unit_question_totals`: 単元ごとの公開中の問題数（全員共通）。`public-questions` タグでキャッシュし、公開・停止・取り込み・管理画面の更新で作り直す。
   - `get_my_unit_stats`: 自分の記録（`user_question_stats` の取り組んだ問題）だけを数える。生徒の記録の数で済み、問題が増えても重くならない。
   - 両者を合わせた結果は `get_unit_progress` と同じ（ランダムな記録 900 件で全 67 単元が一致することを SQL で確認）。今の問題数（約 2,000 問）では DB の時間はどちらも約 1ms。
-  - `get_unit_progress` は、新しいコードに切り替わるまでの間のために残している。
+  - `get_unit_progress` は残している。新しい関数がまだない DB（migration 前）では、こちらに切り替える（PostgREST の `PGRST202`）。
+- **migration とコードの公開の順番に依存しない**: コードを先に公開しても画面は開ける。科目・単元マスタは anon での読み取りが
+  権限エラーまたは 0 件なら秘密鍵で読み、進み具合は旧関数で数える（ローカルで migration を外した状態にして e2e で確認）。
 - e2e の下準備で DB の問題を直接変えるテスト（`kinds`・`questions`）は、`refreshPublicCache`（管理画面のボタンを押す）でキャッシュを作り直す。
 - テスト: `tests/e2e/perf.spec.ts` に「絞り込みはページを取りに行かず URL に残る（戻るで戻る）」「未ログインで読めるのは科目・単元の名前と並びだけ」を追加。
