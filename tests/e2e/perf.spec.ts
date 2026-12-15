@@ -56,7 +56,8 @@ test("プレイ中は通信せず、保存のあとも画面を描き直さな�
   // 応答の中身は届いた時点で読む（あとで読むと、ページの移動があったときに読めない）
   const saveBody = page
     .waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).origin === new URL(page.url()).origin)
-    .then((r) => r.body());
+    // CDP が中身を先に捨てることがあるので、そのときは転送量（圧縮後でも 100KB の描き直しなら 8KB を超える）で見る
+    .then(async (r) => (await r.body().catch(() => null))?.length ?? (await r.request().sizes()).responseBodySize);
   await followGuide(page);
   await expect(page.getByRole("heading", { name: RESULT })).toBeVisible();
   await expect(page.getByTestId("summary-next-review")).not.toHaveText("記録を保存しています…");
@@ -67,7 +68,7 @@ test("プレイ中は通信せず、保存のあとも画面を描き直さな�
   expect(saving.list.filter((r) => r.resourceType() === "document"), seen).toHaveLength(0);
   expect(saving.list.filter((r) => r.method() === "POST"), seen).toHaveLength(1);
   // 保存結果だけが返る（以前は描き直したページと問題データ約 100KB が付いていた）
-  expect((await saveBody).length).toBeLessThan(8_000);
+  expect(await saveBody).toBeLessThan(8_000);
   expect(saving.list.filter(isRsc), seen).toHaveLength(0);
 
   // ヘッダーの XP は保存結果からその場で増える
