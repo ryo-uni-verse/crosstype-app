@@ -4,11 +4,15 @@ import { Suspense } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/dal";
+import { StudyCalendar } from "@/components/analytics/study-calendar";
+import { buildCalendar, calendarDays } from "@/lib/analytics/study-calendar";
+import { getDailyProgress } from "@/lib/data/analytics";
 import { getContinueTarget } from "@/lib/data/curriculum-play";
 import { listRecentPlays } from "@/lib/data/play-history";
 import { getRetentionSummary } from "@/lib/data/retention";
 import { MODE_INFO } from "@/lib/game/modes";
 import { levelProgress } from "@/lib/game/level";
+import { jstToday } from "@/lib/game/srs";
 import { getSubject, SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "ホーム" };
@@ -32,6 +36,11 @@ export default function HomePage() {
 
       <Suspense fallback={<StatusSkeleton />}>
         <Status />
+      </Suspense>
+
+      {/* 学習ヒートマップ（努力の草）。ほかの枠を待たせないよう、別の枠で読み込む */}
+      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
+        <StudyCalendarCard />
       </Suspense>
 
       <section aria-labelledby="subjects-heading">
@@ -226,6 +235,33 @@ async function RecentPlays() {
           );
         })}
       </ul>
+    </Card>
+  );
+}
+
+/** 学習ヒートマップ: 過去 16 週間の日ごとの打鍵数（日本時間。1 回の問い合わせで最大 112 日分） */
+async function StudyCalendarCard() {
+  const user = await requireUser();
+  const today = jstToday();
+  const days = calendarDays(today);
+  // get_daily_progress は「今から days 日前」以降を返すので 1 日足して、範囲の外は buildCalendar で落とす
+  const rows = await getDailyProgress(user.id, days + 1);
+  const calendar = buildCalendar(rows, today);
+  const active = calendar.filter((d) => d.keys > 0).length;
+  const total = calendar.reduce((n, d) => n + d.keys, 0);
+  return (
+    <Card aria-labelledby="calendar-heading">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <CardTitle id="calendar-heading">努力の草（過去 16 週間）</CardTitle>
+        <p className="text-sm text-slate-600" data-testid="study-calendar-summary">
+          学習した日 <span className="font-mono font-bold text-slate-900 tabular-nums">{active}</span> 日・打鍵数{" "}
+          <span className="font-mono font-bold text-slate-900 tabular-nums">{total.toLocaleString("ja-JP")}</span>
+        </p>
+      </div>
+      <p className="mt-1 mb-4 text-xs text-slate-500">
+        1 マスが 1 日。正しく打った打鍵数が多い日ほど濃くなります。マスを押すと日付と打鍵数が出ます。
+      </p>
+      <StudyCalendar start={calendar[0].date} keys={calendar.map((d) => d.keys)} />
     </Card>
   );
 }

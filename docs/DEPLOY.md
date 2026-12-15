@@ -28,6 +28,7 @@
    - アプリを更新するときは、基本は **migration を先に流してから**新しいコードを公開する（8-A-3 は逆の順でも画面は開けるようにしてあるが、速くなるのは migration の後）。
      8-B-1 も逆の順で画面は開けるが、卒業・1 日 10 問・「今日の復習クリア」は migration の後に有効になる。
      8-B-2 も同じで、学習形式で答えを隠すのは migration（`20261222000000_phase8b_fade_out.sql`）の後から。
+     8-B-3（ホームの「努力の草」）は migration がない。コードを公開するだけでよい。
 4. **Authentication → Sign In / Providers**: **Allow new users to sign up を OFF**。
    - **Project Settings → JWT Keys** が「JWT Signing Keys」（ES256 など）になっていることを確かめる。旧方式（Legacy JWT Secret）のままだと、ページを開くたびにサーバーが認証サーバーへ何度も問い合わせて遅くなる（Phase 8-A）。
 5. **Authentication → URL Configuration**（公開 URL が決まってから。手順 3 の後に戻ってきてよい）
