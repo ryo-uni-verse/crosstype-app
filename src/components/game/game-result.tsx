@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { submitPlay } from "@/app/(app)/play/actions";
+import { useLiveXp } from "@/stores/live-xp-store";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -83,6 +84,8 @@ export function GameResultView({
       return;
     }
     setSave({ status: "saved", result: res.result });
+    // ヘッダーのレベル・XP をその場で更新する（ページ全体の描き直しはしない）
+    useLiveXp.getState().report(res.result.xp_total);
     const sfx = getSoundEffects();
     if (res.result.level_up) {
       setShowLevelUp(true);

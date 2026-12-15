@@ -49,3 +49,6 @@ next-env.d.ts
 # supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Supabase のローカル用 JWT 署名キー（npm run db:signing-key で作る）
+supabase/signing_keys.json

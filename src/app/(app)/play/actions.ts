@@ -1,7 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { requireUser } from "@/lib/auth/dal";
+import { requireSession } from "@/lib/auth/dal";
 import { playPayloadSchema, submitResultSchema, type SubmitResult } from "@/lib/game/payload";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
  * 保存時にサーバーが「開始からの経過時間」と申告されたプレイ時間を比べ、同じ ID での二重保存も防ぐ。
  */
 export async function startPlay(): Promise<string | null> {
-  await requireUser();
+  await requireSession();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("start_play_session");
   return error || typeof data !== "string" ? null : data;
@@ -23,7 +22,7 @@ export type SubmitPlayState = { ok: true; result: SubmitResult } | { ok: false; 
  * （クライアントから成績を直接書き込む経路はない）。
  */
 export async function submitPlay(input: unknown): Promise<SubmitPlayState> {
-  await requireUser();
+  await requireSession();
   const parsed = playPayloadSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, message: "記録の形式が正しくないため保存できませんでした。" };
@@ -43,7 +42,5 @@ export async function submitPlay(input: unknown): Promise<SubmitPlayState> {
   if (!result.success) {
     return { ok: false, message: "保存結果を読み取れませんでした。" };
   }
-  // ヘッダーのレベル・XP 表示などを最新にする
-  refresh();
   return { ok: true, result: result.data };
 }

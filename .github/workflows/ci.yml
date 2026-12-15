@@ -51,7 +51,9 @@ jobs:
       - run: npm ci
 
       - name: テスト用の Supabase を起動（migrations と seed.sql を適用）
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api
+        run: |
+          npm run db:signing-key
+          npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api
 
       - name: DB の型が最新か確認（migrations を変えたら npm run db:types）
         run: |

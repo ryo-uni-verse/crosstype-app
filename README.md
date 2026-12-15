@@ -24,6 +24,9 @@
 | 7-E-2 | 問題データの作成（2）: 2 年生までの共通科目 10 科目（現代の国語・言語文化・数学I/A・物理基礎・化学基礎・生物基礎・地学基礎・地理総合・公共）の AI 下書き 370 問。問題のない単元をなくした | ✅ |
 | 7-E-3 | 問題データの作成（3）: 教科横断（語彙・説明テンプレートの追加）と理数の選択科目（数学II/III/B/C・科学と人間生活・物理・化学・生物・地学）の AI 下書き 331 問 | ✅ |
 | 7-E-4 | 問題データの作成（4）: 国語の選択科目（論理国語・文学国語・国語表現・古典探究）・地歴公民の選択科目（地理探究・日本史探究・世界史探究・倫理・政治・経済）・情報II の AI 下書き 406 問。37 科目すべての単元に問題がそろった | ✅ |
+| 8-A-1 | 体感速度（1）: 署名キー（ES256）の JWT を前提にした認証確認（ローカル・CI も本番と同じ方式に）、プレイ保存後の画面の描き直しをやめる（ヘッダーの XP はその場で更新）、開始・保存・範囲・評価テストの Server Action でプロフィールを読まない | ✅ |
+| 8-A-2 | 体感速度（2）: プレイ開始を即時に（範囲の記録は裏で・先読み）、問題データのキャッシュ、結果の保存の再送 | 予定 |
+| 8-A-3 | 体感速度（3）: 教科の絞り込みをブラウザ側で、科目・単元マスタのキャッシュ、進み具合の集計を軽く | 予定 |
 
 ## セットアップ
 
@@ -116,6 +119,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 | `npm run lint` | ESLint |
 | `npm test` | 単体テスト（Vitest） |
 | `npm run test:e2e` | e2e テスト（Playwright）。下の「テストと CI」を参照 |
+| `npm run db:signing-key` | ローカルの Supabase 用の JWT 署名キー（ES256）を作る（`npx supabase start` の前に 1 回） |
 | `npm run db:types` | ローカルの Supabase（`npx supabase start`）から `src/types/database.ts` を生成 |
 | `npm run seed:build` | `supabase/seed/questions/*.json` から `supabase/seed.sql` を再生成 |
 | `npm run seed:coverage` | 問題データの網羅状況（科目 › 単元 × 形式）を [docs/COVERAGE.md](docs/COVERAGE.md) に書き出す |
@@ -274,8 +278,10 @@ CSV の列と書き方は [docs/QUESTION_DATA.md](docs/QUESTION_DATA.md) の 6 �
 - e2e はパソコン（Chrome）・スマホ（Pixel 7）・タブレット（iPad 横向き、Chromium で模擬）の 3 種類の画面で実行する。
 - ローカルで e2e を実行する（Docker が必要）:
   ```bash
+  npm run db:signing-key
   npx supabase start
   ```
+  `npm run db:signing-key` は、本番と同じ JWT 署名キー（ES256）の鍵を `supabase/signing_keys.json` に作る（初回だけ。コミットしない）。
   `npx supabase status -o env` の `API_URL` / `ANON_KEY` を `.env.local` に、`SERVICE_ROLE_KEY` を `SUPABASE_SECRET_KEY` に設定してから
   ```bash
   npm run build && npm run test:e2e
