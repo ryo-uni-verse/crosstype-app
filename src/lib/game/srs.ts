@@ -7,6 +7,9 @@
  *     ヒントなし・ミスなし    → 復習日（または初めて）なら 1 段階上げる（最大 4）。
  *                               復習日に 2 回続けば卒業。復習日より前なら変えない
  *   学習形式 → 初めての問題だけ段階 1（段階は上げない）
+ *   学習形式のフェードアウト（8-B-2。fade はサーバーが段階から計算し直した値）
+ *     お題だけ（2） → クイズと同じ
+ *     頭文字（1）   → ミス = 段階 1・ヒント = 据え置き翌日・めくらずミスなし = 復習日なら 1 段階上げる（卒業の連続には数えない）
  *   卒業した問題は、どの形式で打っても変えない
  */
 export const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 14] as const;
@@ -32,18 +35,25 @@ export const SRS_STAGE_LABEL: Record<number, string> = {
 
 export type SrsState = { stage: number; dueOn: string | null; streak: number };
 
-/** missed = ミスした・途中で終わった。hinted = ヒントを使った */
-export type SrsOutcome = { isQuiz: boolean; missed: boolean; hinted: boolean };
+/** missed = ミスした・途中で終わった。hinted = ヒントを使った。fade = 学習形式で隠して出した度合い（省略 = 0） */
+export type SrsOutcome = { isQuiz: boolean; missed: boolean; hinted: boolean; fade?: 0 | 1 | 2 };
 
 /** 1 回のプレイの結果から次の状態を求める（today は日本時間の YYYY-MM-DD） */
 export function nextSrsState(current: SrsState, outcome: SrsOutcome, today: string): SrsState {
   if (current.stage >= SRS_GRADUATED_STAGE) return current;
-  if (outcome.isQuiz && outcome.missed) return { stage: 1, dueOn: addDays(today, 1), streak: 0 };
-  if (outcome.isQuiz && outcome.hinted) {
+  const fade = outcome.isQuiz ? 0 : (outcome.fade ?? 0);
+  const hidden = outcome.isQuiz || fade > 0;
+  if (hidden && outcome.missed) return { stage: 1, dueOn: addDays(today, 1), streak: 0 };
+  if (hidden && outcome.hinted) {
     return { stage: Math.max(current.stage, 1), dueOn: addDays(today, 1), streak: 0 };
   }
-  if (outcome.isQuiz) {
-    const review = current.stage >= 1 && (current.dueOn === null || current.dueOn <= today);
+  const review = current.stage >= 1 && current.stage <= 4 && (current.dueOn === null || current.dueOn <= today);
+  if (fade === 1) {
+    if (!review) return current;
+    const stage = Math.min(4, current.stage + 1);
+    return { stage, dueOn: addDays(today, SRS_INTERVAL_DAYS[stage]), streak: current.streak };
+  }
+  if (outcome.isQuiz || fade === 2) {
     if (current.stage !== 0 && !review) return current;
     const streak = review ? Math.min(current.streak + 1, SRS_GRADUATION_STREAK) : 0;
     if (streak >= SRS_GRADUATION_STREAK) return { stage: SRS_GRADUATED_STAGE, dueOn: null, streak };

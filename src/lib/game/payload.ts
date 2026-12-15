@@ -43,6 +43,8 @@ export const playPayloadSchema = z
           question_id: z.guid(),
           misses: z.number().int().min(0),
           hint_level: z.number().int().min(0).max(3),
+          /** 学習形式で隠して出した度合い（8-B-2）。サーバーが段階から計算し直す */
+          fade: z.number().int().min(0).max(2).default(0),
           first_try: z.boolean(),
           completed: z.boolean(),
         }),
@@ -88,7 +90,7 @@ export function buildPayload(
     cleared: result.cleared,
     time_series_wpm: result.timeSeriesWpm,
     key_stats: result.keyStats,
-    question_stats: result.questionAttempts,
+    question_stats: result.questionAttempts.map((a) => ({ ...a, fade: a.fade ?? 0 })),
   };
 }
 

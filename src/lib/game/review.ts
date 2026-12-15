@@ -7,7 +7,7 @@ import type { GameQuestion, QuestionAttempt } from "./session";
  *   first_try   クイズ: ヒントなし・ミスなしで答えた
  *   with_help   クイズ: ミスした・ヒントを見たが、最後まで答えた
  *   unfinished  途中で終わった（ミス・ヒントがあった問題だけ記録に残る）
- *   typed       学習形式（見ながら打った）・クイズにできない問題
+ *   typed       学習形式（見ながら打った）・クイズにできない問題（隠して出した問題はクイズと同じに分ける）
  */
 export type TermStatus = "first_try" | "with_help" | "unfinished" | "typed";
 
@@ -30,7 +30,8 @@ export function summarizeTerms(
   for (const a of attempts) {
     const question = byId.get(a.question_id);
     if (!question) continue;
-    const quiz = format === "quiz" && isQuizQuestion(question);
+    // 学習形式でも、答えを隠して出した問題（フェードアウト）は思い出せたかで分ける
+    const quiz = (format === "quiz" && isQuizQuestion(question)) || (a.fade ?? 0) > 0;
     const status: TermStatus = !a.completed
       ? "unfinished"
       : !quiz

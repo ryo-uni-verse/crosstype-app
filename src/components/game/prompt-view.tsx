@@ -5,7 +5,8 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { prefersReducedMotion } from "@/lib/a11y/display";
 import { answerLabel, quizLabel, quizPrompt } from "@/lib/game/question-kinds";
-import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer } from "@/lib/game/quiz";
+import { fadeShownChars } from "@/lib/game/fade";
+import { isQuizQuestion, MAX_HINT_LEVEL, maskAnswer, maskFrom } from "@/lib/game/quiz";
 import type { GameSession, GameView } from "@/lib/game/session";
 import type { SessionMode } from "@/lib/game/modes";
 import { AnswerText, ClozeSentence, ExplainTemplateBadge, FormulaText, KeywordText, ReorderChips } from "./kind-parts";
@@ -23,6 +24,8 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
       missTick: s.missTick,
       completedTick: s.completedTick,
       hintLevel: s.hintLevel,
+      fade: s.fade,
+      revealed: s.revealed,
     })),
   );
   const q = v.question;
@@ -49,7 +52,7 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
 
   if (!q) return null;
 
-  if (session.isQuiz && isQuizQuestion(q)) {
+  if ((session.isQuiz && isQuizQuestion(q)) || v.fade > 0) {
     return (
       <div ref={cardRef} className="rounded-xl border-2 border-slate-200 bg-white p-5 sm:p-8">
         <div key={`q-${v.completedTick}`} className="animate-pop">
@@ -139,9 +142,14 @@ export function PromptView({ session }: { session: GameSession<SessionMode> }) {
   );
 }
 
-type QuizViewProps = Pick<GameView, "targetText" | "progress" | "typed" | "remaining" | "hintLevel">;
+type QuizViewProps = Pick<GameView, "targetText" | "progress" | "typed" | "remaining" | "hintLevel" | "fade" | "revealed">;
 
-/** クイズ（想起打ち）: 定義を見て答えを打つ。打ち進めた部分とヒントの段階に応じて答えを見せる */
+const FADE_LABEL: Record<number, string> = { 1: "頭文字をヒントに思い出して打とう", 2: "思い出して打とう" };
+
+/**
+ * クイズ（想起打ち）: 定義を見て答えを打つ。打ち進めた部分とヒントの段階に応じて答えを見せる。
+ * 学習形式のフェードアウト（8-B-2）も同じ画面で出す: 頭文字だけ、またはお題・解説だけを見せ、ヒントで 1 文字ずつめくる
+ */
 function QuizPrompt({
   view: v,
   question: q,
@@ -151,13 +159,20 @@ function QuizPrompt({
   question: NonNullable<GameView["question"]>;
   onHint: () => void;
 }) {
-  const revealed = v.hintLevel >= MAX_HINT_LEVEL;
-  const masked = maskAnswer(v.targetText, v.hintLevel, v.progress);
+  const fade = v.fade;
+  const shownChars = fade > 0 ? fadeShownChars(fade, v.revealed) : 0;
+  const revealed = fade > 0 ? shownChars >= [...v.targetText].length : v.hintLevel >= MAX_HINT_LEVEL;
+  const masked = fade > 0 ? maskFrom(v.targetText, Math.max(shownChars, v.progress)) : maskAnswer(v.targetText, v.hintLevel, v.progress);
   const layout = q.layout;
   const prompt = quizPrompt(q);
 
   return (
     <>
+      {fade > 0 && (
+        <p className="mb-1 text-center text-xs font-semibold text-brand" data-testid="fade-label" data-fade={fade}>
+          {FADE_LABEL[fade]}
+        </p>
+      )}
       <p className="text-center text-xs font-semibold tracking-widest text-slate-500" data-testid="quiz-label">
         {quizLabel(q)}
       </p>
@@ -199,6 +214,30 @@ function QuizPrompt({
           </p>
         ))}
 
+      {fade > 0 && q.explanation && (
+        <p className="mt-6 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">{q.explanation}</p>
+      )}
+
+      {fade > 0 ? (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onHint}
+            disabled={revealed}
+            data-testid="fade-hint"
+            className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+          >
+            ヒント: 1 文字めくる（Enter）
+          </button>
+          <span className="text-xs text-slate-500" data-testid="fade-status">
+            {v.revealed === 0
+              ? "めくらずに打てると、記憶の段階が上がります"
+              : revealed
+                ? "答えを表示中（明日もう一度出ます）"
+                : `${v.revealed} 文字めくりました（明日もう一度出ます）`}
+          </span>
+        </div>
+      ) : (
       <div className="mt-6 flex items-center justify-center gap-3">
         <button
           type="button"
@@ -217,6 +256,7 @@ function QuizPrompt({
           {v.hintLevel === 0 ? "ヒントなしで答えると「初回正答」" : revealed ? "答えを表示中" : "3 回ミスするとヒントが進みます"}
         </span>
       </div>
+      )}
     </>
   );
 }

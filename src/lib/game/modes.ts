@@ -58,7 +58,7 @@ export const MODE_INFO: Record<GameMode, ModeInfo> = {
     name: "今日の復習",
     tagline: "忘れかけた用語をクイズで復習",
     description:
-      "復習日が来た用語を優先して、クイズ形式で出題します。ヒントなし・ミスなしで答えると次の復習までの間隔が延び（1→3→7→14→30日）、間違えると翌日にもう一度出題されます。",
+      "復習日が来た用語を優先して、クイズ形式で出題します。ヒントなし・ミスなしで答えると次の復習までの間隔が延び（1→3→7→14日）、復習日に 2 回続くと卒業です。間違えると翌日にもう一度出題されます。",
     focus: "初回正答率・定着",
     xpRate: 1.0,
   },
@@ -67,7 +67,8 @@ export const MODE_INFO: Record<GameMode, ModeInfo> = {
 export const FORMAT_INFO: Record<PlayFormat, { name: string; description: string }> = {
   learning: {
     name: "学習（表示打ち）",
-    description: "用語・読み・解説を見ながら入力して、知識と指の動きを定着させます。",
+    description:
+      "用語・読み・解説を見ながら入力して、知識と指の動きを定着させます。覚えてきた用語は、記憶の段階に合わせて頭文字だけ・お題だけと答えを隠していきます（計測モード・RPG バトルは除く）。",
   },
   quiz: {
     name: "クイズ（想起打ち）",

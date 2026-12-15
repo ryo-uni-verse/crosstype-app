@@ -53,17 +53,22 @@ test("プレイ中は通信せず、保存のあとも画面を描き直さな�
 
   // 保存: Server Action 1 回だけ。ページ（問題データ）を描き直す RSC の通信がない
   const saving = recordAppRequests(page);
+  // 応答の中身は届いた時点で読む（あとで読むと、ページの移動があったときに読めない）
+  const saveBody = page
+    .waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).origin === new URL(page.url()).origin)
+    .then((r) => r.body());
   await followGuide(page);
   await expect(page.getByRole("heading", { name: RESULT })).toBeVisible();
   await expect(page.getByTestId("summary-next-review")).not.toHaveText("記録を保存しています…");
   await page.waitForTimeout(1000);
   saving.stop();
-  const posts = saving.list.filter((r) => r.method() === "POST");
-  expect(posts).toHaveLength(1);
-  const res = await posts[0].response();
+  const seen = saving.list.map((r) => `${r.method()} ${r.resourceType()} ${r.url()} rsc=${r.headers()["rsc"] ?? ""}`).join("\n");
+  // ページ全体の読み込み直しもない
+  expect(saving.list.filter((r) => r.resourceType() === "document"), seen).toHaveLength(0);
+  expect(saving.list.filter((r) => r.method() === "POST"), seen).toHaveLength(1);
   // 保存結果だけが返る（以前は描き直したページと問題データ約 100KB が付いていた）
-  expect((await res!.body()).length).toBeLessThan(8_000);
-  expect(saving.list.filter(isRsc)).toHaveLength(0);
+  expect((await saveBody).length).toBeLessThan(8_000);
+  expect(saving.list.filter(isRsc), seen).toHaveLength(0);
 
   // ヘッダーの XP は保存結果からその場で増える
   await expect

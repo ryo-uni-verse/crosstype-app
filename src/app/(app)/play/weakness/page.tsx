@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getMyStages } from "@/lib/data/srs-stages";
 import { PlayClient } from "@/components/game/play-client";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -32,6 +33,7 @@ async function WeaknessContent({ searchParams }: { searchParams: PageProps<"/pla
   const { subject: raw } = await searchParams;
   const subject = SUBJECTS.find((s) => s.code === raw)?.code ?? null;
   const plan = await getWeaknessPlan(subject);
+  const stages = await getMyStages(plan.questions.map((q) => q.id));
 
   return (
     <div className="space-y-6">
@@ -78,7 +80,7 @@ async function WeaknessContent({ searchParams }: { searchParams: PageProps<"/pla
           </Link>
         </Alert>
       ) : (
-        <PlayClient questions={plan.questions} subject={subject} questionSetId={null} lockedMode="weakness" />
+        <PlayClient questions={plan.questions} stages={stages} subject={subject} questionSetId={null} lockedMode="weakness" />
       )}
     </div>
   );

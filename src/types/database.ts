@@ -461,7 +461,7 @@ isOneToOne: false
 { Args: { "p_subjects": (Database["public"]['Enums']["subject_code"])[],"p_user": string }; Returns: undefined
                            },
 "apply_srs":
-{ Args: { "p_format": Database["public"]['Enums']["play_format"],"p_stats": Json,"p_user": string }; Returns: Json
+{ Args: { "p_format": Database["public"]['Enums']["play_format"],"p_mode": Database["public"]['Enums']["play_mode"],"p_stats": Json,"p_user": string }; Returns: Json
                            },
 "can_edit_set":
 { Args: { "p_set": string }; Returns: boolean
@@ -510,6 +510,9 @@ isOneToOne: false
 { Args: { "p_class_id"?: string,"p_limit"?: number,"p_mode"?: Database["public"]['Enums']["play_mode"],"p_period"?: string,"p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: {
               "accuracy": number,"achieved_at": string,"can_review": boolean,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"session_id": string,"wpm": number
             }[]
+                           },
+"get_my_srs_stages":
+{ Args: { "p_ids": (string)[] }; Returns: string
                            },
 "get_my_unit_stats":
 { Args: { "p_course_ids"?: (string)[] }; Returns: {
