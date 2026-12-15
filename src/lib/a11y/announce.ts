@@ -108,6 +108,16 @@ export function announceHint(q: Q, level: number, target: string, progress: numb
   return shown ? `ヒント${level}。最初は ${shown}。` : `ヒント${level}。`;
 }
 
+/** 学習形式のフェードアウトで 1 文字めくったときの読み上げ（8-B-2） */
+export function announceReveal(q: Q, shownChars: number, target: string): string {
+  const chars = [...target];
+  if (shownChars >= chars.length) {
+    const reading = q.inputType === "romaji" && target !== q.displayText ? `、読み ${target}` : "";
+    return `答えは ${q.displayText}${reading}。`;
+  }
+  return `ヒント。最初は ${chars.slice(0, shownChars).join("")}。`;
+}
+
 /** ミスしたときの読み上げ（設定で ON にしたときだけ） */
 export function announceMiss(nextKey: string | null): string {
   return nextKey ? `ミス。次は ${describeKey(nextKey)}。` : "ミス。";

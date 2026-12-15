@@ -6,7 +6,8 @@ import { MetricsRecorder, type KeyStat, type MetricsSnapshot } from "@/lib/typin
 import type { QuestionKind } from "@/lib/questions/kinds";
 import type { GameMode, GameSettings, SessionMode } from "./modes";
 import type { QuestionLayout } from "./question-kinds";
-import { hintLevelForMisses, isFirstTryCorrect, isQuizQuestion, MAX_HINT_LEVEL } from "./quiz";
+import { fadeApplies, fadeLevelForStage, fadeShownChars, isFadeable, type FadeLevel } from "./fade";
+import { hintLevelForMisses, isFirstTryCorrect, isQuizQuestion, MAX_HINT_LEVEL, MISSES_PER_HINT } from "./quiz";
 import {
   attackPower,
   attacksDue,
@@ -36,6 +37,8 @@ export type GameQuestion = {
   extra?: unknown;
   /** 形式に合わせた出題の見せ方（prepareQuestions が付ける） */
   layout?: QuestionLayout;
+  /** 自分の記憶の段階（0〜5）。学習形式で答えを隠す度合いに使う（8-B-2）。不明なら 0 */
+  srsStage?: number;
 };
 
 export type EndReason = "completed" | "time_up" | "lives_out" | "victory" | "defeat" | "quit";
@@ -75,6 +78,9 @@ export type GameView = {
   score: number;
   lives: number | null;
   hintLevel: number;
+  /** 学習形式で答えを隠している度合い（0 = 全部見せる）と、ヒントでめくった文字数 */
+  fade: FadeLevel;
+  revealed: number;
   rpg: RpgView | null;
   /** 直前に打ち終えた問題（クイズの答え合わせ表示用） */
   lastAnswered: { question: GameQuestion; firstTry: boolean } | null;
@@ -84,6 +90,8 @@ export type QuestionAttempt = {
   question_id: string;
   misses: number;
   hint_level: number;
+  /** 学習形式で隠して出した度合い（0〜2。省略 = 0）。サーバーは段階から計算した値より有利には扱わない */
+  fade?: FadeLevel;
   first_try: boolean;
   completed: boolean;
   /** その問題での正打鍵数 */
@@ -136,6 +144,8 @@ export const EMPTY_GAME_VIEW: GameView = {
   score: 0,
   lives: null,
   hintLevel: 0,
+  fade: 0,
+  revealed: 0,
   rpg: null,
   lastAnswered: null,
 };
@@ -188,6 +198,10 @@ export class GameSession<M extends SessionMode = GameMode> {
   private questionCorrect = 0;
   private questionStartAt = 0;
   private hintLevel = 0;
+  private fade: FadeLevel = 0;
+  private revealed = 0;
+  /** いまの問題を記録済みか（最後の問題を打ち終えて終了したとき、途中の問題として二重に記録しない） */
+  private currentRecorded = false;
   private missTick = 0;
   private completedTick = 0;
   private score = 0;
@@ -240,6 +254,23 @@ export class GameSession<M extends SessionMode = GameMode> {
   /** いま出題中の問題をクイズとして出しているか（コード・ヒントなしの問題は表示打ち） */
   get isQuizQuestion(): boolean {
     return this.isQuiz && !!this.current && isQuizQuestion(this.current.question);
+  }
+
+  /** いま出題中の問題で答えを隠しているか（クイズ、または学習形式のフェードアウト） */
+  get hidesAnswer(): boolean {
+    return this.isQuizQuestion || this.fade > 0;
+  }
+
+  /** 答え（とキーのガイド）を見せているか */
+  private get answerShown(): boolean {
+    if (this.isQuizQuestion) return this.hintLevel >= MAX_HINT_LEVEL;
+    if (this.fade > 0) return fadeShownChars(this.fade, this.revealed) >= [...(this.current?.matcher.graph.text ?? "")].length;
+    return true;
+  }
+
+  /** 記録するヒントの段階（フェードアウトはめくった文字数。0 = ヒントなし） */
+  private get attemptHint(): number {
+    return this.fade > 0 ? Math.min(MAX_HINT_LEVEL, this.revealed) : this.hintLevel;
   }
 
   /** 出題数（巡回するモードは null） */
@@ -350,11 +381,18 @@ export class GameSession<M extends SessionMode = GameMode> {
     this.emit();
   }
 
-  /** クイズ: ヒントを 1 段階進める */
+  /** ヒント: クイズは 1 段階進める。学習形式のフェードアウトは 1 文字めくる */
   requestHint(): void {
-    if (!this.isQuizQuestion || this.store.getState().status !== "playing") return;
-    if (this.hintLevel >= MAX_HINT_LEVEL) return;
-    this.hintLevel++;
+    if (this.store.getState().status !== "playing") return;
+    if (this.isQuizQuestion) {
+      if (this.hintLevel >= MAX_HINT_LEVEL) return;
+      this.hintLevel++;
+    } else if (this.fade > 0) {
+      if (this.answerShown) return;
+      this.revealed++;
+    } else {
+      return;
+    }
     this.emit();
   }
 
@@ -376,12 +414,13 @@ export class GameSession<M extends SessionMode = GameMode> {
     // 途中の問題: ミスやヒントがあれば「定着していない」記録として残す。
     // 評価テストは問題別の結果表に載せるので、打ちかけの問題も残す
     const partial =
-      this.questionMisses > 0 || this.hintLevel > 0 || (this.settings.mode === "evaluation" && this.questionCorrect > 0);
-    if (this.current && partial) {
+      this.questionMisses > 0 || this.attemptHint > 0 || (this.settings.mode === "evaluation" && this.questionCorrect > 0);
+    if (this.current && partial && !this.currentRecorded) {
       this.attempts.push({
         question_id: this.current.question.id,
         misses: this.questionMisses,
-        hint_level: this.hintLevel,
+        hint_level: this.attemptHint,
+        fade: this.fade,
         first_try: false,
         completed: false,
         correct_keys: this.questionCorrect,
@@ -452,15 +491,16 @@ export class GameSession<M extends SessionMode = GameMode> {
   private onMiss(expected: string | null, at: number): void {
     const recorder = this.recorder;
     if (!recorder) return;
-    // クイズで答えを見せる前のミスは「思い出せなかった」のであって指の誤りではないので、キー別には数えない
-    const answerShown = !this.isQuizQuestion || this.hintLevel >= MAX_HINT_LEVEL;
-    recorder.recordMiss(answerShown ? expected : null);
+    // クイズ・フェードアウトで答えを見せる前のミスは「思い出せなかった」のであって指の誤りではないので、キー別には数えない
+    recorder.recordMiss(this.answerShown ? expected : null);
     this.questionMisses++;
     this.missTick++;
     this.score = applyScore(this.score, scoreDelta(this.scoringMode, { type: "miss" }));
     this.options.playSound?.("miss");
 
     if (this.isQuizQuestion) this.hintLevel = Math.max(this.hintLevel, hintLevelForMisses(this.questionMisses));
+    // フェードアウト: 3 回ミスするごとに 1 文字めくる（行き詰まらないように）
+    if (this.fade > 0) this.revealed = Math.max(this.revealed, Math.floor(this.questionMisses / MISSES_PER_HINT));
 
     if (this.lives !== null) {
       this.lives = Math.max(0, this.lives - 1);
@@ -482,14 +522,16 @@ export class GameSession<M extends SessionMode = GameMode> {
   private completeQuestion(at: number, advance: boolean): void {
     const current = this.current;
     if (!current) return;
-    const firstTry = isFirstTryCorrect(this.hintLevel, this.questionMisses);
+    const firstTry = isFirstTryCorrect(this.attemptHint, this.questionMisses);
+    this.currentRecorded = true;
     this.questionsAnswered++;
     if (this.questionMisses === 0) this.noMissQuestions++;
     if (this.isQuizQuestion && firstTry) this.firstTryCorrect++;
     this.attempts.push({
       question_id: current.question.id,
       misses: this.questionMisses,
-      hint_level: this.hintLevel,
+      hint_level: this.attemptHint,
+      fade: this.fade,
       first_try: this.isQuizQuestion && firstTry,
       completed: true,
       correct_keys: this.questionCorrect,
@@ -552,6 +594,10 @@ export class GameSession<M extends SessionMode = GameMode> {
     this.questionCorrect = 0;
     this.questionStartAt = at;
     this.hintLevel = 0;
+    const q = this.current.question;
+    this.currentRecorded = false;
+    this.fade = fadeApplies(this.settings.mode, this.settings.format) && isFadeable(q) ? fadeLevelForStage(q.srsStage ?? 0) : 0;
+    this.revealed = 0;
     this.recorder?.startQuestion(at);
   }
 
@@ -567,7 +613,7 @@ export class GameSession<M extends SessionMode = GameMode> {
 
   private makeView(status: GameView["status"]): GameView {
     const m = this.current?.matcher;
-    const answerShown = !this.isQuizQuestion || this.hintLevel >= MAX_HINT_LEVEL;
+    const answerShown = this.answerShown;
     const rpg = this.rpg;
     return {
       status,
@@ -586,6 +632,8 @@ export class GameSession<M extends SessionMode = GameMode> {
       score: Math.round(this.score),
       lives: this.lives,
       hintLevel: this.hintLevel,
+      fade: this.fade,
+      revealed: this.revealed,
       rpg: rpg
         ? {
             monster: rpg.monster,

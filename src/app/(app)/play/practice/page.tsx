@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getMyStages } from "@/lib/data/srs-stages";
 import { PlayClient } from "@/components/game/play-client";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +30,7 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
   const units = listUnits(data.questions);
   const unit = typeof rawUnit === "string" && units.some((u) => u.unit === rawUnit) ? rawUnit : null;
   const questions = unit ? data.questions.filter((q) => q.unit === unit) : data.questions;
+  const stages = await getMyStages(questions.map((q) => q.id));
   const base = `/play/practice?set=${data.set.id}`;
   return (
     <div className="space-y-4">
@@ -61,6 +63,7 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
       <PlayClient
         key={unit ?? "all"}
         questions={questions}
+        stages={stages}
         subject={data.set.subject}
         questionSetId={data.set.id}
         initialMode={isGameMode(mode) && !isDedicatedMode(mode) ? mode : undefined}

@@ -79,6 +79,33 @@ describe("間隔反復（DB の apply_srs と同じ規則）", () => {
     expect(nextSrsState(s, { isQuiz: false, missed: true, hinted: true }, TODAY)).toBe(s);
   });
 
+  it("学習形式のフェードアウト: お題だけ（2）はクイズと同じ。復習日に 2 回続けば卒業", () => {
+    const recall = { isQuiz: false, missed: false, hinted: false, fade: 2 as const };
+    expect(nextSrsState({ stage: 3, dueOn: TODAY, streak: 1 }, recall, TODAY)).toEqual({ stage: 5, dueOn: null, streak: 2 });
+    expect(nextSrsState({ stage: 3, dueOn: TODAY, streak: 0 }, { ...recall, hinted: true }, TODAY)).toEqual({
+      stage: 3,
+      dueOn: "2026-12-12",
+      streak: 0,
+    });
+  });
+
+  it("学習形式のフェードアウト: 頭文字（1）は復習日に 1 段階上がるが、卒業の連続には数えない", () => {
+    const initial = { isQuiz: false, missed: false, hinted: false, fade: 1 as const };
+    expect(nextSrsState({ stage: 2, dueOn: TODAY, streak: 1 }, initial, TODAY)).toEqual({ stage: 3, dueOn: "2026-12-18", streak: 1 });
+    const notDue = { stage: 1, dueOn: "2026-12-12", streak: 0 };
+    expect(nextSrsState(notDue, initial, TODAY)).toBe(notDue);
+    expect(nextSrsState({ stage: 2, dueOn: TODAY, streak: 0 }, { ...initial, missed: true }, TODAY)).toEqual({
+      stage: 1,
+      dueOn: "2026-12-12",
+      streak: 0,
+    });
+    expect(nextSrsState({ stage: 2, dueOn: "2026-12-20", streak: 0 }, { ...initial, hinted: true }, TODAY)).toEqual({
+      stage: 2,
+      dueOn: "2026-12-12",
+      streak: 0,
+    });
+  });
+
   it("日付の計算は月・年をまたげる", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2027-02-28", 1)).toBe("2027-03-01");

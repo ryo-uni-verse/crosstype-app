@@ -131,6 +131,7 @@ async function ReviewContent({
           // 結果画面の「続きの復習へ」でサーバーから次の問題を受け取ったら、設定画面から始め直す
           key={`${status?.answered ?? 0}:${queue.map((q) => q.id).join(",")}`}
           questions={queue}
+          stages={queue.map((q) => Math.min(Math.max(q.stage, 0), 5)).join("")}
           subject={subject}
           questionSetId={null}
           lockedMode="review"

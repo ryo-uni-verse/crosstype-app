@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { describeRange, getRangeQuestions, RANGE_QUESTION_LIMIT } from "@/lib/data/curriculum-play";
+import { getMyStages } from "@/lib/data/srs-stages";
 import { parseUnitParam } from "@/lib/game/curriculum-progress";
 import { isDedicatedMode, isGameMode } from "@/lib/game/modes";
 import { getSubject } from "@/lib/subjects";
@@ -26,6 +27,7 @@ async function RangeContent({ searchParams }: { searchParams: PageProps<"/play/r
   const range = await describeRange(parseUnitParam(units));
   if (!range) notFound();
   const questions = await getRangeQuestions(range);
+  const stages = await getMyStages(questions.map((q) => q.id));
   const subject = range.subject ? getSubject(range.subject) : null;
   const back = range.course ? `/play/course/${range.course.id}` : "/play";
 
@@ -72,6 +74,7 @@ async function RangeContent({ searchParams }: { searchParams: PageProps<"/play/r
           </>
         }
         questions={questions}
+        stages={stages}
         subject={range.subject}
         questionSetId={null}
         initialMode={isGameMode(mode) && !isDedicatedMode(mode) ? mode : undefined}

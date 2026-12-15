@@ -13,13 +13,14 @@ const MASK = "○";
 
 /** 表示用の伏せ字（空白・記号はそのまま見せて、文字数が分かるようにする） */
 export function maskAnswer(answer: string, level: number, revealedUpTo = 0): string {
-  const chars = [...answer];
-  const visible =
-    level >= MAX_HINT_LEVEL ? chars.length : level === 2 ? Math.ceil(chars.length / 2) : level === 1 ? 1 : 0;
-  const shown = Math.max(visible, revealedUpTo);
-  return chars
-    .map((c, i) => (i < shown || !isMaskable(c) ? c : MASK))
-    .join("");
+  const length = [...answer].length;
+  const visible = level >= MAX_HINT_LEVEL ? length : level === 2 ? Math.ceil(length / 2) : level === 1 ? 1 : 0;
+  return maskFrom(answer, Math.max(visible, revealedUpTo));
+}
+
+/** 先頭から shown 文字だけ見せて、残りを伏せ字にする */
+export function maskFrom(answer: string, shown: number): string {
+  return [...answer].map((c, i) => (i < shown || !isMaskable(c) ? c : MASK)).join("");
 }
 
 function isMaskable(c: string): boolean {

@@ -13,6 +13,7 @@ import { useSettingsHydration } from "@/hooks/use-settings-hydration";
 import { getSoundEffects } from "@/lib/audio/sfx";
 import { defaultSettings, type GameMode, type GameSettings } from "@/lib/game/modes";
 import { prepareQuestions } from "@/lib/game/question-kinds";
+import { stageAt } from "@/lib/game/fade";
 import { isQuizQuestion } from "@/lib/game/quiz";
 import { EMPTY_GAME_VIEW, GameSession, shuffle, type GameQuestion, type GameView } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
@@ -49,6 +50,7 @@ export function PlayClient({
   initialMode,
   lockedMode,
   header,
+  stages,
 }: {
   /** 見出し（教科・単元など）。プレイ中は出題に集中できるよう隠す */
   header?: ReactNode;
@@ -57,12 +59,18 @@ export function PlayClient({
   questionSetId: string | null;
   initialMode?: GameMode;
   lockedMode?: GameMode;
+  /** 自分の記憶の段階（questions と同じ並びで 1 問 1 文字）。学習形式で答えを隠す度合いに使う（8-B-2） */
+  stages?: string;
 }) {
   useSettingsHydration();
   const soundOn = useSettings((s) => s.soundOn);
   const volume = useSettings((s) => s.volume);
   const romajiPrefs = useSettings((s) => s.romajiPrefs);
   const quizBlocked = useMemo(() => quizUnavailableReason(questions), [questions]);
+  const staged = useMemo(
+    () => (stages ? questions.map((q, i) => ({ ...q, srsStage: stageAt(stages, i) })) : questions),
+    [questions, stages],
+  );
 
   const [settings, setSettings] = useState<GameSettings>(() =>
     defaultSettings(lockedMode ?? initialMode ?? "score_attack", questions.length),
@@ -86,7 +94,7 @@ export function PlayClient({
   const start = () => {
     const effective: GameSettings = quizBlocked && settings.format === "quiz" ? { ...settings, format: "learning" } : settings;
     // 形式（年代・並べ替えなど）に合わせて出題の形を整える。年代の向き・語群の並びはプレイごとに変わる
-    const s = new GameSession(shuffle(prepareQuestions(questions, effective.format)), {
+    const s = new GameSession(shuffle(prepareQuestions(staged, effective.format)), {
       settings: effective,
       subject,
       prefs: useSettings.getState().romajiPrefs,
@@ -153,7 +161,7 @@ export function PlayClient({
     }
 
     const kind = session.kind ?? "romaji";
-    if (e.key === "Enter" && session.isQuizQuestion && !e.isComposing) {
+    if (e.key === "Enter" && session.hidesAnswer && !e.isComposing) {
       e.preventDefault();
       session.requestHint();
       return;
@@ -252,8 +260,8 @@ function KeyboardGuide({ session }: { session: GameSession }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
       <VirtualKeyboard layout={layout} nextKey={nextKey} showFingers={showFingers} />
-      {session.isQuizQuestion && nextKey === null && (
-        <p className="mt-2 text-center text-xs text-slate-500">クイズ形式では、答えを表示するまでキーのガイドは出ません。</p>
+      {session.hidesAnswer && nextKey === null && (
+        <p className="mt-2 text-center text-xs text-slate-500">答えを隠している問題では、答えを表示するまでキーのガイドは出ません。</p>
       )}
     </div>
   );
