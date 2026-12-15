@@ -749,6 +749,7 @@ RPG バトル（`rpg.ts`）:
   anon に許すのは有効な科目・単元の `id`・教科・名前・並び・親だけ（列の権限で `created_at` は見せない）。問題・成績・集計の関数は従来どおりログイン必須。
   `getCurriculum` のキャッシュは Cookie を使わない anon のクライアント（`lib/supabase/public.ts`）で読むので、秘密鍵がなくてもキャッシュできる。
   migration を流す前（anon で 0 件）は秘密鍵で読み直す。
+  `getCurriculum` は先に Cookie を読む。ビルド時の事前レンダリングで DB に触れないようにするため（CI のビルドには DB がない）。リンクの先読みにはセッションが含まれるので、先読みは引き続き効く。
 - **進み具合の集計を分割**: `get_unit_progress` は公開中の全問題を数え、そのつど自分の記録を突き合わせていた。
   - `get_unit_question_totals`: 単元ごとの公開中の問題数（全員共通）。`public-questions` タグでキャッシュし、公開・停止・取り込み・管理画面の更新で作り直す。
   - `get_my_unit_stats`: 自分の記録（`user_question_stats` の取り組んだ問題）だけを数える。生徒の記録の数で済み、問題が増えても重くならない。

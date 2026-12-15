@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
+import { cookies } from "next/headers";
 import { cache } from "react";
 import { requireStaff, type CurrentUser } from "@/lib/auth/dal";
 import type { CourseUnits, ExistingQuestion } from "@/lib/questions/official-csv";
@@ -52,7 +53,12 @@ async function cachedCurriculum(): Promise<CurriculumCourse[]> {
 }
 
 /** 科目・単元のマスタ（有効なものだけ。科目・単元の並び順どおり） */
-export const getCurriculum = cache((): Promise<CurriculumCourse[]> => cachedCurriculum());
+export const getCurriculum = cache(async (): Promise<CurriculumCourse[]> => {
+  // ビルド時の事前レンダリングでは DB に触れない（ビルド環境から DB に届くとは限らず、古い内容が画面の骨組みに残るため）。
+  // Cookie を読むとリクエスト時の描画に回る。リンクの先読みではセッションを読めるので、先読みには引き続き含まれる
+  await cookies();
+  return cachedCurriculum();
+});
 
 export const toCourseUnits = (c: CurriculumCourse): CourseUnits => ({
   courseId: c.id,
