@@ -159,7 +159,7 @@ async function Status() {
   );
 }
 
-/** 今日の復習（期限が来た用語の数と、定着した用語の数） */
+/** 今日の復習（期限が来た用語の数と、卒業した用語の数） */
 async function TodayReview() {
   const rows = await getRetentionSummary();
   const due = rows.reduce((n, r) => n + r.dueToday, 0);
@@ -184,7 +184,7 @@ async function TodayReview() {
           )}
         </p>
         <p className="mt-1 text-xs text-slate-600">
-          覚えている途中 {learning} 語・定着 {mastered} 語（30日後の復習まで進んだ用語）
+          覚えている途中 {learning} 語・卒業済み（定着済み） {mastered} 語
         </p>
       </div>
       <Link href="/play/review" className="rounded-lg bg-amber-700 px-5 py-2.5 font-bold text-white hover:bg-amber-800">

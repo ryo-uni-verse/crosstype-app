@@ -153,18 +153,18 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
   );
 }
 
-/** 定着の割合・未学習の数・復習日が来た数（説明文は定着の対象外なので題数だけ） */
+/** 卒業済み（定着済み）の割合・未学習の数・復習日が来た数（説明文は定着の対象外なので題数だけ） */
 export function UnitStats({ counts }: { counts: UnitCounts }) {
   const pct = masteredPercent(counts);
   return (
     <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
       {counts.total > 0 && (
         <>
-          <span className="flex items-center gap-1.5" title="30日後の復習まで進んだ用語の割合">
+          <span className="flex items-center gap-1.5" title="卒業済み（定着済み）: 復習日にヒントなし・ミスなしで 2 回続けて答えた用語の割合">
             <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
               <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
             </span>
-            定着 <span className="font-mono font-semibold text-slate-800 tabular-nums">{pct}%</span>
+            卒業 <span className="font-mono font-semibold text-slate-800 tabular-nums">{pct}%</span>
           </span>
           <span>
             未学習 <span className="font-mono font-semibold text-slate-800 tabular-nums">{unlearned(counts)}</span>語

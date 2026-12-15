@@ -26,6 +26,7 @@
    - **アプリを公開したあとに seed や SQL で問題・科目・単元を変えたら**、管理者で **管理 › 公式問題集 › 「公開データのキャッシュを更新」** を押す（Phase 8-A-2）。
      押さなくても最大 1 時間で反映される。「問題管理」での公開・停止・CSV 取り込みはすぐ反映されるので押さなくてよい。
    - アプリを更新するときは、基本は **migration を先に流してから**新しいコードを公開する（8-A-3 は逆の順でも画面は開けるようにしてあるが、速くなるのは migration の後）。
+     8-B-1 も逆の順で画面は開けるが、卒業・1 日 10 問・「今日の復習クリア」は migration の後に有効になる。
 4. **Authentication → Sign In / Providers**: **Allow new users to sign up を OFF**。
    - **Project Settings → JWT Keys** が「JWT Signing Keys」（ES256 など）になっていることを確かめる。旧方式（Legacy JWT Secret）のままだと、ページを開くたびにサーバーが認証サーバーへ何度も問い合わせて遅くなる（Phase 8-A）。
 5. **Authentication → URL Configuration**（公開 URL が決まってから。手順 3 の後に戻ってきてよい）

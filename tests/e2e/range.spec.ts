@@ -15,7 +15,7 @@ test("範囲練習: 教科 › 科目 › 単元を選ぶ → 名前を付けて
   // 教科 › 科目
   await page.goto("/play?subject=science");
   const course = page.getByTestId("courses-science").getByRole("link", { name: /物理基礎/ });
-  await expect(course).toContainText("定着 0%");
+  await expect(course).toContainText("卒業 0%");
   await expect(course).toContainText("未学習 18語");
   await course.click();
   await expect(page).toHaveURL("/play/course/phys-basic");
