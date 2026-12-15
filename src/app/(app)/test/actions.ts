@@ -1,8 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth/dal";
+import { requireSession } from "@/lib/auth/dal";
 import { evaluationPayloadSchema, startResultSchema, TEST_TIME_OPTIONS } from "@/lib/evaluation/payload";
 import type { GameQuestion } from "@/lib/game/session";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +20,7 @@ export type StartEvaluationState =
  * 受験中の別の受験は「中断」として記録に残る。
  */
 export async function startEvaluation(input: unknown): Promise<StartEvaluationState> {
-  await requireUser();
+  await requireSession();
   const parsed = startSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "教科と制限時間を選んでください。" };
 
@@ -46,7 +45,7 @@ export async function startEvaluation(input: unknown): Promise<StartEvaluationSt
  * 実施回（評定用）で受験を始める。期間・回数はサーバー（start_exam_attempt）が確かめる。
  */
 export async function startExam(examId: unknown): Promise<StartEvaluationState> {
-  await requireUser();
+  await requireSession();
   const id = z.guid().safeParse(examId);
   if (!id.success) return { ok: false, message: "実施回を選んでください。" };
   const supabase = await createClient();
@@ -92,7 +91,7 @@ const eventSchema = z.object({
 
 /** 受験中の画面離脱・復帰を記録する（時刻はサーバーが付ける）。戻り値はサーバー上の離脱回数 */
 export async function logEvaluationEvent(input: unknown): Promise<{ ok: boolean; leaveCount?: number }> {
-  await requireUser();
+  await requireSession();
   const parsed = eventSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
   const supabase = await createClient();
@@ -109,7 +108,7 @@ export type SubmitEvaluationState = { ok: true; attemptId: string } | { ok: fals
 
 /** 評価テストを提出する。速度・正確率・ランクの計算と検証は DB の submit_evaluation_test が行う */
 export async function submitEvaluation(input: unknown): Promise<SubmitEvaluationState> {
-  await requireUser();
+  await requireSession();
   const parsed = evaluationPayloadSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, message: "記録の形式が正しくないため提出できませんでした。", retryable: false };
@@ -121,6 +120,6 @@ export async function submitEvaluation(input: unknown): Promise<SubmitEvaluation
       ? { ok: false, message: "記録の内容が不正、または提出済み・時間切れと判定されたため提出できませんでした。", retryable: false }
       : { ok: false, message: "提出に失敗しました。通信状態を確認して、もう一度お試しください。", retryable: true };
   }
-  refresh();
+  // 提出後は結果の画面へ移る（router.replace）ので、ここで今の画面を描き直さない
   return { ok: true, attemptId: parsed.data.evaluation_attempt_id };
 }

@@ -77,6 +77,20 @@ export async function requireUser(): Promise<CurrentUser> {
   return user;
 }
 
+/**
+ * Server Action の入口で使う軽い確認: セッション（JWT）だけを検証し、プロフィールは読まない。
+ * 署名キー（JWT Signing Keys）なら検証は手元で済み、通信が発生しない。
+ * 権限の判定はしないので、ロールが要る操作には requireUser / requireStaff を使う（データの保護は RLS が担う）。
+ */
+export async function requireSession(): Promise<{ id: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) redirect("/login");
+  if (mustChangePassword(claims)) redirect("/account/setup");
+  return { id: claims.sub };
+}
+
 /** 教員（または管理者）専用の操作で使う */
 export async function requireStaff(): Promise<CurrentUser> {
   const user = await requireUser();

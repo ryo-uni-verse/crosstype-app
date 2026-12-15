@@ -3,7 +3,7 @@ import { logout } from "@/app/(auth)/actions";
 import { Button, buttonClass } from "@/components/ui/button";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { levelProgress } from "@/lib/game/level";
+import { HeaderLevel } from "./header-level";
 
 /** ヘッダー右側: 表示名・ロール・レベル/XP・ログアウト（Cookie を読むので Suspense 内で使う） */
 export async function UserMenu() {
@@ -15,8 +15,6 @@ export async function UserMenu() {
       </Link>
     );
   }
-
-  const progress = levelProgress(user.xp);
 
   return (
     <div className="flex items-center gap-3 sm:gap-4">
@@ -33,17 +31,7 @@ export async function UserMenu() {
           {user.currentTitleName && (
             <span className="rounded bg-amber-50 px-1.5 text-[11px] font-semibold text-amber-800">{user.currentTitleName}</span>
           )}
-          <span className="font-mono text-xs font-bold text-brand">Lv.{progress.level}</span>
-          <div
-            className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200"
-            role="progressbar"
-            aria-label="次のレベルまでの経験値"
-            aria-valuemin={0}
-            aria-valuemax={progress.required}
-            aria-valuenow={progress.current}
-          >
-            <div className="h-full rounded-full bg-brand" style={{ width: `${Math.round(progress.ratio * 100)}%` }} />
-          </div>
+          <HeaderLevel userId={user.id} xp={user.xp} />
         </div>
       </div>
       {user.role !== "student" && (

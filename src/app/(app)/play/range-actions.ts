@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth/dal";
+import { requireSession } from "@/lib/auth/dal";
 import { parseUnitParam, rangeHref } from "@/lib/game/curriculum-progress";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +12,7 @@ const unitsFrom = (formData: FormData) => parseUnitParam(formData.getAll("unit")
 
 /** 選んだ単元を「前回の範囲」として記録し、その範囲の練習画面へ移る */
 export async function startRange(_prev: RangeFormState, formData: FormData): Promise<RangeFormState> {
-  await requireUser();
+  await requireSession();
   const units = unitsFrom(formData);
   if (units.length === 0) return { ok: false, message: "練習する単元を 1 つ以上選んでください。" };
   const supabase = await createClient();
@@ -23,7 +23,7 @@ export async function startRange(_prev: RangeFormState, formData: FormData): Pro
 
 /** 選んだ単元に名前を付けて保存する（同じ名前なら上書き） */
 export async function saveRange(_prev: RangeFormState, formData: FormData): Promise<RangeFormState> {
-  await requireUser();
+  await requireSession();
   const units = unitsFrom(formData);
   const name = String(formData.get("name") ?? "").trim();
   if (units.length === 0) return { ok: false, message: "保存する単元を 1 つ以上選んでください。" };
@@ -37,7 +37,7 @@ export async function saveRange(_prev: RangeFormState, formData: FormData): Prom
 
 /** 保存した範囲を削除する */
 export async function deleteRange(formData: FormData): Promise<void> {
-  const user = await requireUser();
+  const user = await requireSession();
   const id = String(formData.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return;
   const supabase = await createClient();
@@ -47,7 +47,7 @@ export async function deleteRange(formData: FormData): Promise<void> {
 
 /** 保存した範囲で練習する（使った日時を更新して「前回の範囲」にもする） */
 export async function playSavedRange(formData: FormData): Promise<void> {
-  await requireUser();
+  await requireSession();
   const units = unitsFrom(formData);
   if (units.length === 0) return;
   const supabase = await createClient();

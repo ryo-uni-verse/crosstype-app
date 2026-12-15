@@ -10,6 +10,11 @@ test.afterAll(() => cleanup());
 
 async function expectNoViolations(page: Page, label: string) {
   await page.waitForLoadState("networkidle");
+  // 出題の切り替えなどの短いアニメーション（opacity 0.6 から始まる）の途中だと、色のコントラストを薄い状態で測ってしまう。
+  // 終わりのあるアニメーションが止まるのを待つ（点滅するカーソルなど無限に続くものは待たない）
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const summary = violations.map(
     (v) => `${v.id}（${v.impact}）: ${v.help}\n  ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("\n  ")}`,
