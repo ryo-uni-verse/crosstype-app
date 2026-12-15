@@ -1,12 +1,14 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
+import { cookies } from "next/headers";
 import { cache } from "react";
 import { requireStaff, type CurrentUser } from "@/lib/auth/dal";
 import type { CourseUnits, ExistingQuestion } from "@/lib/questions/official-csv";
 import type { QuestionKind, QuestionOrigin, QuestionStatus } from "@/lib/questions/kinds";
 import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurriculumUnit = { id: string; name: string; parentId: string | null; sortOrder: number };
@@ -35,20 +37,30 @@ async function queryCurriculum(supabase: CurriculumClient): Promise<CurriculumCo
 
 /**
  * 科目・単元マスタ（Phase 8-A-2 からサーバーにキャッシュ）。全員共通で、読むのは有効な科目・単元の名前と並びだけ。
- * キャッシュの中では Cookie を読めないため、サーバー専用の鍵で読む。最大 1 時間で入れ替わる。
+ * キャッシュの中では Cookie を読めないため、未ログインの権限で読む（8-A-3 で anon に名前と並びだけを許可）。
+ * 最大 1 時間で入れ替わる。
  */
 async function cachedCurriculum(): Promise<CurriculumCourse[]> {
   "use cache";
   cacheTag(CURRICULUM_TAG);
   cacheLife({ stale: 300, revalidate: 1800, expire: 3600 });
-  return queryCurriculum(createAdminClient() as unknown as CurriculumClient);
+  // 8-A-3 の migration（anon の読み取り許可）を流す前は、権限エラーか 0 件になる。そのときはサーバー専用の鍵で読む
+  const curriculum = await queryCurriculum(createPublicClient() as unknown as CurriculumClient).catch((e: unknown) => {
+    if (isAdminConfigured()) return [];
+    throw e;
+  });
+  if (curriculum.length === 0 && isAdminConfigured()) {
+    return queryCurriculum(createAdminClient() as unknown as CurriculumClient);
+  }
+  return curriculum;
 }
 
 /** 科目・単元のマスタ（有効なものだけ。科目・単元の並び順どおり） */
 export const getCurriculum = cache(async (): Promise<CurriculumCourse[]> => {
-  if (isAdminConfigured()) return cachedCurriculum();
-  // 秘密鍵がない環境（開発の一部）では、利用者の権限で毎回読む
-  return queryCurriculum(await createClient());
+  // ビルド時の事前レンダリングでは DB に触れない（ビルド環境から DB に届くとは限らず、古い内容が画面の骨組みに残るため）。
+  // Cookie を読むとリクエスト時の描画に回る。リンクの先読みではセッションを読めるので、先読みには引き続き含まれる
+  await cookies();
+  return cachedCurriculum();
 });
 
 export const toCourseUnits = (c: CurriculumCourse): CourseUnits => ({

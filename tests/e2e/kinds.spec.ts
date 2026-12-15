@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { parseYear, splitCloze } from "../../src/lib/questions/kinds";
 import { buildGraph, DEFAULT_PREFS } from "../../src/lib/typing";
-import { admin, cleanup, createUser, login, RESULT } from "./support";
+import { admin, cleanup, createUser, login, refreshPublicCache, RESULT } from "./support";
 
 /**
  * 7-D の出題形式（年代・化学式・並べ替え・穴埋め・説明文）。
@@ -15,15 +15,18 @@ async function draftSetIds(): Promise<Map<string, string>> {
   return new Map(data.map((s) => [s.title, s.id]));
 }
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   const ids = [...(await draftSetIds()).values()];
   expect(ids).toHaveLength(3);
   await admin.from("questions").update({ status: "published" }).in("set_id", ids);
+  // DB を直接変えたので、公開データのキャッシュを作り直す（seed を直接流したときと同じ）
+  await refreshPublicCache(browser);
 });
 
-test.afterAll(async () => {
+test.afterAll(async ({ browser }) => {
   const ids = [...(await draftSetIds()).values()];
   await admin.from("questions").update({ status: "review" }).in("set_id", ids);
+  await refreshPublicCache(browser);
   await cleanup();
 });
 

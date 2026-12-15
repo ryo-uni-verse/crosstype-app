@@ -2,7 +2,7 @@ import "server-only";
 
 import { requirePrefetchableSession, requireUser } from "@/lib/auth/dal";
 import { getCurriculum, type CurriculumCourse } from "@/lib/data/official-questions";
-import { getPublishedUnitQuestions } from "@/lib/data/question-cache";
+import { getPublishedUnitQuestions, getUnitQuestionTotals } from "@/lib/data/question-cache";
 import {
   expandUnitIds,
   rangeHref,
@@ -16,9 +16,40 @@ import { createClient } from "@/lib/supabase/server";
 /** 1 回の範囲練習で読み込む問題の上限（それより多い範囲は先頭から） */
 export const RANGE_QUESTION_LIMIT = 1000;
 
-/** 単元ごとの自分の進み具合（公開中の公式問題だけを数える） */
+/**
+ * 単元ごとの自分の進み具合（公開中の公式問題だけを数える）。
+ * 単元の問題数（全員共通・キャッシュ）と、自分が取り組んだ問題の記録（get_my_unit_stats）を合わせる（Phase 8-A-3）。
+ */
 export async function getUnitProgress(courseIds?: string[]): Promise<UnitProgressRow[]> {
   await requireUser();
+  const supabase = await createClient();
+  const [totals, mine] = await Promise.all([
+    getUnitQuestionTotals(courseIds ?? null),
+    supabase.rpc("get_my_unit_stats", courseIds ? { p_course_ids: courseIds } : {}),
+  ]);
+  if (totals === null) return getUnitProgressLegacy(courseIds);
+  if (mine.error?.code === "PGRST202") return getUnitProgressLegacy(courseIds);
+  if (mine.error) throw new Error(`単元の進み具合の取得に失敗しました: ${mine.error.message}`);
+  const stats = new Map(mine.data.map((r) => [r.unit_id, r]));
+  return totals.map((t) => {
+    const m = stats.get(t.unitId);
+    return {
+      courseId: t.courseId,
+      unitId: t.unitId,
+      total: t.total,
+      learning: Number(m?.learning ?? 0),
+      mastered: Number(m?.mastered ?? 0),
+      due: Number(m?.due_today ?? 0),
+      explain: t.explain,
+    };
+  });
+}
+
+/**
+ * 8-A-3 の migration を流す前の DB 用（新しい関数がまだない）。コードを先に公開しても画面が開けるようにする。
+ * migration を流したあとは使われない。
+ */
+async function getUnitProgressLegacy(courseIds?: string[]): Promise<UnitProgressRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_unit_progress", courseIds ? { p_course_ids: courseIds } : {});
   if (error) throw new Error(`単元の進み具合の取得に失敗しました: ${error.message}`);

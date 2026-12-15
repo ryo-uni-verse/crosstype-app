@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
 
 /** テスト用のアカウントを直接作る（秘密鍵を使う。アプリの UI を通さない下準備だけに使う） */
@@ -52,6 +52,24 @@ export async function login(page: Page, identifier: string, password: string, ex
   await page.getByLabel("パスワード").fill(password);
   await page.getByRole("button", { name: "ログイン" }).click();
   await expect(page).toHaveURL(typeof expectPath === "string" ? new RegExp(`${expectPath.replace(/[?]/g, "\\?")}$`) : expectPath);
+}
+
+/**
+ * 公開データのキャッシュを作り直す（管理画面のボタンを押す）。
+ * テストの下準備で DB の問題を直接変えたとき（seed を直接流したのと同じ）に呼ぶ。Phase 8-A からキャッシュしているため。
+ */
+export async function refreshPublicCache(browser: Browser) {
+  const a = await createUser("admin", "キャッシュ更新");
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await login(page, a.email, a.password);
+    await page.goto("/admin");
+    await page.getByRole("button", { name: "公開データのキャッシュを更新" }).click();
+    await expect(page.getByTestId("cache-refreshed")).toContainText("キャッシュを更新しました");
+  } finally {
+    await context.close();
+  }
 }
 
 /** 画面のガイド（次のキー）を読んで押し、結果画面が出るまで打つ */

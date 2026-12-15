@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { acceptNextDialog, admin, cleanup, createUser, login } from "./support";
+import { acceptNextDialog, admin, cleanup, createUser, login, refreshPublicCache } from "./support";
 
 // 取り込んだ問題（化学基礎の公式問題集）を消す
 /** seed の AI 下書きのうち化学基礎のもの（この試験の確認待ちの一覧に混ざらないように、試験中だけ下書きにする） */
@@ -22,9 +22,11 @@ async function seedChemDraftIds(): Promise<string[]> {
   return [...data, ...d3].map((q) => q.id);
 }
 
-test.afterAll(async () => {
+test.afterAll(async ({ browser }) => {
   await admin.from("questions").update({ status: "review" }).in("id", await seedChemDraftIds());
   await admin.from("question_sets").delete().eq("course_id", "chem-basic").eq("is_official", true);
+  // 公開した問題を DB から直接消したので、公開データのキャッシュを作り直す
+  await refreshPublicCache(browser);
   await cleanup();
 });
 

@@ -511,6 +511,11 @@ isOneToOne: false
               "accuracy": number,"achieved_at": string,"can_review": boolean,"current_title": string,"display_name": string,"effective_wpm": number,"is_me": boolean,"level": number,"mode": Database["public"]['Enums']["play_mode"],"rank": number,"session_id": string,"wpm": number
             }[]
                            },
+"get_my_unit_stats":
+{ Args: { "p_course_ids"?: (string)[] }; Returns: {
+              "course_id": string,"due_today": number,"learning": number,"mastered": number,"unit_id": string
+            }[]
+                           },
 "get_question_coverage":
 { Args: Record<PropertyKey, never>; Returns: {
               "course_id": string,"draft": number,"published": number,"published_unreviewed": number,"review": number,"suspended": number,"unit_id": string
@@ -534,6 +539,11 @@ isOneToOne: false
 "get_unit_progress":
 { Args: { "p_course_ids"?: (string)[] }; Returns: {
               "course_id": string,"due_today": number,"explain": number,"learning": number,"mastered": number,"total": number,"unit_id": string
+            }[]
+                           },
+"get_unit_question_totals":
+{ Args: { "p_course_ids"?: (string)[] }; Returns: {
+              "course_id": string,"explain": number,"total": number,"unit_id": string
             }[]
                            },
 "import_official_questions":
