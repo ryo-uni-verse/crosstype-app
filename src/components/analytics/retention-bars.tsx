@@ -32,7 +32,7 @@ export function RetentionBars({ rows }: { rows: RetentionBarRow[] }) {
               )}
             </div>
             <span className="text-right font-mono text-xs text-slate-600 tabular-nums">
-              定着 {r.stages[5]}/{r.total}（{masteredRate(r)}%）
+              卒業 {r.stages[5]}/{r.total}（{masteredRate(r)}%）
             </span>
           </li>
         ))}
@@ -41,7 +41,7 @@ export function RetentionBars({ rows }: { rows: RetentionBarRow[] }) {
         {STAGE_FILL.map((fill, stage) => (
           <li key={stage} className="flex items-center gap-1.5">
             <span aria-hidden className="size-3 rounded-sm" style={{ background: fill }} />
-            {stage === 0 ? "未学習" : stage === 5 ? "5 定着" : `${stage}`}
+            {stage === 0 ? "未学習" : stage === 5 ? "卒業済み（定着済み）" : `${stage}`}
           </li>
         ))}
       </ul>

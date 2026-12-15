@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLiveXp } from "@/stores/live-xp-store";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { MODE_INFO } from "@/lib/game/modes";
 import { buildPayload, isSavable, type SubmitResult } from "@/lib/game/payload";
 import { needsReview, summarizeTerms, TERM_STATUS_LABEL, type TermReview, type TermStatus } from "@/lib/game/review";
 import { answerLabel } from "@/lib/game/question-kinds";
-import { SRS_STAGE_LABEL, splitUnit } from "@/lib/game/srs";
+import { SRS_GRADUATED_STAGE, SRS_STAGE_LABEL, splitUnit } from "@/lib/game/srs";
 import type { EndReason, GameResult as Result, GameSession } from "@/lib/game/session";
 import type { SubjectCode } from "@/lib/subjects";
 
@@ -144,6 +145,9 @@ export function GameResultView({
           <ModeHighlight result={result} mode={mode} />
         </div>
         <ResultSummary result={result} terms={terms} save={save} />
+        {mode === "review" ? (
+          <ReviewDayPanel save={save} />
+        ) : (
         <div className="mt-4 flex flex-wrap gap-3">
           <Button onClick={onRetry}>もう一度（スペースキー）</Button>
           {onChangeMode && (
@@ -152,6 +156,7 @@ export function GameResultView({
             </Button>
           )}
         </div>
+        )}
       </Card>
 
       <SavePanel save={save} onRetry={runSave} />
@@ -557,14 +562,57 @@ function TermReviewCard({ terms, srs }: { terms: TermReview[]; srs: SubmitResult
   );
 }
 
+/**
+ * 今日の復習の結果: 1 日の上限まで答えたか、今日の分が残っていなければ「今日の復習クリア」。
+ * 同じ問題のやり直しや「もう少しやる」は出さない。続きはサーバーが選んだ次の問題で行う
+ */
+function ReviewDayPanel({ save }: { save: SaveState }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  if (save.status === "saving") return null;
+  // 保存できなかったときも、続き（サーバーが選ぶ次の問題）には進める
+  const review = save.status === "saved" ? save.result.review : null;
+  const graduated = save.status === "saved" ? save.result.srs.filter((s) => s.graduated).length : 0;
+
+  if (review?.cleared) {
+    return (
+      <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3" data-testid="review-cleared" role="status">
+        <p className="text-lg font-black text-success">今日の復習クリア！</p>
+        <p className="mt-1 text-sm text-slate-700">
+          今日は {review.answered} 問に取り組みました。
+          {graduated > 0 && `${graduated} 語が卒業しました。`}
+          続きはまた明日。忘れかけた頃に出題します。
+        </p>
+        <Link href="/home" className="mt-2 inline-block text-sm font-semibold text-brand hover:underline">
+          ホームへ戻る
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3" data-testid="review-continue">
+      <Button disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+        {pending ? "読み込み中…" : "続きの復習へ"}
+      </Button>
+      {review && (
+        <p className="text-sm text-slate-600">
+          今日はあと {review.remaining} 問（{review.limit} 問まで）
+        </p>
+      )}
+      {graduated > 0 && <p className="text-sm font-semibold text-success">{graduated} 語が卒業しました。</p>}
+    </div>
+  );
+}
+
 function SrsBadge({ stage, previous, dueIn }: { stage: number; previous: number; dueIn: number | null }) {
   const when = dueIn === null ? "" : dueIn <= 0 ? "今日" : dueIn === 1 ? "明日" : `${dueIn}日後`;
   const up = stage > previous;
   return (
     <span className="ml-auto text-xs text-slate-500" data-testid="srs-badge">
-      <span className={cn("font-semibold", stage === 5 ? "text-success" : up ? "text-brand" : "text-slate-700")}>
-        {SRS_STAGE_LABEL[stage] ?? `段階 ${stage}`}
-        {up && previous > 0 && " ↑"}
+      <span className={cn("font-semibold", stage === SRS_GRADUATED_STAGE ? "text-success" : up ? "text-brand" : "text-slate-700")}>
+        {stage === SRS_GRADUATED_STAGE && up
+          ? "卒業しました（定着済み）"
+          : `${SRS_STAGE_LABEL[stage] ?? `段階 ${stage}`}${up && previous > 0 ? " ↑" : ""}`}
       </span>
       {when && `・次の復習 ${when}`}
     </span>

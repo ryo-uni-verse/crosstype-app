@@ -138,6 +138,8 @@ export function PlayClient({
   useKeyCapture((e) => {
     if (!session || status !== "playing") {
       if (e.key !== " " || e.repeat || document.querySelector("[role=dialog]")) return;
+      // 今日の復習は、結果画面から同じ問題をやり直さない（続きはサーバーが出す次の問題で）
+      if (lockedMode === "review" && status === "finished") return;
       // 文字を入力する欄と、キーボードで選んでいるボタン（Tab で移動したもの）はスペースで押せるように残す。
       // マウスで押したボタンにフォーカスが残っているだけなら、スペースで開始する
       if (!spaceStarts(e.target, pointerPressed.current)) return;
@@ -199,7 +201,7 @@ export function PlayClient({
         questionSetId={questionSetId}
         playToken={playTokens.get(session) ?? Promise.resolve(null)}
         onRetry={start}
-        onChangeMode={() => setSession(null)}
+        onChangeMode={lockedMode === "review" ? undefined : () => setSession(null)}
         />
       </div>
     );

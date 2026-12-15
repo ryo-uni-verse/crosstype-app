@@ -150,14 +150,14 @@ async function Dashboard({ studentId }: { studentId: string | null }) {
 
       <Card>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <CardTitle>記憶の定着</CardTitle>
+          <CardTitle>記憶の段階と卒業</CardTitle>
           <p className="text-sm text-slate-600" data-testid="retention-total">
-            定着 <span className="font-mono font-bold text-slate-900">{retentionAll.stages[5]}</span> / {retentionAll.total} 語（
+            卒業済み（定着済み） <span className="font-mono font-bold text-slate-900">{retentionAll.stages[5]}</span> / {retentionAll.total} 語（
             {masteredRate(retentionAll)}%）・今日の復習 <span className="font-mono font-bold text-slate-900">{retentionAll.dueToday}</span> 語
           </p>
         </div>
         <p className="mt-1 mb-4 text-sm text-slate-600">
-          間隔反復の段階ごとの用語の数。クイズ形式でヒントなし・ミスなしで答えるたびに段階が上がり、段階 5（30 日後の復習）を「定着」とします。
+          間隔反復の段階ごとの用語の数。クイズ形式の復習日にヒントなし・ミスなしで答えると段階が上がり、2 回続くと「卒業済み（定着済み）」になって復習に出なくなります。
           {target.isSelf && (
             <Link href="/play/review" className="ml-1 font-semibold text-brand hover:underline">
               今日の復習へ

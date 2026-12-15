@@ -1,6 +1,6 @@
 /**
  * 「教科 › 科目 › 単元」の画面で使う、単元ごとの学習の進み具合（純粋関数。テストできるようにここに置く）
- *   定着 = 間隔反復の段階 5（30 日後の復習まで進んだ用語）
+ *   卒業済み（定着済み） = 間隔反復の段階 5（復習日にヒントなし・ミスなしで 2 回続けて答えた用語）
  *   未学習 = まだ 1 度も解いていない用語
  */
 
@@ -32,7 +32,7 @@ export const questionTotal = (c: UnitCounts) => c.total + c.explain;
 /** 未学習の数 */
 export const unlearned = (c: UnitCounts) => Math.max(0, c.total - c.learning - c.mastered);
 
-/** 定着の割合（0〜100 の整数。問題がなければ 0） */
+/** 卒業済み（定着済み）の割合（0〜100 の整数。問題がなければ 0） */
 export const masteredPercent = (c: UnitCounts) => (c.total === 0 ? 0 : Math.floor((c.mastered / c.total) * 100));
 
 /**

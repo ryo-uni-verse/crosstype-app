@@ -106,7 +106,7 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
           </div>
 
           <div className="mt-4 rounded-lg border border-slate-200 p-4">
-            <p className="text-sm font-semibold text-slate-700">クラス全体の記憶の定着（公式問題集）</p>
+            <p className="text-sm font-semibold text-slate-700">クラス全体の卒業済み（定着済み）の用語（公式問題集）</p>
             <Suspense fallback={<Skeleton className="mt-2 h-16" />}>
               <ClassRetention classId={c.id} />
             </Suspense>
@@ -139,9 +139,9 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
 
 async function ClassRetention({ classId }: { classId: string }) {
   const rows = await getClassRetention(classId);
-  if (!rows) return <p className="mt-2 text-sm text-danger">定着の集計を読み込めませんでした。</p>;
+  if (!rows) return <p className="mt-2 text-sm text-danger">卒業済みの用語の集計を読み込めませんでした。</p>;
   if (rows.length === 0 || rows[0].memberCount === 0) {
-    return <p className="mt-2 text-sm text-slate-500">生徒が参加すると、教科ごとの定着率が表示されます。</p>;
+    return <p className="mt-2 text-sm text-slate-500">生徒が参加すると、教科ごとの卒業率が表示されます。</p>;
   }
   return (
     <>
@@ -149,8 +149,8 @@ async function ClassRetention({ classId }: { classId: string }) {
         <thead>
           <tr className="text-left text-xs text-slate-500">
             <th className="py-1 font-medium">教科</th>
-            <th className="py-1 text-right font-medium">定着率</th>
-            <th className="py-1 text-right font-medium">定着（延べ）</th>
+            <th className="py-1 text-right font-medium">卒業率</th>
+            <th className="py-1 text-right font-medium">卒業済み（定着済み・延べ）</th>
             <th className="py-1 text-right font-medium">覚えている途中</th>
             <th className="py-1 text-right font-medium">今日の復習待ち</th>
           </tr>
@@ -168,7 +168,7 @@ async function ClassRetention({ classId }: { classId: string }) {
         </tbody>
       </table>
       <p className="mt-2 text-xs text-slate-500">
-        定着率 = 定着した用語の延べ数 ÷（生徒 {rows[0].memberCount} 人 × 教科の公式問題数）。生徒ごとの内訳は、名前からダッシュボードを開くと見られます。
+        卒業率 = 卒業済み（定着済み）の用語の延べ数 ÷（生徒 {rows[0].memberCount} 人 × 教科の公式問題数）。卒業 = 復習日にヒントなし・ミスなしで 2 回続けて答えた用語（復習には出なくなります）。生徒ごとの内訳は、名前からダッシュボードを開くと見られます。
       </p>
     </>
   );

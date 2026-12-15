@@ -119,9 +119,22 @@ export const submitResultSchema = z.object({
         previous_stage: z.number(),
         due_on: z.string().nullable(),
         due_in: z.number().nullable(),
+        /** 今回のプレイで卒業した（8-B-1 より前の DB では付かない） */
+        graduated: z.boolean().default(false),
       }),
     )
     .default([]),
+  /** 今日の復習の進み具合（復習モードのときだけ。8-B-1 より前の DB では付かない） */
+  review: z
+    .object({
+      limit: z.number(),
+      answered: z.number(),
+      remaining: z.number(),
+      due: z.number(),
+      cleared: z.boolean(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type SubmitResult = z.infer<typeof submitResultSchema>;

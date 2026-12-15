@@ -419,14 +419,14 @@ isOneToOne: false
                   ]
                 },"user_question_stats": {
                   Row: {
-                    "attempts": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"srs_due_on": string | null,"srs_reviewed_on": string | null,"srs_stage": number,"user_id": string,"wrong_attempts": number
+                    "attempts": number,"clean_streak": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"srs_due_on": string | null,"srs_reviewed_on": string | null,"srs_stage": number,"user_id": string,"wrong_attempts": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id": string,"wrong_attempts"?: number
+                    "attempts"?: number,"clean_streak"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id": string,"wrong_attempts"?: number
                   }
                   Update: {
-                    "attempts"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id"?: string,"wrong_attempts"?: number
+                    "attempts"?: number,"clean_streak"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id"?: string,"wrong_attempts"?: number
                   }
                   Relationships: [
                     {
@@ -536,6 +536,9 @@ isOneToOne: false
               "attempts": number,"practiced_questions": number,"subject": Database["public"]['Enums']["subject_code"],"total_questions": number,"wrong_attempts": number
             }[]
                            },
+"get_today_review":
+{ Args: { "p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: Json
+                           },
 "get_unit_progress":
 { Args: { "p_course_ids"?: (string)[] }; Returns: {
               "course_id": string,"due_today": number,"explain": number,"learning": number,"mastered": number,"total": number,"unit_id": string
@@ -600,6 +603,9 @@ isOneToOne: false
                            },
 "reset_display_name":
 { Args: { "p_user": string }; Returns: string
+                           },
+"review_day_status":
+{ Args: { "p_subject"?: Database["public"]['Enums']["subject_code"] }; Returns: Json
                            },
 "review_questions":
 { Args: { "p_action": string,"p_ids": (string)[],"p_note"?: string }; Returns: number

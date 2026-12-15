@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getReviewQueue } from "@/lib/data/retention";
-import { REVIEW_SESSION_SIZE, SRS_INTERVAL_DAYS } from "@/lib/game/srs";
+import { getTodayReview } from "@/lib/data/retention";
+import { REVIEW_DAILY_LIMIT, REVIEW_NEW_LIMIT, SRS_INTERVAL_DAYS } from "@/lib/game/srs";
 import { SUBJECTS } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "今日の復習" };
@@ -21,7 +21,7 @@ export default function ReviewPage({
       <PageHeader
         className="play-focus-hide"
         title="今日の復習"
-        description={`忘れかけた頃に復習すると、記憶が長く残ります。復習日が来た用語を優先して、1 回 ${REVIEW_SESSION_SIZE} 問までクイズ形式で出題します。`}
+        description={`忘れかけた頃に復習すると、記憶が長く残ります。復習日が来た用語を優先して、1 日 ${REVIEW_DAILY_LIMIT} 問まで（新しい用語は 1 回 ${REVIEW_NEW_LIMIT} 問まで）クイズ形式で出題します。`}
       />
       <Suspense fallback={<Skeleton className="h-[32rem] rounded-xl" />}>
         <ReviewContent searchParams={searchParams} />
@@ -37,9 +37,10 @@ async function ReviewContent({
 }) {
   const { subject: raw } = await searchParams;
   const subject = SUBJECTS.find((s) => s.code === raw)?.code ?? null;
-  const queue = await getReviewQueue(subject);
+  const { status, questions: queue } = await getTodayReview(subject);
   const due = queue.filter((q) => !q.isNew).length;
   const fresh = queue.length - due;
+  const cleared = status?.cleared ?? false;
 
   return (
     <div className="space-y-6">
@@ -83,16 +84,38 @@ async function ReviewContent({
                 {fresh}
               </dd>
             </div>
+            {status && (
+              <div className="rounded-lg bg-slate-50 px-3 py-2">
+                <dt className="text-xs text-slate-500">今日の復習</dt>
+                <dd className="text-slate-900" data-testid="review-answered">
+                  <span className="font-mono text-2xl font-bold tabular-nums">{Math.min(status.answered, status.limit)}</span>
+                  <span className="text-sm text-slate-500"> / {status.limit} 問</span>
+                </dd>
+              </div>
+            )}
           </dl>
-          <p className="col-span-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 sm:col-span-1">
+          <p className="col-span-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 sm:col-span-3">
             ヒントなし・ミスなしで答えると、次の復習までの間隔が{" "}
             {SRS_INTERVAL_DAYS.slice(1).join("→")} 日と延びます。
-            間違えたりヒントを見たりすると、翌日にもう一度出題されます。
+            復習日にヒントなし・ミスなしが 2 回続くと「卒業」で、復習には出なくなります。
+            ヒントを見て答えると翌日にもう一度、間違えると最初の段階から出題します。
           </p>
         </div>
       </Card>
 
-      {queue.length === 0 ? (
+      {cleared ? (
+        <Alert tone="success" title="今日の復習クリア！">
+          <span data-testid="review-cleared">
+            今日の分は終わりました（{status?.answered ?? 0} 問）。続きはまた明日、忘れかけた頃に出題します。
+          </span>
+          <Link
+            href="/play"
+            className="ml-1 font-semibold text-brand hover:underline"
+          >
+            問題集で練習する
+          </Link>
+        </Alert>
+      ) : queue.length === 0 ? (
         <Alert tone="info" title="今日の復習はありません">
           この教科で出題できる用語がありません。
           <Link
@@ -105,6 +128,8 @@ async function ReviewContent({
         </Alert>
       ) : (
         <PlayClient
+          // 結果画面の「続きの復習へ」でサーバーから次の問題を受け取ったら、設定画面から始め直す
+          key={`${status?.answered ?? 0}:${queue.map((q) => q.id).join(",")}`}
           questions={queue}
           subject={subject}
           questionSetId={null}
