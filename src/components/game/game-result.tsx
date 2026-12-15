@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { submitPlay } from "@/app/(app)/play/actions";
 import { useLiveXp } from "@/stores/live-xp-store";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { AnswerText } from "./kind-parts";
+import { PENDING_SAVED_EVENT, sendPlay, type PendingSavedDetail } from "./pending-saves-sync";
 import { getSoundEffects } from "@/lib/audio/sfx";
 import { effectiveWpm } from "@/lib/game/effective";
 import { levelProgress } from "@/lib/game/level";
@@ -24,6 +24,8 @@ type SaveState =
   | { status: "saving" }
   | { status: "saved"; result: SubmitResult }
   | { status: "error"; message: string }
+  /** 通信の失敗でまだ保存できていない。ブラウザに置いておき、通信が戻ったら自動で保存する */
+  | { status: "pending"; message: string }
   | { status: "skipped" };
 
 const HEADLINES: Record<EndReason, { title: string; tone: "good" | "bad" | "neutral" }> = {
@@ -59,41 +61,56 @@ export function GameResultView({
   const [showLevelUp, setShowLevelUp] = useState(false);
   const started = useRef(false);
 
+  const token = useRef<string | null>(null);
+
+  const onSaved = useCallback((saved: SubmitResult) => {
+    setSave({ status: "saved", result: saved });
+    // ヘッダーのレベル・XP の更新は sendPlay が行う（ページ全体の描き直しはしない）
+    const sfx = getSoundEffects();
+    if (saved.level_up) {
+      setShowLevelUp(true);
+      sfx.play("levelUp");
+    } else if (saved.achievements.length > 0) {
+      sfx.play("achievement");
+    }
+  }, []);
+
   const runSave = useCallback(async () => {
     if (!result) return;
     setSave({ status: "saving" });
-    const token = await playToken;
-    if (!token) {
+    const issued = await playToken;
+    if (!issued) {
       setSave({ status: "error", message: "プレイの開始をサーバーに記録できなかったため、保存できません。通信状態を確認してください。" });
       return;
     }
+    token.current = issued;
     const payload = buildPayload(result, {
       mode: session.settings.mode,
       format: session.settings.format,
       subject,
       questionSetId,
-      playToken: token,
+      playToken: issued,
     });
-    const res = await submitPlay(payload).catch(() => null);
-    if (!res) {
-      setSave({ status: "error", message: "記録の保存に失敗しました。通信状態を確認して、もう一度お試しください。" });
-      return;
-    }
-    if (!res.ok) {
+    const res = await sendPlay(issued, payload, useLiveXp.getState().userId);
+    if (res === "busy") return; // 自動の送り直しが送信中。結果はイベントで届く
+    if (res.ok) {
+      onSaved(res.result);
+    } else if (res.retryable) {
+      setSave({ status: "pending", message: res.message });
+    } else {
       setSave({ status: "error", message: res.message });
-      return;
     }
-    setSave({ status: "saved", result: res.result });
-    // ヘッダーのレベル・XP をその場で更新する（ページ全体の描き直しはしない）
-    useLiveXp.getState().report(res.result.xp_total);
-    const sfx = getSoundEffects();
-    if (res.result.level_up) {
-      setShowLevelUp(true);
-      sfx.play("levelUp");
-    } else if (res.result.achievements.length > 0) {
-      sfx.play("achievement");
-    }
-  }, [result, session, subject, questionSetId, playToken]);
+  }, [result, session, subject, questionSetId, playToken, onSaved]);
+
+  // 保存待ちの記録が、通信の回復後に自動で保存できたら表示を切り替える
+  useEffect(() => {
+    const listener = (e: Event) => {
+      const detail = (e as CustomEvent<PendingSavedDetail>).detail;
+      if (detail.token === token.current) onSaved(detail.result);
+    };
+    window.addEventListener(PENDING_SAVED_EVENT, listener);
+    return () => window.removeEventListener(PENDING_SAVED_EVENT, listener);
+  }, [onSaved]);
 
   useEffect(() => {
     // 開発時の StrictMode で effect が 2 回走っても、保存は 1 回だけにする
@@ -290,6 +307,21 @@ function SavePanel({ save, onRetry }: { save: SaveState; onRetry: () => void }) 
   }
   if (save.status === "saving") {
     return <Alert>記録を保存しています…</Alert>;
+  }
+  if (save.status === "pending") {
+    return (
+      <div data-testid="save-pending">
+        <Alert tone="info" title="保存待ち（通信が戻ると自動で保存します）">
+          <p>
+            記録はこのブラウザに一時的に置いてあります。通信が戻ると自動で保存します（3 時間以内）。
+            このブラウザを閉じたり、ほかの人がログインしたりする前に、通信を確認してください。
+          </p>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={onRetry}>
+            いま保存する
+          </Button>
+        </Alert>
+      </div>
+    );
   }
   if (save.status === "error") {
     return (

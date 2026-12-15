@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { ROLE_LABEL, type Role } from "@/lib/auth/roles";
 import { initialFormState } from "@/lib/auth/validation";
 import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
-import { adminDeleteUser, createStaffAccount, setRole, setSubjectEditors, type CreateStaffState } from "./actions";
+import { adminDeleteUser, createStaffAccount, refreshPublicCache, setRole, setSubjectEditors, type CreateStaffState } from "./actions";
 
 export function CreateStaffForm({ disabled }: { disabled: boolean }) {
   const [state, action] = useActionState<CreateStaffState, FormData>(createStaffAccount, initialFormState);
@@ -194,5 +194,33 @@ export function SubjectEditorsControl({
       </div>
       {notice && !notice.ok && <p className="text-xs text-danger">{notice.text}</p>}
     </form>
+  );
+}
+
+/** 公開データのキャッシュを作り直す（seed.sql を直接流したあとに使う） */
+export function RefreshCacheButton() {
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const res = await refreshPublicCache();
+            setMessage(res.message);
+          })
+        }
+        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+      >
+        {pending ? "更新しています…" : "公開データのキャッシュを更新"}
+      </button>
+      {message && (
+        <p role="status" className="text-sm text-slate-700" data-testid="cache-refreshed">
+          {message}
+        </p>
+      )}
+    </div>
   );
 }

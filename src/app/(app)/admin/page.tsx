@@ -12,7 +12,7 @@ import { getSubjectEditorMap } from "@/lib/data/official-questions";
 import { getSubject } from "@/lib/subjects";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { CreateStaffForm, SubjectEditorsControl, UserRowActions } from "./forms";
+import { CreateStaffForm, RefreshCacheButton, SubjectEditorsControl, UserRowActions } from "./forms";
 
 export const metadata: Metadata = { title: "管理" };
 
@@ -189,6 +189,13 @@ async function AdminContent({ q, role, page }: { q: string; role: Role | null; p
       <Card>
         <CardTitle>公式問題集</CardTitle>
         <p className="mt-1 text-sm text-slate-600">初期データとして入っている問題集です。管理者は内容を編集できます。作成した先生のアカウントが削除された問題集も、ここに「作成者なし」として表示されます（公式にはなりません）。</p>
+        <div className="mt-3 rounded-lg bg-slate-50 p-3">
+          <p className="mb-2 text-xs text-slate-600">
+            科目・単元の一覧と生徒に出す問題は、サーバーに一時保存しています（問題管理での公開・取り込み・停止はすぐ反映）。
+            <code className="mx-1">supabase/seed.sql</code>や SQL で直接変えたときは、このボタンで作り直してください（押さなくても最大 1 時間で入れ替わります）。
+          </p>
+          <RefreshCacheButton />
+        </div>
         <ul className="mt-3 divide-y divide-slate-100" data-testid="official-sets">
           {(sets.data ?? []).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">

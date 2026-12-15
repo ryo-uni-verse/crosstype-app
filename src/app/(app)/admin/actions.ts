@@ -1,10 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "@/lib/accounts/audit";
 import { generateTempPassword, isStudentEmail } from "@/lib/accounts/login-id";
 import { requireAdmin } from "@/lib/auth/dal";
+import { CURRICULUM_TAG } from "@/lib/data/official-questions";
+import { QUESTIONS_TAG } from "@/lib/data/question-cache";
 import { displayNameSchema, toFieldErrors, type FormState } from "@/lib/auth/validation";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -109,4 +111,15 @@ export async function setSubjectEditors(userId: string, subjects: string[]): Pro
   }
   refresh();
   return { ok: true, message: parsed.data.length ? "担当教科を保存しました。" : "担当教科を外しました。" };
+}
+
+/**
+ * 公開データ（科目・単元マスタと公開中の公式問題）のキャッシュを作り直す。
+ * 管理画面からの公開・取り込み・停止はすぐ反映されるが、seed.sql を SQL Editor で直接流したときはこれを押す（押さなくても最大 1 時間で入れ替わる）。
+ */
+export async function refreshPublicCache(): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  updateTag(CURRICULUM_TAG);
+  updateTag(QUESTIONS_TAG);
+  return { ok: true, message: "公開データのキャッシュを更新しました。生徒の次の読み込みから新しい内容になります。" };
 }

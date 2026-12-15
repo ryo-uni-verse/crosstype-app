@@ -1,4 +1,5 @@
-import { deleteRange, playSavedRange } from "@/app/(app)/play/range-actions";
+import { deleteRange } from "@/app/(app)/play/range-actions";
+import { PlayRangeButton } from "./play-range-button";
 import { buttonClass } from "@/components/ui/button";
 import type { SavedRange } from "@/lib/data/curriculum-play";
 
@@ -14,28 +15,18 @@ export function SavedRanges({ last, saved, showCourse = true }: { last: SavedRan
       <ul className="flex flex-wrap gap-2">
         {last && (
           <li>
-            <form action={playSavedRange}>
-              {last.unitIds.map((id) => (
-                <input key={id} type="hidden" name="unit" value={id} />
-              ))}
-              <button type="submit" className={buttonClass("primary", "md")} data-testid="continue-last-range">
-                前回の範囲で続ける
-                <span className="max-w-64 truncate text-xs font-normal opacity-90">{label(last)}</span>
-              </button>
-            </form>
+            <PlayRangeButton unitIds={last.unitIds} className={buttonClass("primary", "md")} data-testid="continue-last-range">
+              前回の範囲で続ける
+              <span className="max-w-64 truncate text-xs font-normal opacity-90">{label(last)}</span>
+            </PlayRangeButton>
           </li>
         )}
         {saved.map((r) => (
           <li key={r.id} className="flex items-center rounded-lg border border-slate-300 bg-white">
-            <form action={playSavedRange}>
-              {r.unitIds.map((id) => (
-                <input key={id} type="hidden" name="unit" value={id} />
-              ))}
-              <button type="submit" className="flex h-10 items-center gap-2 px-3 text-sm hover:bg-slate-50" title={r.unitNames.join("・")}>
-                <span className="font-semibold text-slate-900">{r.name}</span>
-                <span className="max-w-48 truncate text-xs text-slate-500">{label(r)}</span>
-              </button>
-            </form>
+            <PlayRangeButton unitIds={r.unitIds} className="flex h-10 items-center gap-2 px-3 text-sm hover:bg-slate-50" title={r.unitNames.join("・")}>
+              <span className="font-semibold text-slate-900">{r.name}</span>
+              <span className="max-w-48 truncate text-xs text-slate-500">{label(r)}</span>
+            </PlayRangeButton>
             <form action={deleteRange}>
               <input type="hidden" name="id" value={r.id} />
               <button

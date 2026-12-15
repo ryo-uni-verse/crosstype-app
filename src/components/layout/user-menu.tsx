@@ -3,6 +3,7 @@ import { logout } from "@/app/(auth)/actions";
 import { Button, buttonClass } from "@/components/ui/button";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { PendingSavesSync } from "@/components/game/pending-saves-sync";
 import { HeaderLevel } from "./header-level";
 
 /** ヘッダー右側: 表示名・ロール・レベル/XP・ログアウト（Cookie を読むので Suspense 内で使う） */
@@ -18,6 +19,7 @@ export async function UserMenu() {
 
   return (
     <div className="flex items-center gap-3 sm:gap-4">
+      <PendingSavesSync userId={user.id} />
       <div className="hidden text-right sm:block">
         <p className="flex items-center justify-end gap-2 text-sm font-semibold text-slate-900">
           {user.role !== "student" && (

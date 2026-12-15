@@ -1,7 +1,8 @@
 import "server-only";
 
-import { requireUser } from "@/lib/auth/dal";
+import { requirePrefetchableSession, requireUser } from "@/lib/auth/dal";
 import { getCurriculum, type CurriculumCourse } from "@/lib/data/official-questions";
+import { getPublishedUnitQuestions } from "@/lib/data/question-cache";
 import {
   expandUnitIds,
   rangeHref,
@@ -76,43 +77,19 @@ export async function describeRange(unitIds: string[]): Promise<RangeMeta | null
   };
 }
 
-/** 範囲の問題（公開中の公式問題。評価テスト用プールは除く。科目・単元の並び順） */
+/** 範囲の問題（公開中の公式問題。評価テスト用プールは除く。科目・単元の並び順）。単元ごとにキャッシュから読む。先読みできる */
 export async function getRangeQuestions(range: RangeMeta): Promise<GameQuestion[]> {
-  await requireUser();
+  await requirePrefetchableSession();
   const curriculum = await getCurriculum();
   const allUnits = curriculum.flatMap((c) => c.units);
   const ids = expandUnitIds(allUnits, range.unitIds);
   if (ids.length === 0) return [];
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("questions")
-    .select(
-      "id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty, unit, kind, extra, unit_id, sort_order, question_sets!inner(is_official, is_official_test_pool)",
-    )
-    .in("unit_id", ids)
-    .eq("status", "published")
-    .eq("question_sets.is_official", true)
-    .eq("question_sets.is_official_test_pool", false)
-    .order("sort_order")
-    .limit(RANGE_QUESTION_LIMIT);
-  if (error) throw new Error(`問題の取得に失敗しました: ${error.message}`);
-
   const order = new Map(allUnits.map((u, i) => [u.id, i]));
-  return [...data]
-    .sort((a, b) => (order.get(a.unit_id!) ?? 0) - (order.get(b.unit_id!) ?? 0) || a.sort_order - b.sort_order)
-    .map((q) => ({
-      id: q.id,
-      displayText: q.display_text,
-      readingKana: q.reading_kana,
-      promptHint: q.prompt_hint,
-      explanation: q.explanation,
-      inputType: q.input_type,
-      difficulty: q.difficulty,
-      unit: q.unit,
-      kind: q.kind,
-      extra: q.extra,
-    }));
+  const byUnit = await Promise.all(
+    [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).map((id) => getPublishedUnitQuestions(id)),
+  );
+  return byUnit.flat().slice(0, RANGE_QUESTION_LIMIT);
 }
 
 export type SavedRange = RangeMeta & { id: string; name: string | null; usedAt: string };

@@ -1,7 +1,8 @@
 "use client";
 
-import { startTransition, useActionState, useMemo, useState } from "react";
-import { saveRange, startRange } from "@/app/(app)/play/range-actions";
+import { startTransition, useActionState, useEffect, useMemo, useState } from "react";
+import { saveRange } from "@/app/(app)/play/range-actions";
+import { useStartRange } from "./start-range";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -10,7 +11,7 @@ import { masteredPercent, questionTotal, unlearned, type UnitCounts, type UnitNo
 /** 単元を選んで練習する（親の単元を選ぶと、その下の単元もまとめて出題する） */
 export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[]; initialSelected: string[] }) {
   const [selected, setSelected] = useState(() => new Set(initialSelected));
-  const [startState, startAction, starting] = useActionState(startRange, null);
+  const { start, prefetch, pending: starting } = useStartRange();
   const [saveState, saveAction, saving] = useActionState(saveRange, null);
   const [name, setName] = useState("");
 
@@ -46,6 +47,14 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
     });
   };
   const allOn = units.every((u) => selected.has(u.id));
+  const selectedIds = useMemo(() => [...selected], [selected]);
+
+  // 選び終えたら（少し待ってから）練習画面の中身を先に読んでおく。ボタンに触れたときも読む
+  useEffect(() => {
+    if (questionCount === 0) return;
+    const id = window.setTimeout(() => prefetch(selectedIds), 700);
+    return () => window.clearTimeout(id);
+  }, [selectedIds, questionCount, prefetch]);
 
   // <form action> を使うと送信後にフォームが初期状態に戻り、チェックが外れてしまうので、選択状態から直接送る
   const submit = (action: (fd: FormData) => void, withName: boolean) => {
@@ -61,7 +70,7 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
       data-testid="range-form"
       onSubmit={(e) => {
         e.preventDefault();
-        submit(startAction, false);
+        if (questionCount > 0) start(selectedIds);
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -101,15 +110,20 @@ export function CourseRangeForm({ units, initialSelected }: { units: UnitNode[];
         })}
       </ul>
 
-      {startState && !startState.ok && <Alert tone="error">{startState.message}</Alert>}
       {saveState && <Alert tone={saveState.ok ? "success" : "error"}>{saveState.message}</Alert>}
 
       <div className="sticky bottom-0 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-sm backdrop-blur">
         <p className="text-sm text-slate-700" aria-live="polite">
           選んだ範囲：<span className="font-mono font-bold text-slate-900" data-testid="range-count">{questionCount}</span> 問
         </p>
-        <Button type="submit" disabled={questionCount === 0 || starting} className="ml-auto">
-          選んだ範囲で練習
+        <Button
+          type="submit"
+          disabled={questionCount === 0 || starting}
+          className="ml-auto"
+          onPointerEnter={() => questionCount > 0 && prefetch(selectedIds)}
+          onFocus={() => questionCount > 0 && prefetch(selectedIds)}
+        >
+          {starting ? "練習画面を開いています…" : "選んだ範囲で練習"}
         </Button>
         <details className="w-full sm:w-auto">
           <summary className="cursor-pointer text-sm text-slate-600 hover:text-slate-900">名前を付けて保存</summary>
