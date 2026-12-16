@@ -36,15 +36,19 @@ export async function getLeaderboard(f: RankingFilter): Promise<LeaderboardRow[]
   }));
 }
 
-/** 自分が参加している・担任しているクラス（ランキングの絞り込み用） */
+/** 自分が参加している・担任しているクラス（ランキングの絞り込み用。担任はアーカイブしたクラスを除く） */
 export async function listMyClasses(): Promise<Array<{ id: string; name: string }>> {
   const user = await requireUser();
   const supabase = await createClient();
-  const { data, error } =
+  let { data, error } =
     isStaff(user.role)
-      ? await supabase.from("classes").select("id, name").eq("teacher_id", user.id).order("name")
+      ? await supabase.from("classes").select("id, name").eq("teacher_id", user.id).is("archived_at", null).order("name")
       : await supabase.from("classes").select("id, name, class_members!inner(user_id)").eq("class_members.user_id", user.id).order("name");
-  if (error) throw new Error(`クラスの取得に失敗しました: ${error.message}`);
+  if (error && isStaff(user.role)) {
+    // migration（archived_at）の前の DB
+    ({ data, error } = await supabase.from("classes").select("id, name").eq("teacher_id", user.id).order("name"));
+  }
+  if (error || !data) throw new Error(`クラスの取得に失敗しました: ${error?.message ?? "no data"}`);
   return data.map((c) => ({ id: c.id, name: c.name }));
 }
 

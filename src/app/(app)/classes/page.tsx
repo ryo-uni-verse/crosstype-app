@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardTitle } from "@/components/ui/card";
+import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser, type CurrentUser } from "@/lib/auth/dal";
@@ -16,15 +18,15 @@ import { IssuePanel } from "@/components/classes/issue-panel";
 import { ExamPanel } from "@/components/classes/exam-panel";
 import { isStaff } from "@/lib/auth/roles";
 import { isAdminConfigured } from "@/lib/supabase/admin";
-import { deleteClass, removeMember } from "./actions";
-import { ConfirmButton, CreateClassForm, JoinClassForm } from "./forms";
+import { deleteClass, removeMember, setClassArchived } from "./actions";
+import { ConfirmButton, ConfirmSecondaryButton, CreateClassForm, JoinClassForm } from "./forms";
 
 export const metadata: Metadata = { title: "クラス" };
 
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeZone: "Asia/Tokyo" }).format(new Date(iso));
 
-type Search = { deleted?: string; n?: string; kept?: string };
+type Search = { deleted?: string; n?: string; kept?: string; class?: string; archived?: string; created?: string; done?: string };
 
 export default function ClassesPage({ searchParams }: PageProps<"/classes">) {
   return (
@@ -52,88 +54,255 @@ function deletedMessage({ deleted, n, kept }: Search): string | null {
   return `「${deleted}」と生徒 ${Number(n) || 0} 人のアカウントを削除しました。${k ? `ほかのクラスにも所属している ${k} 人は、このクラスから外しました。` : ""}`;
 }
 
+type ClassTab = { id: string; name: string; archived_at: string | null; created_at: string; memberCount: number };
+
+/** タブのリンク先（選んだクラスと「過去のクラスを表示」の状態を URL に残す） */
+const tabHref = (classId: string | null, showArchived: boolean) => {
+  const q = new URLSearchParams();
+  if (classId) q.set("class", classId);
+  if (showArchived) q.set("archived", "1");
+  const qs = q.toString();
+  return qs ? `/classes?${qs}` : "/classes";
+};
+
+/**
+ * 教員: 上部のタブで 1 クラスずつ切り替える（Step 2-A）。
+ * 最初に読むのはタブ用の軽い一覧（名前・人数）だけで、実施回・定着・概況は選んだクラスの分だけ読む。
+ * アーカイブしたクラスは「過去のクラスを表示」を選んだときだけタブに出す。
+ */
 async function TeacherView({ user, search }: { user: CurrentUser; search: Search }) {
   const deleted = deletedMessage(search);
   const canAccount = isAdminConfigured();
+  const showArchived = search.archived === "1";
   const supabase = await createClient();
-  const { data: classes, error } = await supabase
+  let { data, error } = await supabase
     .from("classes")
-    .select("id, name, join_code, login_prefix, created_at, class_members(user_id)")
+    .select("id, name, archived_at, created_at, class_members(count)")
     .eq("teacher_id", user.id)
     .order("created_at", { ascending: true });
+  if (error) {
+    // migration（archived_at）の前の DB でも画面を開けるようにする（アーカイブは無いものとして扱う）
+    const retry = await supabase
+      .from("classes")
+      .select("id, name, created_at, class_members(count)")
+      .eq("teacher_id", user.id)
+      .order("created_at", { ascending: true });
+    data = retry.data?.map((c) => ({ ...c, archived_at: null })) ?? null;
+    error = retry.error;
+  }
+
+  const all: ClassTab[] = (data ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    archived_at: c.archived_at,
+    created_at: c.created_at,
+    memberCount: c.class_members[0]?.count ?? 0,
+  }));
+  const archivedCount = all.filter((c) => c.archived_at).length;
+  const tabs = showArchived ? all : all.filter((c) => !c.archived_at);
+  const selected = tabs.find((c) => c.id === search.class) ?? tabs[0] ?? null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {deleted && <Alert tone="success">{deleted}</Alert>}
-      <Card>
-        <CardTitle>新しいクラスを作成</CardTitle>
-        <p className="mt-1 text-sm text-slate-600">
-          担当する授業ごとにクラスを作成し、生徒のアカウント（ログインID）を発行します。自分のクラスの生徒の記録だけを閲覧できます。
-        </p>
-        <div className="mt-4">
+      {error && <Alert tone="error">クラスの読み込みに失敗しました。</Alert>}
+
+      {all.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-slate-700">
+              {showArchived ? "すべてのクラス" : "使用中のクラス"}（{tabs.length}）
+            </p>
+            {(archivedCount > 0 || showArchived) && (
+              <Link
+                href={tabHref(selected && !selected.archived_at ? selected.id : null, !showArchived)}
+                className="text-sm text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
+                data-testid="toggle-archived"
+              >
+                {showArchived ? "過去のクラスを隠す" : `過去のクラスを表示（${archivedCount}）`}
+              </Link>
+            )}
+          </div>
+          {/* クラスが多くても全部見えるよう、横に並べて折り返す（横スクロールで隠さない） */}
+          <nav aria-label="クラスの切り替え" className="flex flex-wrap gap-2" data-testid="class-tabs">
+            {tabs.map((c) => {
+              const current = c.id === selected?.id;
+              return (
+                <Link
+                  key={c.id}
+                  href={tabHref(c.id, showArchived)}
+                  aria-current={current ? "page" : undefined}
+                  className={cn(
+                    "rounded-full border px-3.5 py-1.5 text-sm",
+                    current
+                      ? "border-brand bg-brand text-white font-bold"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50",
+                  )}
+                  data-testid="class-tab"
+                >
+                  {c.name}
+                  <span className={cn("ml-1.5 text-xs font-normal tabular-nums", current ? "text-white/80" : "text-slate-500")}>
+                    {c.memberCount}人
+                  </span>
+                  {c.archived_at && (
+                    <span
+                      className={cn(
+                        "ml-1.5 rounded px-1 py-0.5 text-[10px] font-semibold",
+                        current ? "bg-white/20 text-white" : "bg-slate-200 text-slate-600",
+                      )}
+                    >
+                      アーカイブ
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+
+      <details className="rounded-xl border border-slate-200 bg-white" open={all.length === 0} data-testid="create-class">
+        <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-brand select-none">＋ 新しいクラスを作成</summary>
+        <div className="border-t border-slate-200 px-5 py-4">
+          <p className="mb-3 text-sm text-slate-600">
+            担当する授業ごとにクラスを作成し、生徒のアカウント（ログインID）を発行します。自分のクラスの生徒の記録だけを閲覧できます。
+          </p>
           <CreateClassForm />
         </div>
-      </Card>
+      </details>
 
-      {error && <Alert tone="error">クラスの読み込みに失敗しました。</Alert>}
-      {classes?.length === 0 && <Alert>まだクラスがありません。上のフォームから作成してください。</Alert>}
+      {all.length === 0 && !error && <Alert>まだクラスがありません。上のフォームから作成してください。</Alert>}
+      {all.length > 0 && !selected && (
+        <Alert>使用中のクラスはありません。「過去のクラスを表示」からアーカイブしたクラスを開けます。</Alert>
+      )}
 
-      {classes?.map((c) => (
-        <Card key={c.id}>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <CardTitle className="text-lg">{c.name}</CardTitle>
-              <p className="mt-0.5 text-xs text-slate-500">
-                作成日 {formatDate(c.created_at)}・生徒 {c.class_members.length} 人
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-slate-500">参加コード</p>
-              <p className="font-mono text-2xl font-bold tracking-widest text-brand">{c.join_code}</p>
-            </div>
-          </div>
-
-          <div className="mt-4 rounded-lg border border-slate-200 p-4">
-            <p className="mb-3 text-sm font-semibold text-slate-700">生徒アカウントの発行</p>
-            <IssuePanel classId={c.id} prefix={c.login_prefix} enabled={canAccount} />
-          </div>
-
-          <div className="mt-4 rounded-lg border border-slate-200 p-4">
-            <p className="mb-2 text-sm font-semibold text-slate-700">評価テストの実施回（評定用）</p>
-            <Suspense fallback={<Skeleton className="h-12" />}>
-              <ExamPanel classId={c.id} />
-            </Suspense>
-          </div>
-
-          <div className="mt-4 rounded-lg border border-slate-200 p-4">
-            <p className="text-sm font-semibold text-slate-700">クラス全体の卒業済み（定着済み）の用語（公式問題集）</p>
-            <Suspense fallback={<Skeleton className="mt-2 h-16" />}>
-              <ClassRetention classId={c.id} />
-            </Suspense>
-          </div>
-
-          <div className="mt-4 rounded-lg border border-slate-200">
-            <p className="border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
-              生徒の概況（{c.class_members.length} 人）
-              <span className="ml-2 text-xs font-normal text-slate-500">名前を押すとその生徒のダッシュボードを開きます</span>
-            </p>
-            <Suspense fallback={<Skeleton className="m-3 h-20" />}>
-              <ClassOverview classId={c.id} canAccount={canAccount} />
-            </Suspense>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-            {canAccount ? <BulkDelete classId={c.id} className={c.name} /> : <span />}
-            <ConfirmButton
-              action={deleteClass.bind(null, c.id)}
-              confirmMessage={`クラス「${c.name}」を削除しますか？生徒の参加情報も削除されます（プレイ記録は残ります）。`}
-            >
-              クラスを削除
-            </ConfirmButton>
-          </div>
-        </Card>
-      ))}
+      {selected && (
+        <ClassDetail
+          key={selected.id}
+          cls={selected}
+          canAccount={canAccount}
+          notice={
+            search.created === "1"
+              ? `「${selected.name}」を作成しました。続けて生徒のアカウントを発行してください。`
+              : search.done === "archived"
+                ? `「${selected.name}」をアーカイブしました。参加コードでの参加は受け付けません。`
+                : search.done === "restored"
+                  ? `「${selected.name}」をアーカイブから戻しました。`
+                  : null
+          }
+        />
+      )}
     </div>
+  );
+}
+
+/** 選んだクラス 1 つ分。読み込みはこのクラスの分だけ（各枠は別々に読み込む） */
+async function ClassDetail({
+  cls,
+  canAccount,
+  notice,
+}: {
+  cls: ClassTab;
+  canAccount: boolean;
+  notice: string | null;
+}) {
+  const supabase = await createClient();
+  const { data: detail } = await supabase.from("classes").select("join_code, login_prefix").eq("id", cls.id).maybeSingle();
+  const archived = cls.archived_at !== null;
+
+  return (
+    <Card>
+      {notice && (
+        <Alert tone="success" className="mb-4">
+          {notice}
+        </Alert>
+      )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <CardTitle className="text-lg">{cls.name}</CardTitle>
+          <p className="mt-0.5 text-xs text-slate-500">
+            作成日 {formatDate(cls.created_at)}・生徒 {cls.memberCount} 人
+            {archived && `・アーカイブ ${formatDate(cls.archived_at!)}`}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-slate-500">参加コード</p>
+          {archived ? (
+            <p className="text-sm font-semibold text-slate-500" data-testid="join-code-disabled">
+              受付停止中（アーカイブ）
+            </p>
+          ) : (
+            <p className="font-mono text-2xl font-bold tracking-widest text-brand" data-testid="join-code">
+              {detail?.join_code}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {archived && (
+        <Alert className="mt-4" title="アーカイブ済みのクラスです">
+          記録の閲覧・CSV の書き出しはそのままできます。参加コードでの参加は受け付けません。アカウントは削除されていません（年度末に削除する場合は下の「年度末の一括削除」）。
+        </Alert>
+      )}
+
+      {!archived && (
+        <div className="mt-4 rounded-lg border border-slate-200 p-4">
+          <p className="mb-3 text-sm font-semibold text-slate-700">生徒アカウントの発行</p>
+          <IssuePanel classId={cls.id} prefix={detail?.login_prefix ?? null} enabled={canAccount} />
+        </div>
+      )}
+
+      <div className="mt-4 rounded-lg border border-slate-200 p-4">
+        <p className="mb-2 text-sm font-semibold text-slate-700">評価テストの実施回（評定用）</p>
+        <Suspense fallback={<Skeleton className="h-12" />}>
+          <ExamPanel classId={cls.id} />
+        </Suspense>
+      </div>
+
+      <div className="mt-4 rounded-lg border border-slate-200 p-4">
+        <p className="text-sm font-semibold text-slate-700">クラス全体の卒業済み（定着済み）の用語（公式問題集）</p>
+        <Suspense fallback={<Skeleton className="mt-2 h-16" />}>
+          <ClassRetention classId={cls.id} />
+        </Suspense>
+      </div>
+
+      <div className="mt-4 rounded-lg border border-slate-200">
+        <p className="border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
+          生徒の概況（{cls.memberCount} 人）
+          <span className="ml-2 text-xs font-normal text-slate-500">名前を押すとその生徒のダッシュボードを開きます</span>
+        </p>
+        <Suspense fallback={<Skeleton className="m-3 h-20" />}>
+          <ClassOverview classId={cls.id} canAccount={canAccount} />
+        </Suspense>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        {canAccount ? <BulkDelete classId={cls.id} className={cls.name} /> : <span />}
+        <div className="flex flex-wrap items-center gap-2">
+          {archived ? (
+            <ConfirmSecondaryButton
+              action={setClassArchived.bind(null, cls.id, false)}
+              confirmMessage={`クラス「${cls.name}」をアーカイブから戻しますか？参加コードでの参加も再び受け付けます。`}
+            >
+              アーカイブから戻す
+            </ConfirmSecondaryButton>
+          ) : (
+            <ConfirmSecondaryButton
+              action={setClassArchived.bind(null, cls.id, true)}
+              confirmMessage={`クラス「${cls.name}」をアーカイブしますか？タブの一覧から隠れ、参加コードでの参加を受け付けなくなります。記録とアカウントはそのまま残ります。`}
+            >
+              アーカイブする
+            </ConfirmSecondaryButton>
+          )}
+          <ConfirmButton
+            action={deleteClass.bind(null, cls.id)}
+            confirmMessage={`クラス「${cls.name}」を削除しますか？生徒の参加情報も削除されます（プレイ記録は残ります）。`}
+          >
+            クラスを削除
+          </ConfirmButton>
+        </div>
+      </div>
+    </Card>
   );
 }
 
@@ -182,11 +351,17 @@ async function ClassOverview({ classId, canAccount }: { classId: string; canAcco
 
 async function StudentView({ user }: { user: CurrentUser }) {
   const supabase = await createClient();
-  const { data: memberships, error } = await supabase
+  let { data: memberships, error } = await supabase
     .from("class_members")
-    .select("joined_at, classes(id, name)")
+    .select("joined_at, classes(id, name, archived_at)")
     .eq("user_id", user.id)
     .order("joined_at", { ascending: true });
+  if (error) {
+    // migration（archived_at）の前の DB
+    const retry = await supabase.from("class_members").select("joined_at, classes(id, name)").eq("user_id", user.id).order("joined_at", { ascending: true });
+    memberships = (retry.data?.map((m) => ({ ...m, classes: m.classes ? { ...m.classes, archived_at: null } : null })) ?? null) as typeof memberships;
+    error = retry.error;
+  }
 
   return (
     <div className="space-y-6">
@@ -215,6 +390,7 @@ async function StudentView({ user }: { user: CurrentUser }) {
                 <span>
                   <span className="font-semibold text-slate-800">{m.classes.name}</span>
                   <span className="ml-2 text-xs text-slate-500">参加 {formatDate(m.joined_at)}</span>
+                  {m.classes.archived_at && <span className="ml-2 text-xs text-slate-500">（終了したクラス）</span>}
                 </span>
                 <ConfirmButton
                   action={removeMember.bind(null, m.classes.id, user.id)}
