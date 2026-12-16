@@ -57,7 +57,7 @@ describe("シードデータ", () => {
     it("7-E の下書きは「ai/科目/単元-番号」の key を持ち、どの下書きにもヒントと解説がある", () => {
       const keyed = drafts.filter((q) => q.key?.startsWith("ai/"));
       expect(keyed.length).toBeGreaterThan(200);
-      for (const q of keyed) expect(q.key).toMatch(/^ai\/[a-z0-9-]+\/[a-z-]+-\d{2}$/);
+      for (const q of keyed) expect(q.key).toMatch(/^ai\/[a-z0-9-]+\/[a-z0-9-]+-\d{2,3}$/);
       for (const q of drafts) {
         expect(q.hint, q.display).toBeTruthy();
         expect(q.explanation, q.display).toBeTruthy();

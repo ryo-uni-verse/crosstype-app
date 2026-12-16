@@ -1,0 +1,137 @@
+[
+  {
+    "key": "sample-info",
+    "subject": "info",
+    "inputType": "romaji",
+    "title": "見本（情報I）",
+    "description": "形式ごとの書き方の見本。tests/unit/scale.test.ts が seed と同じ検査にかける。",
+    "origin": "ai_draft",
+    "questions": [
+      {
+        "key": "ai/info-1/security-90",
+        "kind": "term",
+        "display": "電子署名",
+        "reading": "でんししょめい",
+        "hint": "送られてきたデータが本人のものであり、途中で書き換えられていないことを確かめるための仕組み",
+        "explanation": "公開鍵暗号方式とハッシュ関数を組み合わせて実現する。",
+        "unit": "info-1.security"
+      },
+      {
+        "key": "ai/info-1/python-90",
+        "kind": "code",
+        "inputType": "code",
+        "display": "total = total + score",
+        "hint": "変数 total に score を足した値を total に入れ直す",
+        "explanation": "右辺を計算してから左辺の変数に代入する。total += score とも書ける。",
+        "unit": "info-1.python"
+      }
+    ]
+  },
+  {
+    "key": "sample-social",
+    "subject": "social",
+    "inputType": "romaji",
+    "title": "見本（日本史探究）",
+    "description": "年代の見本。",
+    "origin": "ai_draft",
+    "questions": [
+      {
+        "key": "ai/jhist/early-modern-90",
+        "kind": "year",
+        "display": "1637年 島原・天草一揆",
+        "reading": "1637ねん しまばらあまくさいっき",
+        "hint": "九州でキリスト教徒の農民らが、重い年貢と信仰への弾圧に抵抗して起こした大規模な反乱",
+        "explanation": "このあと幕府はポルトガル船の来航を禁じ、いわゆる鎖国の体制が固まった。",
+        "unit": "jhist.early-modern"
+      }
+    ]
+  },
+  {
+    "key": "sample-science",
+    "subject": "science",
+    "inputType": "romaji",
+    "title": "見本（化学基礎・生物基礎）",
+    "description": "化学式と説明文の見本。",
+    "origin": "ai_draft",
+    "questions": [
+      {
+        "key": "ai/chem-basic/structure-formula-90",
+        "kind": "formula",
+        "inputType": "english",
+        "display": "NaHCO3",
+        "hint": "炭酸水素ナトリウム（重曹）",
+        "explanation": "加熱すると二酸化炭素が発生する。ベーキングパウダーに使われる。",
+        "unit": "chem-basic.structure"
+      },
+      {
+        "key": "ai/chem-basic/structure-formula-91",
+        "kind": "formula",
+        "inputType": "english",
+        "display": "PO4^3-",
+        "hint": "リン酸イオン",
+        "explanation": "3 価の陰イオン。画面では PO₄³⁻ と表示される。",
+        "unit": "chem-basic.structure"
+      },
+      {
+        "key": "ai/bio-basic/features-90",
+        "kind": "explain",
+        "display": "光合成とは、光のエネルギーを使って二酸化炭素と水から有機物をつくるはたらきである。",
+        "reading": "こうごうせいとは、ひかりのえねるぎーをつかってにさんかたんそとみずからゆうきぶつをつくるはたらきである。",
+        "hint": "光合成とは何か",
+        "explanation": "葉緑体で行われ、酸素も発生する。",
+        "extra": {
+          "template": "define",
+          "keywords": [
+            "光のエネルギー",
+            "二酸化炭素",
+            "有機物"
+          ]
+        },
+        "unit": "bio-basic.features"
+      }
+    ]
+  },
+  {
+    "key": "sample-english",
+    "subject": "english",
+    "inputType": "english",
+    "title": "見本（英語）",
+    "description": "例文・並べ替え・穴埋めの見本。",
+    "origin": "ai_draft",
+    "questions": [
+      {
+        "key": "ai/en-sentence/basic-90",
+        "kind": "sentence",
+        "display": "It is necessary for us to save energy every day.",
+        "hint": "私たちは毎日エネルギーを節約する必要がある。",
+        "explanation": "It is 形容詞 for 人 to 〜「人が〜することは…だ」。",
+        "unit": "en-sentence.basic"
+      },
+      {
+        "key": "ai/en-grammar/gerund-90",
+        "kind": "reorder",
+        "display": "I am looking forward to seeing you",
+        "hint": "あなたに会えるのを楽しみにしています",
+        "explanation": "look forward to のあとは動名詞（〜ing）。",
+        "extra": {
+          "chunks": [
+            "I am",
+            "looking forward",
+            "to",
+            "seeing",
+            "you"
+          ]
+        },
+        "unit": "en-grammar.gerund"
+      },
+      {
+        "key": "ai/en-grammar/gerund-91",
+        "kind": "cloze",
+        "display": "playing",
+        "hint": "He is good at ( ) the guitar. (play)",
+        "explanation": "前置詞 at のあとは動名詞。",
+        "unit": "en-grammar.gerund"
+      }
+    ]
+  }
+]

@@ -51,6 +51,7 @@ export function PlayClient({
   lockedMode,
   header,
   stages,
+  poolTotal,
 }: {
   /** 見出し（教科・単元など）。プレイ中は出題に集中できるよう隠す */
   header?: ReactNode;
@@ -61,6 +62,8 @@ export function PlayClient({
   lockedMode?: GameMode;
   /** 自分の記憶の段階（questions と同じ並びで 1 問 1 文字）。学習形式で答えを隠す度合いに使う（8-B-2） */
   stages?: string;
+  /** 範囲の問題の総数（questions はそこから 1 回分を選んだもの。Step 3-0） */
+  poolTotal?: number;
 }) {
   useSettingsHydration();
   const soundOn = useSettings((s) => s.soundOn);
@@ -191,6 +194,7 @@ export function PlayClient({
           onChange={setSettings}
           onStart={start}
           totalQuestions={questions.length}
+          poolTotal={poolTotal}
           quizUnavailableReason={quizBlocked}
           lockedMode={lockedMode}
         />

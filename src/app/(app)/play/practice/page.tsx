@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getMyStages } from "@/lib/data/srs-stages";
 import { PlayClient } from "@/components/game/play-client";
+import { SampleNotice } from "@/components/game/sample-notice";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPracticeSet } from "@/lib/data/question-sets";
 import { isDedicatedMode, isGameMode } from "@/lib/game/modes";
+import { parseShuffle, pickForSession } from "@/lib/game/sample";
 import { listUnits } from "@/lib/game/units";
 import { getSubject } from "@/lib/subjects";
 
@@ -22,15 +24,17 @@ export default function PracticePage({ searchParams }: PageProps<"/play/practice
 }
 
 async function PracticeContent({ searchParams }: { searchParams: PageProps<"/play/practice">["searchParams"] }) {
-  const { set: setId, mode, unit: rawUnit } = await searchParams;
+  const { set: setId, mode, unit: rawUnit, s: rawShuffle } = await searchParams;
+  const shuffle = parseShuffle(rawShuffle);
   const data = typeof setId === "string" ? await getPracticeSet(setId) : null;
   if (!data) notFound();
 
   const subject = getSubject(data.set.subject);
   const units = listUnits(data.questions);
   const unit = typeof rawUnit === "string" && units.some((u) => u.unit === rawUnit) ? rawUnit : null;
-  const questions = unit ? data.questions.filter((q) => q.unit === unit) : data.questions;
-  const stages = await getMyStages(questions.map((q) => q.id));
+  const pool = unit ? data.questions.filter((q) => q.unit === unit) : data.questions;
+  // ブラウザへは 1 回の練習の分だけを送る（Step 3-0）
+  const { questions, stages } = pickForSession(pool, await getMyStages(pool.map((q) => q.id)), shuffle);
   const base = `/play/practice?set=${data.set.id}`;
   return (
     <div className="space-y-4">
@@ -60,9 +64,17 @@ async function PracticeContent({ searchParams }: { searchParams: PageProps<"/pla
           ))}
         </nav>
       )}
+      {pool.length > questions.length && (
+        <SampleNotice
+          total={`${pool.length} 問`}
+          count={questions.length}
+          reshuffleHref={`${unit ? `${base}&unit=${encodeURIComponent(unit)}` : base}${typeof mode === "string" ? `&mode=${encodeURIComponent(mode)}` : ""}&s=${shuffle + 1}`}
+        />
+      )}
       <PlayClient
-        key={unit ?? "all"}
+        key={`${unit ?? "all"}-${shuffle}`}
         questions={questions}
+        poolTotal={pool.length}
         stages={stages}
         subject={data.set.subject}
         questionSetId={data.set.id}

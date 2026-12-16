@@ -20,10 +20,11 @@ import {
 import { difficultyLabel } from "@/lib/game/rpg";
 import { ModeIcon } from "./mode-icon";
 
-/** 出題数の選択肢（5・10・20 のうち出題数未満のもの＋全問） */
-function questionLimitOptions(total: number): Array<[number, string]> {
+/** 出題数の選択肢（5・10・20 のうち出題数未満のもの＋全問。範囲から選んだ問題なら「選んだ○問」） */
+function questionLimitOptions(total: number, poolTotal?: number): Array<[number, string]> {
   const options = [5, 10, 20].filter((n) => n < total).map((n): [number, string] => [n, `${n}問`]);
-  return [...options, [total, `全問（${total}問）`]];
+  const all = poolTotal !== undefined && poolTotal > total ? `選んだ${total}問` : `全問（${total}問）`;
+  return [...options, [total, all]];
 }
 
 /** プレイ前の設定（モード・形式・モード固有の条件） */
@@ -32,6 +33,7 @@ export function GameSetup({
   onChange,
   onStart,
   totalQuestions,
+  poolTotal,
   quizUnavailableReason,
   lockedMode,
 }: {
@@ -39,6 +41,8 @@ export function GameSetup({
   onChange: (settings: GameSettings) => void;
   onStart: () => void;
   totalQuestions: number;
+  /** 範囲の問題の総数（totalQuestions はそこから選んだ数） */
+  poolTotal?: number;
   /** クイズ形式が使えない理由（使えるなら null） */
   quizUnavailableReason: string | null;
   /** モードを固定する（苦手克服の画面） */
@@ -139,7 +143,7 @@ export function GameSetup({
                 ))}
               </OptionRow>
               <OptionRow label="問題数">
-                {questionLimitOptions(totalQuestions).map(([value, label]) => (
+                {questionLimitOptions(totalQuestions, poolTotal).map(([value, label]) => (
                   <Choice
                     key={value}
                     active={settings.questionLimit === value}
