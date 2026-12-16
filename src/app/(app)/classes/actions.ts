@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { isStaff } from "@/lib/auth/roles";
 import { classNameSchema, joinCodeSchema, type FormState } from "@/lib/auth/validation";
@@ -18,11 +19,11 @@ export async function createClass(_prev: FormState, formData: FormData): Promise
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("classes").insert({ name: parsed.data, teacher_id: user.id });
+  const { data, error } = await supabase.from("classes").insert({ name: parsed.data, teacher_id: user.id }).select("id").single();
   if (error) return { status: "error", message: "クラスの作成に失敗しました。", values: { name: raw } };
 
-  refresh();
-  return { status: "success", message: `「${parsed.data}」を作成しました。続けて生徒のアカウントを発行してください。` };
+  // 作ったクラスのタブを開く（メッセージはクラス画面が出す）
+  redirect(`/classes?class=${data.id}&created=1`);
 }
 
 /** 生徒: 参加コードでクラスに参加する（join_class RPC） */
@@ -40,7 +41,9 @@ export async function joinClass(_prev: FormState, formData: FormData): Promise<F
     const message =
       error.code === "P0002"
         ? "参加コードに一致するクラスが見つかりません。コードを確認してください。"
-        : "クラスへの参加に失敗しました。";
+        : error.hint === "archived"
+          ? "このクラスは参加の受付を終了しています。先生に確認してください。"
+          : "クラスへの参加に失敗しました。";
     return { status: "error", fieldErrors: { code: message }, values: { code: raw } };
   }
 
@@ -62,4 +65,23 @@ export async function removeMember(classId: string, userId: string): Promise<voi
   const supabase = await createClient();
   await supabase.from("class_members").delete().eq("class_id", classId).eq("user_id", userId);
   refresh();
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * 教員: クラスをアーカイブする / アーカイブから戻す（RLS で担任だけ）。
+ * アーカイブ中は参加コードで参加できない。クラス・生徒・記録はそのまま。
+ */
+export async function setClassArchived(classId: string, archived: boolean): Promise<void> {
+  const user = await requireUser();
+  if (!isStaff(user.role) || !UUID_RE.test(classId)) return;
+  const supabase = await createClient();
+  await supabase
+    .from("classes")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", classId)
+    .eq("teacher_id", user.id);
+  // アーカイブしたクラスは「過去のクラス」を表示した状態で開き直す
+  redirect(`/classes?class=${classId}${archived ? "&archived=1&done=archived" : "&done=restored"}`);
 }

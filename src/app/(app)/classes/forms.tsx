@@ -89,3 +89,27 @@ export function ConfirmButton({
     </form>
   );
 }
+
+/** 確認ダイアログ付きの控えめな送信ボタン（アーカイブなど、元に戻せる操作用） */
+export function ConfirmSecondaryButton({
+  action,
+  confirmMessage,
+  children,
+}: {
+  action: () => Promise<void>;
+  confirmMessage: string;
+  children: ReactNode;
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!window.confirm(confirmMessage)) e.preventDefault();
+      }}
+    >
+      <Button type="submit" variant="secondary" size="sm">
+        {children}
+      </Button>
+    </form>
+  );
+}

@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "created_at": string,"id": string,"join_code": string,"login_prefix": string | null,"name": string,"teacher_id": string
+                    "archived_at": string | null,"created_at": string,"id": string,"join_code": string,"login_prefix": string | null,"name": string,"teacher_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name": string,"teacher_id": string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name": string,"teacher_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name"?: string,"teacher_id"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name"?: string,"teacher_id"?: string
                   }
                   Relationships: [
                     {
