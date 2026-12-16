@@ -104,6 +104,8 @@ export const startResultSchema = z.object({
       difficulty: z.number(),
     }),
   ),
+  /** 実施回の固定の出題: 全員同じ順で、最後まで打ったら先頭からくり返す（8-C） */
+  repeat: z.boolean().optional(),
 });
 
 /** 受験時間の選択肢（秒） */

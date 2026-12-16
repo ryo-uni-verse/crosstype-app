@@ -54,6 +54,7 @@ export type ExamOption = {
 /**
  * 評価テスト（厳格モード）。
  * - 出題はサーバーが抽出・固定し、ここでは並べ替えない
+ * - 実施回は全員同じ出題。最後まで打ったら同じ順で先頭からくり返し、制限時間いっぱい測る（8-C）
  * - キーボードガイド・設定変更・一時停止はなし。Esc は「提出の確認」
  * - タブ切り替え・ウィンドウ離脱は離れた瞬間にサーバーへ記録する
  */
@@ -98,7 +99,8 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
       settings: {
         mode: "evaluation",
         format: "learning",
-        questionLimit: res.questions.length,
+        // くり返す出題は「巡回するモード」として動かし、1 周ごとの並べ替えはしない（全員同じ順）
+        questionLimit: res.repeat ? null : res.questions.length,
         timeLimitSec: res.timeLimitSec,
         lives: null,
         rpgDifficulty: "normal",
@@ -108,6 +110,7 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
       autoIndent: true,
       onPrefsChange: (p) => useSettings.getState().setRomajiPrefs(p),
       playSound: (name) => sfx.play(name),
+      shuffle: keepOrder,
     });
     submittedRef.current = false;
     intervalsRef.current = [];
@@ -368,13 +371,19 @@ export function TestClient({ exams = [] }: { exams?: ExamOption[] }) {
 
           <h2 className="mt-6 font-bold text-slate-900">{exam ? "注意事項" : "3. 注意事項"}</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-            <li>問題は受験ごとにサーバーがランダムに選びます。難易度・文字数・かな/英字の割合はどの受験でも同じになるよう調整されます。</li>
+            {exam ? (
+              <li>
+                問題は<strong>この実施回を受ける全員で同じ問題・同じ順番</strong>です（受け直しても同じ）。最後の問題まで打つと、最初の問題に戻って制限時間まで続きます。
+              </li>
+            ) : (
+              <li>問題は受験ごとにサーバーがランダムに選びます。難易度・文字数・かな/英字の割合はどの受験でも同じになるよう調整されます。</li>
+            )}
             <li>キーボードガイドは表示されません。一時停止はできず、時間は止まりません。</li>
             <li>
               別のタブやウィンドウに移ると<strong>「画面離脱」として回数と時刻が記録</strong>され、レポートに載ります。
             </li>
             <li>貼り付けは使えません（試みると記録されます）。</li>
-            <li>Esc キーまたは「終了して提出」で、残り時間があっても提出できます。時間切れ・全問終了でも自動で提出されます。</li>
+            <li>Esc キーまたは「終了して提出」で、残り時間があっても提出できます。{exam ? "時間切れ" : "時間切れ・全問終了"}でも自動で提出されます。</li>
             <li>途中でページを閉じたり受け直したりした受験は「中断」として記録に残り、先生も確認できます。</li>
           </ul>
           <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-800">
@@ -501,6 +510,9 @@ const formatRange = (a: string, b: string) => {
 
 const EMPTY = createStore<GameView>(() => EMPTY_GAME_VIEW);
 
+/** 評価テストでは出題の順番を変えない（くり返しも同じ順） */
+const keepOrder = <T,>(items: readonly T[]): T[] => [...items];
+
 const formatTime = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -513,7 +525,7 @@ function TestHud({ session }: { session: GameSession<"evaluation"> }) {
   const left = timeLeft ?? 0;
   const items = [
     { label: "残り時間", value: formatTime(left), warn: left <= 10_000 },
-    { label: "問題", value: `${Math.min(v.index + 1, v.total ?? 0)} / ${v.total ?? 0}` },
+    { label: "問題", value: v.total === null ? `${v.index + 1} 問目` : `${Math.min(v.index + 1, v.total)} / ${v.total}` },
     { label: "WPM", value: (snap?.wpm ?? 0).toFixed(1) },
     { label: "正確率", value: `${(snap?.accuracy ?? 100).toFixed(1)}%` },
     { label: "ミス", value: String(snap?.misses ?? 0) },

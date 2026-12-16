@@ -156,7 +156,9 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
                   ["WPM", session.wpm.toFixed(1)],
                   ["正確率", `${session.accuracy.toFixed(1)}%`],
                   ["正打鍵 / ミス", `${session.correct_keys} / ${session.miss_count}`],
-                  ["解答数 / 出題数", `${session.questions_answered} / ${attempt.question_count}`],
+                  attempt.repeats
+                    ? ["解答数（出題 " + attempt.question_count + " 問をくり返し）", String(session.questions_answered)]
+                    : ["解答数 / 出題数", `${session.questions_answered} / ${attempt.question_count}`],
                   ["所要時間", formatSeconds(session.duration_sec)],
                   ["最大コンボ", String(session.max_combo)],
                   ["ノーミス問題", String(session.no_miss_questions)],
@@ -250,9 +252,12 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
                     </thead>
                     <tbody>
                       {questions.map((q, i) => (
-                        <tr key={q.question_id} className="border-b border-slate-100">
+                        <tr key={i} className="border-b border-slate-100">
                           <td className="py-1 pr-2 tabular-nums">{i + 1}</td>
-                          <td className="py-1 pr-2">{q.display_text}</td>
+                          <td className="py-1 pr-2">
+                            {q.display_text}
+                            {(q.round ?? 1) > 1 && <span className="ml-1 text-slate-500">（{q.round} 周目）</span>}
+                          </td>
                           <td className="py-1 pr-2">{"★".repeat(q.difficulty)}</td>
                           <td className="py-1 pr-2 text-right tabular-nums">{q.correct_keys}</td>
                           <td className={cn("py-1 pr-2 text-right tabular-nums", q.misses > 0 && "text-danger")}>{q.misses}</td>

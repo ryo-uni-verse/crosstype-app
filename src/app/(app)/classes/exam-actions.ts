@@ -35,11 +35,16 @@ export async function createExam(classId: string, _prev: FormState, formData: Fo
     })
     .select("id")
     .single();
-  if (error) return { status: "error", message: "実施回を作成できませんでした。", values };
+  if (error) {
+    // 作成時に出題を固定する（Phase 8-C）。出題プールに問題がない教科は作れない
+    const message =
+      error.code === "P0002" ? "この教科の評価テスト用の問題がまだ登録されていないため、実施回を作成できません。" : "実施回を作成できませんでした。";
+    return { status: "error", message, values };
+  }
 
   await writeAudit(user, "create_exam", 1, { exam_id: data.id, class_id: classId, title: v.title });
   refresh();
-  return { status: "success", message: `実施回「${v.title}」を作成しました。` };
+  return { status: "success", message: `実施回「${v.title}」を作成しました。出題（問題と順番）はこの時点で固定され、全員同じになります。` };
 }
 
 /** 実施回を削除する（受験記録は「練習の評価テスト」として残る） */

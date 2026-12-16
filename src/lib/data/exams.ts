@@ -51,6 +51,28 @@ export async function getExamResults(examId: string): Promise<ExamResultRow[] | 
   }));
 }
 
+export type ExamQuestion = {
+  id: string;
+  display_text: string;
+  reading_kana: string | null;
+  input_type: "romaji" | "english" | "code";
+  difficulty: number;
+  target_length: number;
+};
+
+/**
+ * 担任: 実施回の固定の出題（出題順）。RLS で担任だけが読める。
+ * 出題を固定していない実施回（8-C より前に終わったもの）・migration 前の DB では null
+ */
+export async function getExamQuestions(examId: string): Promise<ExamQuestion[] | null> {
+  await requireUser();
+  if (!UUID_RE.test(examId)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("evaluation_exam_questions").select("questions").eq("exam_id", examId).maybeSingle();
+  if (error || !data || !Array.isArray(data.questions)) return null;
+  return data.questions as ExamQuestion[];
+}
+
 /** 生徒: 自分のクラスの実施回（終了から 14 日以内） */
 export async function listMyExams(): Promise<MyExam[]> {
   await requireUser();

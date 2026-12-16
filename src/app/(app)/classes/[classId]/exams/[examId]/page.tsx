@@ -9,7 +9,7 @@ import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStaff } from "@/lib/auth/dal";
-import { getExamResults, getOwnExam } from "@/lib/data/exams";
+import { getExamQuestions, getExamResults, getOwnExam } from "@/lib/data/exams";
 import { EXAM_STATUS_LABEL, FLAG_LABEL, examStatus, examSubjectLabel, flagLabel } from "@/lib/evaluation/exams";
 import { formatDateTimeJst } from "@/lib/evaluation/format";
 
@@ -120,7 +120,68 @@ async function Results({ classId, examId }: { classId: string; examId: string })
         <p className="text-xs text-slate-500">
           CSV には本名を入れていません。学校のパソコンで出席番号（ログインID）と照合して評定に使ってください。
         </p>
+        <Suspense fallback={<Skeleton className="h-12 rounded-xl" />}>
+          <ExamQuestionList examId={examId} />
+        </Suspense>
       </div>
     </>
+  );
+}
+
+const INPUT_LABEL = { romaji: "かな", english: "英字", code: "コード" } as const;
+
+/** 実施回の固定の出題（全員同じ問題・同じ順番）。折りたたんで置く */
+async function ExamQuestionList({ examId }: { examId: string }) {
+  const questions = await getExamQuestions(examId);
+  if (!questions) {
+    return (
+      <p className="text-xs text-slate-500" data-testid="exam-questions-none">
+        この実施回は出題を固定していません（受験ごとにランダムに出題した、以前の実施回です）。
+      </p>
+    );
+  }
+  const chars = questions.reduce((sum, q) => sum + q.target_length, 0);
+  return (
+    <Card className="p-0 sm:p-0">
+      <details data-testid="exam-questions">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800 select-none hover:bg-slate-50">
+          出題順の一覧（{questions.length} 問・約 {chars.toLocaleString("ja-JP")} 字）
+        </summary>
+        <div className="border-t border-slate-100 px-4 py-3">
+          <p className="text-xs text-slate-600">
+            実施回を作成したときに決めた出題です。受験する生徒は全員、受け直しも含めてこの順番で出題されます。
+            最後の問題まで打った生徒は、最初の問題に戻って制限時間まで続けます。
+          </p>
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <th className="py-1 pr-2">No</th>
+                  <th className="py-1 pr-2">問題</th>
+                  <th className="py-1 pr-2">読み</th>
+                  <th className="py-1 pr-2">入力</th>
+                  <th className="py-1 pr-2">難易度</th>
+                  <th className="py-1 text-right">文字数</th>
+                </tr>
+              </thead>
+              <tbody>
+                {questions.map((q, i) => (
+                  <tr key={q.id} className="border-b border-slate-100" data-testid="exam-question">
+                    <td className="py-1 pr-2 tabular-nums">{i + 1}</td>
+                    <td className="py-1 pr-2">{q.display_text}</td>
+                    <td className="py-1 pr-2 text-slate-600">{q.reading_kana ?? ""}</td>
+                    <td className="py-1 pr-2">{INPUT_LABEL[q.input_type] ?? q.input_type}</td>
+                    <td className="py-1 pr-2" aria-label={`難易度 ${q.difficulty}`}>
+                      {"★".repeat(q.difficulty)}
+                    </td>
+                    <td className="py-1 text-right tabular-nums">{q.target_length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </Card>
   );
 }

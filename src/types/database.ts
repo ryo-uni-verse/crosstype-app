@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"evaluation_attempts": {
                   Row: {
-                    "events": NonNullable<Json>,"exam_id": string | null,"flags": (string)[],"id": string,"interval_cv": number | null,"interval_samples": number,"leave_count": number,"paste_count": number,"play_session_id": string | null,"question_ids": (string)[],"question_results": NonNullable<Json>,"started_at": string,"status": Database["public"]['Enums']["attempt_status"],"subject": Database["public"]['Enums']["subject_code"] | null,"submitted_at": string | null,"synthetic_keys": number,"time_limit_sec": number,"user_id": string
+                    "events": NonNullable<Json>,"exam_id": string | null,"flags": (string)[],"id": string,"interval_cv": number | null,"interval_samples": number,"leave_count": number,"paste_count": number,"play_session_id": string | null,"question_ids": (string)[],"question_results": NonNullable<Json>,"repeats": boolean,"started_at": string,"status": Database["public"]['Enums']["attempt_status"],"subject": Database["public"]['Enums']["subject_code"] | null,"submitted_at": string | null,"synthetic_keys": number,"time_limit_sec": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids": (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec": number,"user_id": string
+                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids": (string)[],"question_results"?: NonNullable<Json>,"repeats"?: boolean,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec": number,"user_id": string
                   }
                   Update: {
-                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids"?: (string)[],"question_results"?: NonNullable<Json>,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec"?: number,"user_id"?: string
+                    "events"?: NonNullable<Json>,"exam_id"?: string | null,"flags"?: (string)[],"id"?: string,"interval_cv"?: number | null,"interval_samples"?: number,"leave_count"?: number,"paste_count"?: number,"play_session_id"?: string | null,"question_ids"?: (string)[],"question_results"?: NonNullable<Json>,"repeats"?: boolean,"started_at"?: string,"status"?: Database["public"]['Enums']["attempt_status"],"subject"?: Database["public"]['Enums']["subject_code"] | null,"submitted_at"?: string | null,"synthetic_keys"?: number,"time_limit_sec"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -122,6 +122,26 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"evaluation_exam_questions": {
+                  Row: {
+                    "created_at": string,"exam_id": string,"questions": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"exam_id": string,"questions": NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"exam_id"?: string,"questions"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evaluation_exam_questions_exam_id_fkey"
+      columns: ["exam_id"]
+isOneToOne: true
+      referencedRelation: "evaluation_exams"
       referencedColumns: ["id"]
     }
                   ]
@@ -483,6 +503,9 @@ isOneToOne: false
 "compute_eval_rank":
 { Args: { "p_accuracy": number,"p_effective_wpm": number }; Returns: Database["public"]['Enums']["eval_rank"]
                            },
+"exam_target_chars":
+{ Args: { "p_time_limit_sec": number }; Returns: number
+                           },
 "get_class_overview":
 { Args: { "p_class_id": string }; Returns: {
               "best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
@@ -600,6 +623,9 @@ isOneToOne: false
                            },
 "my_student_ids":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"pick_evaluation_questions":
+{ Args: { "p_subject": Database["public"]['Enums']["subject_code"],"p_target_chars": number }; Returns: Json
                            },
 "record_practice_range":
 { Args: { "p_name"?: string,"p_unit_ids": (string)[] }; Returns: string

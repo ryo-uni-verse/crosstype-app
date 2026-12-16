@@ -20,6 +20,8 @@ export const evaluationReportSchema = z.object({
     started_at: z.string(),
     submitted_at: z.string().nullable(),
     question_count: num,
+    /** 実施回の固定の出題をくり返して出した受験（8-C。8-C より前の DB では無い） */
+    repeats: z.boolean().optional(),
     leave_count: num,
     events: z.array(evaluationEventSchema),
     paste_count: num.default(0),
@@ -54,6 +56,8 @@ export const evaluationReportSchema = z.object({
   questions: z.array(
     z.object({
       question_id: z.string(),
+      /** 何周目か（くり返しのない受験・8-C より前の記録では 1） */
+      round: num.optional(),
       display_text: z.string(),
       reading_kana: z.string().nullable(),
       input_type: z.enum(["romaji", "english", "code"]),

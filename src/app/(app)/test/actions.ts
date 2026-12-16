@@ -12,7 +12,7 @@ const startSchema = z.object({
 });
 
 export type StartEvaluationState =
-  | { ok: true; attemptId: string; timeLimitSec: number; questions: GameQuestion[] }
+  | { ok: true; attemptId: string; timeLimitSec: number; questions: GameQuestion[]; repeat: boolean }
   | { ok: false; message: string };
 
 /**
@@ -43,6 +43,7 @@ export async function startEvaluation(input: unknown): Promise<StartEvaluationSt
 
 /**
  * 実施回（評定用）で受験を始める。期間・回数はサーバー（start_exam_attempt）が確かめる。
+ * 出題は実施回を作ったときに固定したもの（全員同じ問題・同じ順番。Phase 8-C）。
  */
 export async function startExam(examId: unknown): Promise<StartEvaluationState> {
   await requireSession();
@@ -71,6 +72,7 @@ function toStartState(data: unknown): StartEvaluationState {
     ok: true,
     attemptId: result.data.attempt_id,
     timeLimitSec: result.data.time_limit_sec,
+    repeat: result.data.repeat ?? false,
     questions: result.data.questions.map((q) => ({
       id: q.id,
       displayText: q.display_text,
