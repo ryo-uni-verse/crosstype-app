@@ -32,6 +32,7 @@
      Step 2-A（クラスのタブ・アーカイブ）は migration（`20261224000000_step2a_class_archive.sql`）とコードのどちらが先でも画面は開ける。アーカイブの操作は migration の後から。
      Step 2-B（出席番号＋ニックネームの名簿）も migration（`20261225000000_step2b_attendance_roster.sql`）とコードのどちらが先でも画面は開ける。出席番号の表示・並び順・担任による変更は migration の後から（前は番号なし・ログインID順、参加は参加コードだけで受け付ける）。
      Step 2-C（生徒の移動・参加コードの停止と再発行）も migration（`20261226000000_step2c_roster_maintenance.sql`）とコードのどちらが先でも画面は開ける。移動と参加コードの操作は migration の後から。
+     Step 2-D（期間を指定した集計）も migration（`20261227000000_step2d_period_summary.sql`）とコードのどちらが先でも画面は開ける。集計ページは migration の後から使える。
      8-C（評価テストの出題の固定）は migration（`20261223000000_phase8c_fixed_exam.sql`）とコードのどちらが先でも動く。出題が固定されるのは migration の後に作った実施回と、migration の時点で受験期間が終わっていない実施回。
 4. **Authentication → Sign In / Providers**: **Allow new users to sign up を OFF**。
    - **Project Settings → JWT Keys** が「JWT Signing Keys」（ES256 など）になっていることを確かめる。旧方式（Legacy JWT Secret）のままだと、ページを開くたびにサーバーが認証サーバーへ何度も問い合わせて遅くなる（Phase 8-A）。

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
+import { buttonClass } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
@@ -342,6 +343,16 @@ async function ClassDetail({
         <Suspense fallback={<Skeleton className="mt-2 h-16" />}>
           <ClassRetention classId={cls.id} />
         </Suspense>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-3">
+        <div>
+          <p className="text-sm font-semibold text-slate-700">期間の集計</p>
+          <p className="text-xs text-slate-500">開始日〜終了日を指定して、打鍵数・学習日数・新しく卒業した問題数・評価テストの最高記録を生徒ごとにまとめます（CSV も）。</p>
+        </div>
+        <Link href={`/classes/${cls.id}/summary`} className={buttonClass("secondary", "sm")} data-testid="open-period-summary">
+          期間を指定して集計
+        </Link>
       </div>
 
       <div className="mt-4 rounded-lg border border-slate-200">
