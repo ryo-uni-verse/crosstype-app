@@ -58,6 +58,22 @@ export function JoinClassForm() {
             hint="先生から伝えられた英数字8桁のコードを入力してください。"
           />
         </div>
+        <div className="sm:w-40">
+          <Field
+            label="出席番号"
+            name="attendanceNo"
+            placeholder="例: 7"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={3}
+            className="tabular-nums"
+            required
+            defaultValue={state.status === "success" ? "" : state.values?.attendanceNo}
+            key={state.status === "success" ? "done-no" : "form-no"}
+            error={state.fieldErrors?.attendanceNo}
+            hint="参加後は先生だけが変更できます。"
+          />
+        </div>
         <SubmitButton className="sm:mt-7" pendingLabel="参加中…">
           参加する
         </SubmitButton>

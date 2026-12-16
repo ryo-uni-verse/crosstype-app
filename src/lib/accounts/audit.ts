@@ -13,6 +13,8 @@ export type AuditAction =
   | "set_role"
   | "invite_teacher"
   | "reset_display_name"
+  | "set_display_name"
+  | "set_attendance_no"
   | "review_record"
   | "create_exam"
   | "delete_exam";

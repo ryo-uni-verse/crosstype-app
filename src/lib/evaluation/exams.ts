@@ -68,6 +68,8 @@ export const examSubjectLabel = (s: SubjectCode | null) => (s ? getSubject(s).na
 
 export type ExamResultRow = {
   user_id: string;
+  /** 出席番号（未設定・Step 2-B の DB 更新前は null / undefined） */
+  attendance_no?: number | null;
   attempt_id: string | null;
   login_id: string | null;
   display_name: string;
@@ -97,11 +99,12 @@ export function examResultsCsv(
     row("クラス", exam.className),
     row("評定に使う記録", exam.scorePolicy === "best" ? "最高" : "最後"),
     "",
-    row("ログインID", "ニックネーム", "受験回数", "提出数", "ランク", "実効WPM", "WPM", "正確率(%)", "提出日時", "画面離脱", "確認の印", "ほかの受験に印・中断"),
+    row("出席番号", "ニックネーム", "ログインID", "受験回数", "提出数", "ランク", "実効WPM", "WPM", "正確率(%)", "提出日時", "画面離脱", "確認の印", "ほかの受験に印・中断"),
     ...rows.map((r) =>
       row(
-        r.login_id ?? "",
+        r.attendance_no ?? "",
         r.display_name,
+        r.login_id ?? "",
         r.attempts_used,
         r.submitted_count,
         r.eval_rank ?? "未受験",

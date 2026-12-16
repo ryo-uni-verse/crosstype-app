@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { isStaff } from "@/lib/auth/roles";
-import { classNameSchema, joinCodeSchema, type FormState } from "@/lib/auth/validation";
+import { attendanceNoSchema, classNameSchema, joinCodeSchema, type FormState } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
 /** 教員: クラスを作成する（1人の教員が複数作成可。作成権限は RLS でも教員に限定） */
@@ -30,21 +30,40 @@ export async function createClass(_prev: FormState, formData: FormData): Promise
 export async function joinClass(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
   const raw = String(formData.get("code") ?? "");
+  const rawNo = String(formData.get("attendanceNo") ?? "");
+  const values = { code: raw, attendanceNo: rawNo };
   const parsed = joinCodeSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { status: "error", fieldErrors: { code: parsed.error.issues[0].message }, values: { code: raw } };
+  const no = attendanceNoSchema.safeParse(rawNo);
+  if (!parsed.success || !no.success) {
+    return {
+      status: "error",
+      fieldErrors: {
+        ...(parsed.success ? {} : { code: parsed.error.issues[0].message }),
+        ...(no.success ? {} : { attendanceNo: no.error.issues[0].message }),
+      },
+      values,
+    };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("join_class", { p_join_code: parsed.data });
+  let { error } = await supabase.rpc("join_class", { p_join_code: parsed.data, p_attendance_no: no.data });
+  // 本番の DB がまだ Step 2-B の前（出席番号の引数がない）なら、コードだけで参加する
+  if (error?.code === "PGRST202") ({ error } = await supabase.rpc("join_class", { p_join_code: parsed.data }));
   if (error) {
+    if (error.hint === "attendance_taken") {
+      return {
+        status: "error",
+        fieldErrors: { attendanceNo: "この出席番号はクラスのほかの人が使っています。番号を確認し、まちがいなければ先生に伝えてください。" },
+        values,
+      };
+    }
     const message =
       error.code === "P0002"
         ? "参加コードに一致するクラスが見つかりません。コードを確認してください。"
         : error.hint === "archived"
           ? "このクラスは参加の受付を終了しています。先生に確認してください。"
           : "クラスへの参加に失敗しました。";
-    return { status: "error", fieldErrors: { code: message }, values: { code: raw } };
+    return { status: "error", fieldErrors: { code: message }, values };
   }
 
   refresh();

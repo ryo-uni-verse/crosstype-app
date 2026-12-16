@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  attendanceNoSchema,
   joinCodeSchema,
   loginSchema,
   newPasswordSchema,
@@ -64,5 +65,21 @@ describe("toFieldErrors", () => {
       expect(errors.password).toBe("パスワードは8文字以上にしてください");
       expect(Object.keys(errors)).toEqual(["password"]);
     }
+  });
+});
+
+describe("attendanceNoSchema（出席番号）", () => {
+  it.each([
+    ["7", 7],
+    [" 12 ", 12],
+    ["０７", 7],
+    ["999", 999],
+  ])("%s → %d", (raw, expected) => {
+    const r = attendanceNoSchema.safeParse(raw);
+    expect(r.success && r.data).toBe(expected);
+  });
+
+  it.each(["", "0", "1000", "7a", "-1", "1.5", "七"])("「%s」は受け付けない", (raw) => {
+    expect(attendanceNoSchema.safeParse(raw).success).toBe(false);
   });
 });

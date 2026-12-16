@@ -206,13 +206,14 @@ describe("CSV", () => {
   it("クラス概況", () => {
     const csv = classOverviewCsv([
       {
-        display_name: "=生徒", level: 3, xp: 500, streak_days: 2, joined_at: "2026-12-01T00:00:00Z", last_played_at: null,
+        attendance_no: 7, display_name: "=生徒", login_id: "26-1a-07", level: 3, xp: 500, streak_days: 2, joined_at: "2026-12-01T00:00:00Z", last_played_at: null,
         plays_7d: 4, keys_7d: 800, best_effective_wpm: 41.23, recent_accuracy: 95, eval_status: "submitted", eval_rank: "B",
         eval_effective_wpm: 33.3, eval_started_at: "2026-12-02T00:00:00Z", eval_leave_count: 1,
       },
     ]);
-    const row = csv.trim().split("\r\n")[1];
-    expect(row.startsWith("'=生徒,3,500,2,")).toBe(true);
+    const [head, row] = csv.trim().split("\r\n");
+    expect(head.replace(/^\uFEFF/, "").startsWith("出席番号,ニックネーム,ログインID,レベル,")).toBe(true);
+    expect(row.startsWith("7,'=生徒,26-1a-07,3,500,2,")).toBe(true);
     expect(row).toContain(",41.2,95.0,提出済み,B,33.3,");
   });
 });

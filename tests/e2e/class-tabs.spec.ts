@@ -77,6 +77,7 @@ test("クラスの切り替えタブ・遅延読み込み・アーカイブ", as
   await login(sp, outsider.email, outsider.password);
   await sp.goto("/classes");
   await sp.getByLabel("参加コード").fill(codes[1]);
+  await sp.getByLabel("出席番号").fill("5");
   await sp.getByRole("button", { name: "参加する" }).click();
   await expect(sp.getByText("このクラスは参加の受付を終了しています。")).toBeVisible();
 
@@ -92,6 +93,7 @@ test("クラスの切り替えタブ・遅延読み込み・アーカイブ", as
   await expect(page.getByTestId("toggle-archived")).toHaveCount(0);
 
   await sp.getByLabel("参加コード").fill(codes[1]);
+  await sp.getByLabel("出席番号").fill("5");
   await sp.getByRole("button", { name: "参加する" }).click();
   await expect(sp.getByText("クラスに参加しました。")).toBeVisible();
   await sctx.close();

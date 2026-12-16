@@ -11,7 +11,8 @@ import {
   parseNumberList,
 } from "@/lib/accounts/login-id";
 import { requireStaff, type CurrentUser } from "@/lib/auth/dal";
-import type { FormState } from "@/lib/auth/validation";
+import { attendanceNoSchema, type FormState } from "@/lib/auth/validation";
+import { nicknameSchema } from "@/lib/accounts/nickname";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -142,6 +143,48 @@ export async function resetNickname(userId: string): Promise<{ ok: boolean; mess
   await writeAudit(user, "reset_display_name", 1, { user_id: userId });
   refresh();
   return { ok: true, message: `ニックネームを「${data}」に戻しました。` };
+}
+
+type EditResult = { ok: boolean; message: string };
+
+/** 担任: 生徒の出席番号を変更する（空欄で未設定に戻す）。生徒本人は参加時の 1 回しか入れられない */
+export async function setAttendanceNo(classId: string, userId: string, raw: string): Promise<EditResult> {
+  const user = await requireStaff();
+  if (!UUID_RE.test(userId) || !(await ownClass(user, classId))) return { ok: false, message: "この利用者は操作できません。" };
+  let value: number | null = null;
+  if (raw.normalize("NFKC").trim() !== "") {
+    const parsed = attendanceNoSchema.safeParse(raw);
+    if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+    value = parsed.data;
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_attendance_no", { p_class_id: classId, p_user_id: userId, p_attendance_no: value as number });
+  if (error) {
+    if (error.hint === "attendance_taken") return { ok: false, message: `出席番号 ${value} はクラスのほかの生徒が使っています。先にその生徒の番号を変えてください。` };
+    if (error.code === "PGRST202") return { ok: false, message: "データベースの更新（Step 2-B）がまだのため変更できません。" };
+    return { ok: false, message: "出席番号を変更できませんでした。" };
+  }
+  await writeAudit(user, "set_attendance_no", 1, { class_id: classId, user_id: userId, attendance_no: value });
+  refresh();
+  return { ok: true, message: value == null ? "出席番号を未設定にしました。" : `出席番号を ${value} にしました。` };
+}
+
+/** 担任（管理者）: 生徒のニックネームを変更する。本人が決めるときと同じ決まりで確かめる */
+export async function setStudentNickname(userId: string, raw: string): Promise<EditResult> {
+  const user = await requireStaff();
+  if (!(await canManage(userId))) return { ok: false, message: "この利用者は操作できません。" };
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("login_id").eq("id", userId).maybeSingle();
+  const parsed = nicknameSchema(profile?.login_id ?? null).safeParse(raw);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const { data, error } = await supabase.rpc("set_student_display_name", { p_user: userId, p_name: parsed.data });
+  if (error) {
+    if (error.code === "PGRST202") return { ok: false, message: "データベースの更新（Step 2-B）がまだのため変更できません。" };
+    return { ok: false, message: "ニックネームを変更できませんでした。" };
+  }
+  await writeAudit(user, "set_display_name", 1, { user_id: userId });
+  refresh();
+  return { ok: true, message: `ニックネームを「${data}」にしました。` };
 }
 
 /** 生徒のアカウントを削除する（学習記録もすべて消える） */
