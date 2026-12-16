@@ -439,14 +439,14 @@ isOneToOne: false
                   ]
                 },"user_question_stats": {
                   Row: {
-                    "attempts": number,"clean_streak": number,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"srs_due_on": string | null,"srs_reviewed_on": string | null,"srs_stage": number,"user_id": string,"wrong_attempts": number
+                    "attempts": number,"clean_streak": number,"graduated_at": string | null,"last_played_at": string,"miss_count": number,"question_id": string,"quiz_attempts": number,"quiz_first_try": number,"srs_due_on": string | null,"srs_reviewed_on": string | null,"srs_stage": number,"user_id": string,"wrong_attempts": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"clean_streak"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id": string,"wrong_attempts"?: number
+                    "attempts"?: number,"clean_streak"?: number,"graduated_at"?: string | null,"last_played_at"?: string,"miss_count"?: number,"question_id": string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id": string,"wrong_attempts"?: number
                   }
                   Update: {
-                    "attempts"?: number,"clean_streak"?: number,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id"?: string,"wrong_attempts"?: number
+                    "attempts"?: number,"clean_streak"?: number,"graduated_at"?: string | null,"last_played_at"?: string,"miss_count"?: number,"question_id"?: string,"quiz_attempts"?: number,"quiz_first_try"?: number,"srs_due_on"?: string | null,"srs_reviewed_on"?: string | null,"srs_stage"?: number,"user_id"?: string,"wrong_attempts"?: number
                   }
                   Relationships: [
                     {
@@ -515,6 +515,11 @@ isOneToOne: false
 "get_class_overview":
 { Args: { "p_class_id": string }; Returns: {
               "attendance_no": number,"best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
+            }[]
+                           },
+"get_class_period_summary":
+{ Args: { "p_class_id": string,"p_from": string,"p_to": string }; Returns: {
+              "attendance_no": number,"display_name": string,"exam_accuracy": number,"exam_effective_wpm": number,"exam_submitted_at": string,"exam_title": string,"exam_wpm": number,"graduated_count": number,"login_id": string,"study_days": number,"total_keys": number,"user_id": string
             }[]
                            },
 "get_class_retention":
