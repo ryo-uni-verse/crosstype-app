@@ -8,7 +8,7 @@ import {
   monthLabels,
 } from "@/lib/analytics/study-calendar";
 
-describe("学習ヒートマップ（努力の草）", () => {
+describe("学習ヒートマップ（日々の積み重ね）", () => {
   it("濃さは打鍵数の固定 5 段階", () => {
     expect([0, 1, 199, 200, 499, 500, 999, 1000, 50_000].map(keyLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });

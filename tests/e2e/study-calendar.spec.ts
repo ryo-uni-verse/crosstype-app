@@ -10,7 +10,7 @@ const jstNoon = (days: number) => {
   return { iso: `${d.toISOString().slice(0, 10)}T03:00:00Z`, label: `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEKDAYS[d.getUTCDay()]}）` };
 };
 
-test("ホームの努力の草: 16 週間の日ごとの打鍵数を 5 段階の濃さで出し、押すと日付と打鍵数が出る", async ({ page }) => {
+test("ホームの日々の積み重ね: 16 週間の日ごとの打鍵数を 5 段階の濃さで出し、押すと日付と打鍵数が出る", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   const s = await createUser("student", "草 花子");
