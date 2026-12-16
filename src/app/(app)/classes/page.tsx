@@ -18,7 +18,7 @@ import { IssuePanel } from "@/components/classes/issue-panel";
 import { ExamPanel } from "@/components/classes/exam-panel";
 import { isStaff } from "@/lib/auth/roles";
 import { isAdminConfigured } from "@/lib/supabase/admin";
-import { deleteClass, removeMember, setClassArchived } from "./actions";
+import { deleteClass, reissueJoinCode, removeMember, setClassArchived, setJoinCodeEnabled } from "./actions";
 import { ConfirmButton, ConfirmSecondaryButton, CreateClassForm, JoinClassForm } from "./forms";
 
 export const metadata: Metadata = { title: "クラス" };
@@ -26,7 +26,18 @@ export const metadata: Metadata = { title: "クラス" };
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeZone: "Asia/Tokyo" }).format(new Date(iso));
 
-type Search = { deleted?: string; n?: string; kept?: string; class?: string; archived?: string; created?: string; done?: string };
+type Search = {
+  deleted?: string;
+  n?: string;
+  kept?: string;
+  class?: string;
+  archived?: string;
+  created?: string;
+  done?: string;
+  /** 生徒を移動した先のクラスと出席番号（done=moved） */
+  to?: string;
+  no?: string;
+};
 
 export default function ClassesPage({ searchParams }: PageProps<"/classes">) {
   return (
@@ -181,15 +192,8 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
           key={selected.id}
           cls={selected}
           canAccount={canAccount}
-          notice={
-            search.created === "1"
-              ? `「${selected.name}」を作成しました。続けて生徒のアカウントを発行してください。`
-              : search.done === "archived"
-                ? `「${selected.name}」をアーカイブしました。参加コードでの参加は受け付けません。`
-                : search.done === "restored"
-                  ? `「${selected.name}」をアーカイブから戻しました。`
-                  : null
-          }
+          moveTargets={all.filter((c) => !c.archived_at && c.id !== selected.id).map((c) => ({ id: c.id, name: c.name }))}
+          notice={classNotice(selected, search, all)}
         />
       )}
     </div>
@@ -197,24 +201,64 @@ async function TeacherView({ user, search }: { user: CurrentUser; search: Search
 }
 
 /** 選んだクラス 1 つ分。読み込みはこのクラスの分だけ（各枠は別々に読み込む） */
+/** クラス画面の上部に出す、直前の操作の結果 */
+function classNotice(cls: ClassTab, search: Search, all: ClassTab[]): { tone: "success" | "error"; text: string } | null {
+  const ok = (text: string) => ({ tone: "success" as const, text });
+  if (search.created === "1") return ok(`「${cls.name}」を作成しました。続けて生徒のアカウントを発行してください。`);
+  switch (search.done) {
+    case "archived":
+      return ok(`「${cls.name}」をアーカイブしました。参加コードでの参加は受け付けません。`);
+    case "restored":
+      return ok(`「${cls.name}」をアーカイブから戻しました。`);
+    case "code_disabled":
+      return ok("参加コードの受付を停止しました。このコードでは参加できません。");
+    case "code_enabled":
+      return ok("参加コードの受付を再開しました。");
+    case "code_reissued":
+      return ok("新しい参加コードに切り替えました。古いコードでは参加できません。");
+    case "code_error":
+      return { tone: "error", text: "参加コードを変更できませんでした（データベースの更新がまだの可能性があります）。" };
+    case "moved": {
+      const to = all.find((c) => c.id === search.to);
+      const no = search.no && /^\d{1,3}$/.test(search.no) ? `（出席番号 ${search.no}）` : "";
+      return ok(`生徒を「${to?.name ?? "別のクラス"}」へ移動しました${no}。このクラスの名簿・実施回の成績一覧から外れました（学習記録は残ります）。`);
+    }
+    default:
+      return null;
+  }
+}
+
 async function ClassDetail({
   cls,
   canAccount,
+  moveTargets,
   notice,
 }: {
   cls: ClassTab;
   canAccount: boolean;
-  notice: string | null;
+  moveTargets: { id: string; name: string }[];
+  notice: { tone: "success" | "error"; text: string } | null;
 }) {
   const supabase = await createClient();
-  const { data: detail } = await supabase.from("classes").select("join_code, login_prefix").eq("id", cls.id).maybeSingle();
+  let { data: detail, error } = await supabase
+    .from("classes")
+    .select("join_code, login_prefix, join_code_disabled_at")
+    .eq("id", cls.id)
+    .maybeSingle();
+  if (error) {
+    // migration（join_code_disabled_at）の前の DB でも開けるようにする（受付中として扱う）
+    const retry = await supabase.from("classes").select("join_code, login_prefix").eq("id", cls.id).maybeSingle();
+    detail = retry.data ? { ...retry.data, join_code_disabled_at: null } : null;
+    error = retry.error;
+  }
   const archived = cls.archived_at !== null;
+  const codeDisabled = !archived && !!detail?.join_code_disabled_at;
 
   return (
     <Card>
       {notice && (
-        <Alert tone="success" className="mb-4">
-          {notice}
+        <Alert tone={notice.tone} className="mb-4">
+          {notice.text}
         </Alert>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -231,10 +275,44 @@ async function ClassDetail({
             <p className="text-sm font-semibold text-slate-500" data-testid="join-code-disabled">
               受付停止中（アーカイブ）
             </p>
+          ) : codeDisabled ? (
+            <>
+              <p className="text-sm font-semibold text-danger" data-testid="join-code-disabled">
+                受付停止中
+              </p>
+              <p className="font-mono text-sm tracking-widest text-slate-400 line-through" aria-label="停止中の参加コード">
+                {detail?.join_code}
+              </p>
+            </>
           ) : (
             <p className="font-mono text-2xl font-bold tracking-widest text-brand" data-testid="join-code">
               {detail?.join_code}
             </p>
+          )}
+          {!archived && detail && (
+            <div className="mt-1.5 flex flex-wrap justify-end gap-1.5" data-testid="join-code-actions">
+              {codeDisabled ? (
+                <ConfirmSecondaryButton
+                  action={setJoinCodeEnabled.bind(null, cls.id, true)}
+                  confirmMessage={`「${cls.name}」の参加コード ${detail.join_code} の受付を再開しますか？`}
+                >
+                  受付を再開
+                </ConfirmSecondaryButton>
+              ) : (
+                <ConfirmSecondaryButton
+                  action={setJoinCodeEnabled.bind(null, cls.id, false)}
+                  confirmMessage={`「${cls.name}」の参加コード ${detail.join_code} の受付を停止しますか？\n停止中はこのコードで参加できません（参加済みの生徒はそのままです）。`}
+                >
+                  受付を停止
+                </ConfirmSecondaryButton>
+              )}
+              <ConfirmSecondaryButton
+                action={reissueJoinCode.bind(null, cls.id)}
+                confirmMessage={`「${cls.name}」の参加コードを新しいものに切り替えますか？\n今のコード ${detail.join_code} は使えなくなります（参加済みの生徒はそのままです）。`}
+              >
+                コードを再発行
+              </ConfirmSecondaryButton>
+            </div>
           )}
         </div>
       </div>
@@ -272,7 +350,7 @@ async function ClassDetail({
           <span className="ml-2 text-xs font-normal text-slate-500">名前を押すとその生徒のダッシュボードを開きます</span>
         </p>
         <Suspense fallback={<Skeleton className="m-3 h-20" />}>
-          <ClassOverview classId={cls.id} canAccount={canAccount} />
+          <ClassOverview classId={cls.id} canAccount={canAccount} moveTargets={moveTargets} />
         </Suspense>
       </div>
 
@@ -343,10 +421,18 @@ async function ClassRetention({ classId }: { classId: string }) {
   );
 }
 
-async function ClassOverview({ classId, canAccount }: { classId: string; canAccount: boolean }) {
+async function ClassOverview({
+  classId,
+  canAccount,
+  moveTargets,
+}: {
+  classId: string;
+  canAccount: boolean;
+  moveTargets: { id: string; name: string }[];
+}) {
   const rows = await getClassOverview(classId);
   if (!rows) return <p className="px-4 py-3 text-sm text-danger">概況の読み込みに失敗しました。</p>;
-  return <ClassOverviewTable classId={classId} rows={rows} canAccount={canAccount} />;
+  return <ClassOverviewTable classId={classId} rows={rows} canAccount={canAccount} moveTargets={moveTargets} />;
 }
 
 async function StudentView({ user }: { user: CurrentUser }) {

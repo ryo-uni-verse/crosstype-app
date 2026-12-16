@@ -12,7 +12,18 @@ const n1 = (v: number | null) => (v == null ? "—" : Number(v).toFixed(1));
 const STATUS_LABEL: Record<ClassOverviewRow["eval_status"] & string, string> = { in_progress: "受験中", submitted: "提出済み", abandoned: "中断" };
 
 /** 教員向け: クラスの生徒ごとの概況表 */
-export function ClassOverviewTable({ classId, rows, canAccount }: { classId: string; rows: ClassOverviewRow[]; canAccount: boolean }) {
+export function ClassOverviewTable({
+  classId,
+  rows,
+  canAccount,
+  moveTargets = [],
+}: {
+  classId: string;
+  rows: ClassOverviewRow[];
+  canAccount: boolean;
+  /** 「別のクラスへ移動」の移動先（自分の担任で、アーカイブしていないほかのクラス） */
+  moveTargets?: { id: string; name: string }[];
+}) {
   if (rows.length === 0) return <p className="px-4 py-3 text-sm text-slate-500">まだ参加者はいません。</p>;
   return (
     <div>
@@ -71,6 +82,7 @@ export function ClassOverviewTable({ classId, rows, canAccount }: { classId: str
                     userId={r.user_id}
                     name={r.display_name}
                     attendanceNo={r.attendance_no ?? null}
+                    moveTargets={moveTargets}
                     canAccount={canAccount}
                   />
                 </td>

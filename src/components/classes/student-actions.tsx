@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   deleteStudentAccount,
+  moveMember,
   resetNickname,
   resetStudentPassword,
   setAttendanceNo,
@@ -21,6 +22,7 @@ export function StudentActions({
   userId,
   name,
   attendanceNo,
+  moveTargets = [],
   canAccount,
 }: {
   classId: string;
@@ -28,6 +30,8 @@ export function StudentActions({
   name: string;
   /** 出席番号（未設定は null）。undefined なら出席番号の変更を出さない */
   attendanceNo?: number | null;
+  /** 移動先にできるクラス（自分の担任で、アーカイブしていないほかのクラス） */
+  moveTargets?: { id: string; name: string }[];
   /** アカウントの操作（秘密鍵が設定されているとき） */
   canAccount: boolean;
 }) {
@@ -35,6 +39,7 @@ export function StudentActions({
   const [notice, setNotice] = useState<Notice>(null);
   const [temp, setTemp] = useState<{ loginId: string | null; password: string } | null>(null);
   const [edit, setEdit] = useState<EditKind | null>(null);
+  const [moving, setMoving] = useState(false);
 
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -53,11 +58,27 @@ export function StudentActions({
         </summary>
         <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
           {attendanceNo !== undefined && (
-            <MenuButton disabled={pending} onClick={() => run(null, async () => setEdit("attendance"))}>
+            <MenuButton
+              disabled={pending}
+              onClick={() =>
+                run(null, async () => {
+                  setMoving(false);
+                  setEdit("attendance");
+                })
+              }
+            >
               出席番号を変更
             </MenuButton>
           )}
-          <MenuButton disabled={pending} onClick={() => run(null, async () => setEdit("nickname"))}>
+          <MenuButton
+            disabled={pending}
+            onClick={() =>
+              run(null, async () => {
+                setMoving(false);
+                setEdit("nickname");
+              })
+            }
+          >
             ニックネームを変更
           </MenuButton>
           {canAccount && (
@@ -85,10 +106,23 @@ export function StudentActions({
           >
             ニックネームを初期化
           </MenuButton>
+          {moveTargets.length > 0 && (
+            <MenuButton
+              disabled={pending}
+              onClick={() =>
+                run(null, async () => {
+                  setEdit(null);
+                  setMoving(true);
+                })
+              }
+            >
+              別のクラスへ移動
+            </MenuButton>
+          )}
           <MenuButton
             disabled={pending}
             onClick={() =>
-              run(`${name} さんをクラスから外しますか？（アカウントと記録は残ります）`, async () => {
+              run(`${name} さんをクラスから外しますか？\nアカウントと学習記録は残ります（このクラスの名簿・実施回の成績一覧から外れます）。`, async () => {
                 await removeMember(classId, userId);
               })
             }
@@ -125,6 +159,22 @@ export function StudentActions({
               setNotice({ tone: r.ok ? "ok" : "error", text: r.message });
               if (r.ok) setEdit(null);
             })
+          }
+        />
+      )}
+      {moving && (
+        <MoveForm
+          name={name}
+          targets={moveTargets}
+          pending={pending}
+          onCancel={() => setMoving(false)}
+          onMove={(to, no) =>
+            new Promise((resolve) =>
+              start(async () => {
+                const r = await moveMember(classId, to, userId, no);
+                resolve(r);
+              }),
+            )
           }
         />
       )}
@@ -200,5 +250,106 @@ function EditForm({
         取消
       </button>
     </form>
+  );
+}
+
+/** 別のクラスへ移動（移動先で出席番号が使われていれば、新しい番号を入れてもらう）。表の外に出すためモーダルで開く */
+function MoveForm({
+  name,
+  targets,
+  pending,
+  onCancel,
+  onMove,
+}: {
+  name: string;
+  targets: { id: string; name: string }[];
+  pending: boolean;
+  onCancel: () => void;
+  onMove: (toClassId: string, attendanceNo: string) => Promise<{ message: string; takenNo?: number } | undefined>;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [to, setTo] = useState(targets[0]?.id ?? "");
+  const [no, setNo] = useState("");
+  const [needNo, setNeedNo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const d = dialog.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onCancel}
+      aria-labelledby="move-title"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-slate-200 p-0 text-left shadow-xl backdrop:bg-slate-900/40"
+    >
+      <form
+        className="space-y-3 p-5"
+        data-testid="move-student"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError(null);
+          const r = await onMove(to, needNo ? no : "");
+          if (r) {
+            setError(r.message);
+            if (r.takenNo !== undefined) setNeedNo(true);
+          }
+        }}
+      >
+        <h2 id="move-title" className="text-base font-bold text-slate-900">
+          {name} さんを別のクラスへ移動
+        </h2>
+        <label className="block text-sm">
+          <span className="mb-1 block font-semibold text-slate-700">移動先のクラス</span>
+          <select
+            aria-label={`${name} さんの移動先のクラス`}
+            value={to}
+            onChange={(e) => {
+              setTo(e.target.value);
+              setNeedNo(false);
+              setError(null);
+            }}
+            className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+          >
+            {targets.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {needNo && (
+          <label className="block text-sm">
+            <span className="mb-1 block font-semibold text-slate-700">移動先での出席番号</span>
+            <input
+              aria-label={`移動先での ${name} さんの出席番号`}
+              value={no}
+              onChange={(e) => setNo(e.target.value)}
+              autoFocus
+              inputMode="numeric"
+              maxLength={3}
+              placeholder="例: 15"
+              className="w-28 rounded-md border border-slate-300 px-2 py-1.5 text-sm tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            />
+          </label>
+        )}
+        <p className="text-xs text-slate-500">
+          出席番号は移動先で空いていれば引き継ぎます。このクラスの名簿・実施回の成績一覧からは外れますが、学習記録は残ります。
+        </p>
+        {error && (
+          <p className="text-sm text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={() => dialog.current?.close()} className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100">
+            取消
+          </button>
+          <button type="submit" disabled={pending || !to} className="rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
+            移動
+          </button>
+        </div>
+      </form>
+    </dialog>
   );
 }

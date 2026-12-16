@@ -169,6 +169,51 @@ export async function setAttendanceNo(classId: string, userId: string, raw: stri
   return { ok: true, message: value == null ? "出席番号を未設定にしました。" : `出席番号を ${value} にしました。` };
 }
 
+export type MoveResult = { ok: false; message: string; /** 移動先で使われている出席番号（新しい番号を入れてもらう） */ takenNo?: number };
+
+/**
+ * 担任: 生徒を自分の別のクラス（アーカイブ済みを除く）へ移動する。
+ * 出席番号は、raw が空なら今の番号を引き継ぐ（移動先で使われていれば takenNo を返して入力してもらう）。
+ * 元のクラスの名簿・実施回の成績一覧からは外れる。学習記録・受験記録はそのまま残る。
+ */
+export async function moveMember(fromClassId: string, toClassId: string, userId: string, raw: string): Promise<MoveResult> {
+  const user = await requireStaff();
+  if (!UUID_RE.test(userId) || !UUID_RE.test(toClassId) || fromClassId === toClassId) return { ok: false, message: "移動先のクラスを選んでください。" };
+  const [from, to] = await Promise.all([ownClass(user, fromClassId), ownClass(user, toClassId)]);
+  if (!from || !to) return { ok: false, message: "移動先のクラスを選んでください。" };
+  let value: number | null = null;
+  if (raw.normalize("NFKC").trim() !== "") {
+    const parsed = attendanceNoSchema.safeParse(raw);
+    if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+    value = parsed.data;
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("move_class_member", {
+    p_from_class_id: fromClassId,
+    p_to_class_id: toClassId,
+    p_user_id: userId,
+    p_attendance_no: value as number,
+  });
+  if (error) {
+    if (error.hint === "attendance_taken") {
+      const taken = Number(error.details) || value || undefined;
+      return {
+        ok: false,
+        takenNo: taken,
+        message: `「${to.name}」では出席番号 ${taken ?? ""} がすでに使われています。移動先での新しい出席番号を入力してください。`,
+      };
+    }
+    if (error.hint === "already_member") return { ok: false, message: `この生徒はすでに「${to.name}」に参加しています。` };
+    if (error.hint === "archived") return { ok: false, message: "アーカイブしたクラスへは移動できません。" };
+    if (error.code === "PGRST202") return { ok: false, message: "データベースの更新（Step 2-C）がまだのため移動できません。" };
+    return { ok: false, message: "移動できませんでした。" };
+  }
+  await writeAudit(user, "move_member", 1, { from_class_id: fromClassId, to_class_id: toClassId, user_id: userId, attendance_no: data ?? null });
+  // 移動した生徒の行は元のクラスの名簿から消えるので、結果はクラスの上部に出す
+  const qs = new URLSearchParams({ class: fromClassId, done: "moved", to: toClassId, ...(data != null ? { no: String(data) } : {}) });
+  redirect(`/classes?${qs}`);
+}
+
 /** 担任（管理者）: 生徒のニックネームを変更する。本人が決めるときと同じ決まりで確かめる */
 export async function setStudentNickname(userId: string, raw: string): Promise<EditResult> {
   const user = await requireStaff();
