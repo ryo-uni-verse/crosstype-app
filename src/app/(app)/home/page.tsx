@@ -38,7 +38,7 @@ export default function HomePage() {
         <Status />
       </Suspense>
 
-      {/* 学習ヒートマップ（努力の草）。ほかの枠を待たせないよう、別の枠で読み込む */}
+      {/* 学習ヒートマップ（日々の積み重ね）。ほかの枠を待たせないよう、別の枠で読み込む */}
       <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
         <StudyCalendarCard />
       </Suspense>
@@ -252,7 +252,7 @@ async function StudyCalendarCard() {
   return (
     <Card aria-labelledby="calendar-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <CardTitle id="calendar-heading">努力の草（過去 16 週間）</CardTitle>
+        <CardTitle id="calendar-heading">日々の積み重ね（過去 16 週間）</CardTitle>
         <p className="text-sm text-slate-600" data-testid="study-calendar-summary">
           学習した日 <span className="font-mono font-bold text-slate-900 tabular-nums">{active}</span> 日・打鍵数{" "}
           <span className="font-mono font-bold text-slate-900 tabular-nums">{total.toLocaleString("ja-JP")}</span>
