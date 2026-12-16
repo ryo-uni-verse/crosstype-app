@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"id": string,"join_code": string,"login_prefix": string | null,"name": string,"teacher_id": string
+                    "archived_at": string | null,"created_at": string,"id": string,"join_code": string,"join_code_disabled_at": string | null,"login_prefix": string | null,"name": string,"teacher_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name": string,"teacher_id": string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"join_code_disabled_at"?: string | null,"login_prefix"?: string | null,"name": string,"teacher_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"login_prefix"?: string | null,"name"?: string,"teacher_id"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"join_code"?: string,"join_code_disabled_at"?: string | null,"login_prefix"?: string | null,"name"?: string,"teacher_id"?: string
                   }
                   Relationships: [
                     {
@@ -624,6 +624,9 @@ isOneToOne: false
 "log_evaluation_event":
 { Args: { "p_attempt_id": string,"p_away_ms"?: number,"p_kind": string }; Returns: number
                            },
+"move_class_member":
+{ Args: { "p_attendance_no"?: number,"p_from_class_id": string,"p_to_class_id": string,"p_user_id": string }; Returns: number
+                           },
 "my_class_ids":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
@@ -635,6 +638,9 @@ isOneToOne: false
                            },
 "record_practice_range":
 { Args: { "p_name"?: string,"p_unit_ids": (string)[] }; Returns: string
+                           },
+"reissue_join_code":
+{ Args: { "p_class_id": string }; Returns: string
                            },
 "reset_display_name":
 { Args: { "p_user": string }; Returns: string
@@ -650,6 +656,9 @@ isOneToOne: false
                            },
 "set_attendance_no":
 { Args: { "p_attendance_no": number,"p_class_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"set_join_code_enabled":
+{ Args: { "p_class_id": string,"p_enabled": boolean }; Returns: undefined
                            },
 "set_ranking_status":
 { Args: { "p_note"?: string,"p_session_id": string,"p_status": string }; Returns: string

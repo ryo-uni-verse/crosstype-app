@@ -15,6 +15,11 @@ export type AuditAction =
   | "reset_display_name"
   | "set_display_name"
   | "set_attendance_no"
+  | "remove_member"
+  | "move_member"
+  | "disable_join_code"
+  | "enable_join_code"
+  | "reissue_join_code"
   | "review_record"
   | "create_exam"
   | "delete_exam";
