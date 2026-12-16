@@ -35,14 +35,14 @@ export type Database = {
                   ]
                 },"class_members": {
                   Row: {
-                    "class_id": string,"joined_at": string,"user_id": string
+                    "attendance_no": number | null,"class_id": string,"joined_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id": string,"joined_at"?: string,"user_id": string
+                    "attendance_no"?: number | null,"class_id": string,"joined_at"?: string,"user_id": string
                   }
                   Update: {
-                    "class_id"?: string,"joined_at"?: string,"user_id"?: string
+                    "attendance_no"?: number | null,"class_id"?: string,"joined_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -483,6 +483,9 @@ isOneToOne: false
 "apply_srs":
 { Args: { "p_format": Database["public"]['Enums']["play_format"],"p_mode": Database["public"]['Enums']["play_mode"],"p_stats": Json,"p_user": string }; Returns: Json
                            },
+"attendance_no_from_login":
+{ Args: { "p_login_id": string,"p_prefix": string }; Returns: number
+                           },
 "can_edit_set":
 { Args: { "p_set": string }; Returns: boolean
                            },
@@ -506,9 +509,12 @@ isOneToOne: false
 "exam_target_chars":
 { Args: { "p_time_limit_sec": number }; Returns: number
                            },
+"fill_attendance_from_login":
+{ Args: { "p_class_id": string }; Returns: number
+                           },
 "get_class_overview":
 { Args: { "p_class_id": string }; Returns: {
-              "best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
+              "attendance_no": number,"best_effective_wpm": number,"display_name": string,"eval_attempt_id": string,"eval_effective_wpm": number,"eval_leave_count": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"eval_started_at": string,"eval_status": Database["public"]['Enums']["attempt_status"],"joined_at": string,"keys_7d": number,"last_played_at": string,"level": number,"login_id": string,"plays_7d": number,"recent_accuracy": number,"streak_days": number,"user_id": string,"xp": number
             }[]
                            },
 "get_class_retention":
@@ -526,7 +532,7 @@ isOneToOne: false
                            },
 "get_exam_results":
 { Args: { "p_exam_id": string }; Returns: {
-              "accuracy": number,"attempt_id": string,"attempts_used": number,"display_name": string,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"flags": (string)[],"leave_count": number,"login_id": string,"other_flags": boolean,"submitted_at": string,"submitted_count": number,"user_id": string,"wpm": number
+              "accuracy": number,"attempt_id": string,"attempts_used": number,"attendance_no": number,"display_name": string,"effective_wpm": number,"eval_rank": Database["public"]['Enums']["eval_rank"],"flags": (string)[],"leave_count": number,"login_id": string,"other_flags": boolean,"submitted_at": string,"submitted_count": number,"user_id": string,"wpm": number
             }[]
                            },
 "get_leaderboard":
@@ -597,7 +603,7 @@ isOneToOne: false
 { Args: { "student": string }; Returns: boolean
                            },
 "join_class":
-{ Args: { "p_join_code": string }; Returns: string
+{ Args: { "p_attendance_no"?: number,"p_join_code": string }; Returns: string
                            },
 "jst_today":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -642,8 +648,14 @@ isOneToOne: false
 "save_question_set":
 { Args: { "p_questions": Json,"p_set_id": string }; Returns: number
                            },
+"set_attendance_no":
+{ Args: { "p_attendance_no": number,"p_class_id": string,"p_user_id": string }; Returns: undefined
+                           },
 "set_ranking_status":
 { Args: { "p_note"?: string,"p_session_id": string,"p_status": string }; Returns: string
+                           },
+"set_student_display_name":
+{ Args: { "p_name": string,"p_user": string }; Returns: string
                            },
 "srs_interval_days":
 { Args: { "p_stage": number }; Returns: number

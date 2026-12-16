@@ -22,7 +22,7 @@ export function buildReportCsv(report: EvaluationReport): string {
 
   lines.push(row("CrossType 評価テスト結果"));
   lines.push(row("項目", "値"));
-  lines.push(row("氏名", student.display_name));
+  lines.push(row("ニックネーム", student.display_name));
   lines.push(row("クラス", student.classes.join(" / ")));
   if (attempt.exam) lines.push(row("実施回", attempt.exam.title));
   lines.push(row("受験日時", formatDateTimeJst(attempt.started_at)));

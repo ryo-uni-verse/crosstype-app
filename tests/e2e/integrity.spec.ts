@@ -144,13 +144,13 @@ test("評価テストの実施回: 作成 → 受験（1 回まで）→ 成績�
   await card.getByRole("link", { name: "成績一覧" }).click();
   await expect(tp.getByRole("heading", { name: "2学期 期末" })).toBeVisible();
   const r1 = tp.getByTestId("exam-result").filter({ hasText: "受験 たろう" });
-  await expect(r1.locator("td").nth(2)).toHaveText(/^[SABCD]$/);
+  await expect(r1.locator("td").nth(3)).toHaveText(/^[SABCD]$/);
   await expect(r1).toContainText("貼り付け");
   await expect(r1).toContainText("自動入力");
   await expect(tp.getByTestId("exam-result").filter({ hasText: "未受験 はなこ" })).toContainText("未受験");
 
   // レポート（担任には印が見える）
-  await r1.locator("td").nth(2).getByRole("link").click();
+  await r1.locator("td").nth(3).getByRole("link").click();
   await expect(tp.getByTestId("report-flags")).toContainText("貼り付け");
   await expect(tp.getByTestId("event-log")).toContainText("貼り付けを試みた");
   await tp.goBack();
@@ -160,8 +160,8 @@ test("評価テストの実施回: 作成 → 受験（1 回まで）→ 成績�
   const csv = (await (await import("node:fs/promises")).readFile((await dl.path())!)).toString("utf8");
   expect(csv.charCodeAt(0)).toBe(0xfeff);
   expect(csv).toContain("実施回,2学期 期末");
-  expect(csv).toMatch(/受験 たろう,1,1,[SABCD],/);
-  expect(csv).toContain("未受験 はなこ,0,0,未受験");
+  expect(csv).toMatch(/,受験 たろう,,1,1,[SABCD],/);
+  expect(csv).toContain(",未受験 はなこ,,0,0,未受験");
   await tctx.close();
 
   // DB: 実施回に紐づき、回数は 1

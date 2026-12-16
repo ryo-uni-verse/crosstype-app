@@ -109,7 +109,7 @@ export function ReportSheet({ report }: { report: EvaluationReport }) {
             <h1 className="text-xl font-black text-slate-900">タイピング評価レポートシート</h1>
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-sm">
-            <dt className="text-slate-500">氏名</dt>
+            <dt className="text-slate-500">ニックネーム</dt>
             <dd className="font-bold text-slate-900" data-testid="student-name">
               {student.display_name}
             </dd>

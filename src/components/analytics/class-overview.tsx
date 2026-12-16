@@ -17,11 +17,12 @@ export function ClassOverviewTable({ classId, rows, canAccount }: { classId: str
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[880px] text-sm" data-testid="class-overview">
+        <table className="w-full min-w-[880px] text-sm [&_th]:whitespace-nowrap" data-testid="class-overview">
           <thead className="bg-slate-50 text-xs text-slate-600">
             <tr>
-              <th className="px-3 py-2 text-left font-semibold">ログインID</th>
+              <th className="px-3 py-2 text-right font-semibold">番号</th>
               <th className="px-3 py-2 text-left font-semibold">ニックネーム</th>
+              <th className="px-3 py-2 text-left font-semibold">ログインID</th>
               <th className="px-3 py-2 text-right font-semibold">Lv</th>
               <th className="px-3 py-2 text-right font-semibold">最終プレイ</th>
               <th className="px-3 py-2 text-right font-semibold">7日間（回 / 打鍵）</th>
@@ -34,13 +35,16 @@ export function ClassOverviewTable({ classId, rows, canAccount }: { classId: str
           <tbody className="divide-y divide-slate-200">
             {rows.map((r) => (
               <tr key={r.user_id} data-testid="class-student">
-                <td className="px-3 py-2 font-mono text-xs text-slate-600">{r.login_id ?? "（メール登録）"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums" data-testid="attendance-no">
+                  {r.attendance_no ?? <span className="text-xs text-slate-500">未設定</span>}
+                </td>
                 <td className="px-3 py-2">
                   <Link href={`/dashboard?student=${r.user_id}`} className="font-medium text-brand hover:underline">
                     {r.display_name}
                   </Link>
                   {r.streak_days > 1 && <span className="ml-1.5 text-xs text-slate-500">{r.streak_days}日連続</span>}
                 </td>
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-slate-600">{r.login_id ?? "（メール登録）"}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.level}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{fmtDate(r.last_played_at)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">
@@ -62,7 +66,13 @@ export function ClassOverviewTable({ classId, rows, canAccount }: { classId: str
                   )}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  <StudentActions classId={classId} userId={r.user_id} name={r.display_name} canAccount={canAccount} />
+                  <StudentActions
+                    classId={classId}
+                    userId={r.user_id}
+                    name={r.display_name}
+                    attendanceNo={r.attendance_no ?? null}
+                    canAccount={canAccount}
+                  />
                 </td>
               </tr>
             ))}

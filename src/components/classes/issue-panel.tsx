@@ -80,7 +80,7 @@ export function IssuePanel({ classId, prefix, enabled }: { classId: string; pref
               name="numbers"
               placeholder="例: 1-40"
               defaultValue={issueState.values?.numbers}
-              hint={`ID は ${prefix}-01 のようになります（一度に 60 人まで）`}
+              hint={`ID は ${prefix}-01 のようになります（一度に 60 人まで）。出席番号は ID の番号で自動で入ります`}
               error={issueState.fieldErrors?.numbers}
             />
           </div>

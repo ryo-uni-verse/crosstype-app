@@ -190,6 +190,7 @@ test("教員: 年度末の一括削除（ほかのクラスにもいる生徒は
   await setUp(page, id(3), "さんばん");
   await page.goto("/classes");
   await page.getByLabel("参加コード").fill(otherClass.join_code);
+  await page.getByLabel("出席番号").fill("3");
   await page.getByRole("button", { name: "参加する" }).click();
   await expect(page.getByText("クラスに参加しました。")).toBeVisible();
 

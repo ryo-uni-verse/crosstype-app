@@ -69,8 +69,9 @@ async function Results({ classId, examId }: { classId: string; examId: string })
             <table className="w-full min-w-[900px] text-sm" data-testid="exam-results">
               <thead className="bg-slate-50 text-xs text-slate-600">
                 <tr>
-                  <th className="px-3 py-2 text-left">ログインID</th>
+                  <th className="px-3 py-2 text-right">番号</th>
                   <th className="px-3 py-2 text-left">ニックネーム</th>
+                  <th className="px-3 py-2 text-left">ログインID</th>
                   <th className="px-3 py-2 text-center">ランク</th>
                   <th className="px-3 py-2 text-right">実効WPM</th>
                   <th className="px-3 py-2 text-right">正確率</th>
@@ -82,8 +83,9 @@ async function Results({ classId, examId }: { classId: string; examId: string })
               <tbody className="divide-y divide-slate-100">
                 {rows.map((r) => (
                   <tr key={r.user_id} data-testid="exam-result">
-                    <td className="px-3 py-2 font-mono text-xs">{r.login_id ?? "—"}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{r.attendance_no ?? "—"}</td>
                     <td className="px-3 py-2">{r.display_name}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{r.login_id ?? "—"}</td>
                     <td className="px-3 py-2 text-center font-mono text-lg font-black text-brand">
                       {r.attempt_id ? (
                         <Link href={`/test/result/${r.attempt_id}`} className="hover:underline">

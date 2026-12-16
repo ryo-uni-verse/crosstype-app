@@ -213,7 +213,7 @@ describe("CSV", () => {
     const csv = buildReportCsv(REPORT);
     expect(csv.startsWith(CSV_BOM)).toBe(true);
     expect(csv).toContain("\r\n");
-    expect(csv).toContain(`氏名,"'=HYPERLINK(""x"")"`);
+    expect(csv).toContain(`ニックネーム,"'=HYPERLINK(""x"")"`);
     expect(csv).toContain("受験日時,2026/12/08 10:02");
     expect(csv).toContain("評価ランク,B");
     expect(csv).toContain("Aランクまでの実効WPM,4.5");

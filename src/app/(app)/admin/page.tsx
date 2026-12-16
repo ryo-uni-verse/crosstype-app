@@ -30,6 +30,8 @@ const ACTION_LABEL: Record<string, string> = {
   set_role: "ロールの変更",
   invite_teacher: "教員アカウントの作成",
   reset_display_name: "ニックネームの初期化",
+  set_display_name: "ニックネームの変更",
+  set_attendance_no: "出席番号の変更",
   review_record: "ランキング記録の確認",
   create_exam: "評価テスト実施回の作成",
   subject_editor_set: "教科担当の設定",

@@ -68,7 +68,7 @@ describe("実施回の状態", () => {
 describe("成績 CSV", () => {
   const rows: ExamResultRow[] = [
     {
-      user_id: "u1", attempt_id: "a1", login_id: "26-1a-01", display_name: "=SUM(A1)", attempts_used: 2, submitted_count: 1,
+      user_id: "u1", attendance_no: 1, attempt_id: "a1", login_id: "26-1a-01", display_name: "=SUM(A1)", attempts_used: 2, submitted_count: 1,
       eval_rank: "A", effective_wpm: 55.2, wpm: 60, accuracy: 96, submitted_at: "2026-12-15T00:10:00Z", leave_count: 0,
       flags: ["paste", "mechanical"], other_flags: true,
     },
@@ -81,8 +81,9 @@ describe("成績 CSV", () => {
   it("BOM・見出し・日本時間・印の名前", () => {
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain("評定に使う記録,最高");
-    expect(csv).toContain("26-1a-01,'=SUM(A1),2,1,A,55.2,60,96,2026/12/15 09:10,0,貼り付け / 打鍵間隔が一定,あり");
-    expect(csv).toContain("26-1a-02,未受験さん,0,0,未受験");
+    expect(csv).toContain("出席番号,ニックネーム,ログインID,受験回数");
+    expect(csv).toContain("1,'=SUM(A1),26-1a-01,2,1,A,55.2,60,96,2026/12/15 09:10,0,貼り付け / 打鍵間隔が一定,あり");
+    expect(csv).toContain("\r\n,未受験さん,26-1a-02,0,0,未受験");
   });
   it("知らない印はそのまま", () => {
     expect(flagLabel("unknown")).toBe("unknown");

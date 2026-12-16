@@ -58,6 +58,19 @@ export const joinCodeSchema = z
   .toUpperCase()
   .regex(/^[0-9A-F]{8}$/, "参加コードは英数字8桁です（例: 3F9A0C12）");
 
+/** 出席番号（クラスごと・1〜999）。全角数字も受け付ける */
+export const attendanceNoSchema = z
+  .string()
+  .transform((v) => v.normalize("NFKC").trim())
+  .pipe(
+    z
+      .string()
+      .min(1, "出席番号を入力してください")
+      .regex(/^[0-9]{1,3}$/, "出席番号は半角数字で入力してください（例: 7）")
+      .transform(Number)
+      .pipe(z.number().int().min(1, "出席番号は 1〜999 で入力してください").max(999, "出席番号は 1〜999 で入力してください")),
+  );
+
 /** フォームの状態（useActionState 用） */
 export type FormState = {
   status: "idle" | "error" | "success";
