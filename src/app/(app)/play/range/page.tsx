@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlayClient } from "@/components/game/play-client";
+import { SampleNotice } from "@/components/game/sample-notice";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +11,7 @@ import { describeRange, getRangeQuestions, RANGE_QUESTION_LIMIT } from "@/lib/da
 import { getMyStages } from "@/lib/data/srs-stages";
 import { parseUnitParam } from "@/lib/game/curriculum-progress";
 import { isDedicatedMode, isGameMode } from "@/lib/game/modes";
+import { parseShuffle, pickForSession } from "@/lib/game/sample";
 import { getSubject } from "@/lib/subjects";
 
 export const metadata: Metadata = { title: "範囲を練習" };
@@ -23,11 +25,13 @@ export default function RangePage({ searchParams }: PageProps<"/play/range">) {
 }
 
 async function RangeContent({ searchParams }: { searchParams: PageProps<"/play/range">["searchParams"] }) {
-  const { units, mode } = await searchParams;
+  const { units, mode, s: rawShuffle } = await searchParams;
+  const shuffle = parseShuffle(rawShuffle);
   const range = await describeRange(parseUnitParam(units));
   if (!range) notFound();
-  const questions = await getRangeQuestions(range);
-  const stages = await getMyStages(questions.map((q) => q.id));
+  const pool = await getRangeQuestions(range);
+  // 範囲の問題はサーバーで読み（単元ごとのキャッシュ）、ブラウザへは 1 回の練習の分だけを送る（Step 3-0）
+  const { questions, stages } = pickForSession(pool, await getMyStages(pool.map((q) => q.id)), shuffle);
   const subject = range.subject ? getSubject(range.subject) : null;
   const back = range.course ? `/play/course/${range.course.id}` : "/play";
 
@@ -65,15 +69,25 @@ async function RangeContent({ searchParams }: { searchParams: PageProps<"/play/r
   return (
     <div className="space-y-4">
       <PlayClient
+        key={shuffle}
         header={
           <>
             {header}
-            {questions.length >= RANGE_QUESTION_LIMIT && (
-              <Alert tone="info">範囲が広いため、最初の {RANGE_QUESTION_LIMIT} 問から出題します。</Alert>
+            {pool.length > questions.length && (
+              <SampleNotice
+                total={pool.length >= RANGE_QUESTION_LIMIT ? `${RANGE_QUESTION_LIMIT} 問以上` : `${pool.length} 問`}
+                count={questions.length}
+                reshuffleHref={`/play/range?${new URLSearchParams({
+                  units: range.unitIds.join(","),
+                  ...(typeof mode === "string" ? { mode } : {}),
+                  s: String(shuffle + 1),
+                })}`}
+              />
             )}
           </>
         }
         questions={questions}
+        poolTotal={pool.length}
         stages={stages}
         subject={range.subject}
         questionSetId={null}

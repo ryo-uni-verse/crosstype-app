@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,17 @@ const isTyping = (t: EventTarget | null) =>
  * 確認の画面。キーボードだけで進められる:
  *   J / ↓ 次 ・ K / ↑ 前 ・ P 公開 ・ R 差し戻し（理由を書いて Enter）・ S 停止 ・ X 選ぶ
  */
-export function ReviewClient({ items: initial, scope }: { items: ReviewItem[]; scope: "review" | "unreviewed" | "draft" }) {
+export function ReviewClient({
+  items: initial,
+  scope,
+  remaining = 0,
+}: {
+  items: ReviewItem[];
+  scope: "review" | "unreviewed" | "draft";
+  /** 表示しきれていない残りの問題の数（確認し終えたら続きを読み込める。Step 3-0） */
+  remaining?: number;
+}) {
+  const router = useRouter();
   const [items, setItems] = useState(initial);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -83,9 +94,18 @@ export function ReviewClient({ items: initial, scope }: { items: ReviewItem[]; s
     return (
       <div className="space-y-3">
         {message && <Alert tone={message.ok ? "success" : "error"}>{message.text}</Alert>}
-        <Alert tone="success" title="この条件の問題はありません">
-          確認する問題はすべて終わりました。
-        </Alert>
+        {remaining > 0 ? (
+          <Alert tone="info" title="表示していた問題は確認し終えました">
+            <p>この条件の問題は、まだ {remaining} 問ほどあります。</p>
+            <Button type="button" size="sm" className="mt-2" disabled={pending} onClick={() => start(() => router.refresh())} data-testid="review-more">
+              続きの問題を表示
+            </Button>
+          </Alert>
+        ) : (
+          <Alert tone="success" title="この条件の問題はありません">
+            確認する問題はすべて終わりました。
+          </Alert>
+        )}
       </div>
     );
   }

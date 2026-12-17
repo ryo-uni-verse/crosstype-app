@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { GameQuestion } from "@/lib/game/session";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/paging";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -48,16 +49,22 @@ const toQuestion = (q: Row): GameQuestion => ({
 });
 
 async function queryUnit(client: ReturnType<typeof createAdminClient>, unitId: string): Promise<GameQuestion[]> {
-  const { data, error } = await client
-    .from("questions")
-    .select(COLUMNS)
-    .eq("unit_id", unitId)
-    .eq("status", "published")
-    .eq("question_sets.is_official", true)
-    .eq("question_sets.is_official_test_pool", false)
-    .order("sort_order");
-  if (error) throw new Error(`問題の取得に失敗しました: ${error.message}`);
-  return (data as unknown as Row[]).map(toQuestion);
+  // 1 単元が 1,000 問を超えても途中で切れないよう、続きを読む（Step 3-0）
+  const rows = await fetchAllPages((from, to) =>
+    client
+      .from("questions")
+      .select(COLUMNS)
+      .eq("unit_id", unitId)
+      .eq("status", "published")
+      .eq("question_sets.is_official", true)
+      .eq("question_sets.is_official_test_pool", false)
+      .order("sort_order")
+      .order("id")
+      .range(from, to),
+  ).catch((e: unknown) => {
+    throw new Error(`問題の取得に失敗しました: ${e instanceof Error ? e.message : String(e)}`);
+  });
+  return (rows as unknown as Row[]).map(toQuestion);
 }
 
 /** 単元の公開中の公式問題（キャッシュ）。呼ぶ前にログインを確かめること */

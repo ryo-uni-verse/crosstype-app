@@ -8,10 +8,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStaff } from "@/lib/auth/dal";
 import { getCurriculum, getEditorSubjects, listReviewItems } from "@/lib/data/official-questions";
+import { ORIGIN_LABEL, type QuestionOrigin } from "@/lib/questions/kinds";
 import { SUBJECTS } from "@/lib/subjects";
 import { ReviewClient } from "./review-client";
 
 export const metadata: Metadata = { title: "問題の確認" };
+
+/** 一度に表示する問題の数（「選んだ問題を公開」は 1 回 500 問まで） */
+const PAGE = 200;
 
 const SCOPES = {
   review: { label: "確認待ち", note: "追加・変更された問題です。公開すると生徒に出題されます。" },
@@ -49,10 +53,16 @@ async function ReviewContent({ searchParams }: { searchParams: PageProps<"/quest
   }
   const courses = curriculum.filter((c) => subjects.includes(c.subject));
   const courseId = typeof sp.course === "string" && courses.some((c) => c.id === sp.course) ? sp.course : null;
+  // 単元（選んだ科目の単元だけ。大単元なら小単元も含める）と作り手で絞る（Step 3-0）
+  const course = courses.find((c) => c.id === courseId) ?? null;
+  const unit = course && typeof sp.unit === "string" ? (course.units.find((u) => u.id === sp.unit) ?? null) : null;
+  const unitIds = unit ? [unit.id, ...course!.units.filter((u) => u.parentId === unit.id).map((u) => u.id)] : null;
+  const origin = typeof sp.origin === "string" && sp.origin in ORIGIN_LABEL ? (sp.origin as QuestionOrigin) : null;
+  const filter = { subjects, courseId, unitIds, origin };
   // 件数は 3 種類とも、問題は選んだ種類だけ読む
   const [data, review, unreviewed, draft] = await Promise.all([
-    listReviewItems({ subjects, courseId, scope, limit: 200 }),
-    ...(["review", "unreviewed", "draft"] as const).map((s) => listReviewItems({ subjects, courseId, scope: s, limit: 1 })),
+    listReviewItems({ ...filter, scope, limit: PAGE }),
+    ...(["review", "unreviewed", "draft"] as const).map((s) => listReviewItems({ ...filter, scope: s, limit: 1 })),
   ]);
   const counts: Record<Scope, number> = { review: review.total, unreviewed: unreviewed.total, draft: draft.total };
   // 科目・単元は教科書の順（マスタの並び順）に並べる
@@ -64,7 +74,13 @@ async function ReviewContent({ searchParams }: { searchParams: PageProps<"/quest
     .map(({ q }) => q);
   const qs = (patch: Record<string, string | null>) => {
     const p = new URLSearchParams();
-    const merged: Record<string, string | null> = { scope: scope === "review" ? null : scope, course: courseId, ...patch };
+    const merged: Record<string, string | null> = {
+      scope: scope === "review" ? null : scope,
+      course: courseId,
+      unit: unit?.id ?? null,
+      origin,
+      ...patch,
+    };
     Object.entries(merged).forEach(([k, v]) => v && p.set(k, v));
     const s = p.toString();
     return s ? `/questions/review?${s}` : "/questions/review";
@@ -88,7 +104,7 @@ async function ReviewContent({ searchParams }: { searchParams: PageProps<"/quest
             </Link>
           ))}
         </nav>
-        <form action="/questions/review" className="flex items-center gap-2">
+        <form action="/questions/review" className="flex flex-wrap items-center gap-2" data-testid="review-filter">
           {scope !== "review" && <input type="hidden" name="scope" value={scope} />}
           <label htmlFor="review-course" className="text-sm text-slate-600">
             科目
@@ -107,6 +123,35 @@ async function ReviewContent({ searchParams }: { searchParams: PageProps<"/quest
               </optgroup>
             ))}
           </select>
+          <label htmlFor="review-unit" className="text-sm text-slate-600">
+            単元
+          </label>
+          <select
+            id="review-unit"
+            name="unit"
+            defaultValue={unit?.id ?? ""}
+            disabled={!course}
+            title={course ? undefined : "科目を選んで「表示」を押すと、単元で絞れます"}
+            className="h-9 max-w-56 rounded-lg border border-slate-300 px-2 text-sm disabled:bg-slate-50 disabled:text-slate-400"
+          >
+            <option value="">{course ? "すべての単元" : "（科目を選ぶと選べます）"}</option>
+            {course?.units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.parentId ? `　${u.name}` : u.name}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="review-origin" className="text-sm text-slate-600">
+            作り手
+          </label>
+          <select id="review-origin" name="origin" defaultValue={origin ?? ""} className="h-9 rounded-lg border border-slate-300 px-2 text-sm">
+            <option value="">すべて</option>
+            {(Object.keys(ORIGIN_LABEL) as QuestionOrigin[]).map((o) => (
+              <option key={o} value={o}>
+                {ORIGIN_LABEL[o]}
+              </option>
+            ))}
+          </select>
           <button type="submit" className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:bg-slate-50">
             表示
           </button>
@@ -115,10 +160,16 @@ async function ReviewContent({ searchParams }: { searchParams: PageProps<"/quest
       <p className="text-sm text-slate-600">{SCOPES[scope].note}</p>
       {data.total > items.length && (
         <p className="text-xs text-slate-600">
-          {data.total} 問のうち、先頭の {items.length} 問を表示しています。確認し終えたら、このページを開き直すと続きが表示されます。
+          {data.total} 問のうち、先頭の {items.length} 問を表示しています。表示中の問題を確認し終えると、続きを表示できます。
         </p>
       )}
-      <ReviewClient key={`${scope}-${courseId ?? "all"}`} items={items} scope={scope} />
+      <ReviewClient
+        // 続きを読み込んだら（先頭の問題が変わったら）一覧を作り直す
+        key={`${scope}-${courseId ?? "all"}-${unit?.id ?? ""}-${origin ?? ""}-${items[0]?.id ?? ""}`}
+        items={items}
+        scope={scope}
+        remaining={data.total - items.length}
+      />
     </div>
   );
 }

@@ -20,6 +20,7 @@
      これらは単独で実行してから次へ進む（同じ実行の中では新しい enum 値を使えない）。
    - CLI を使う場合: `npx supabase link --project-ref <ref>` → `npx supabase db push`。
 3. **SQL Editor** で `supabase/seed.sql` を実行する（公式問題集）。何度実行しても学習記録は消えない。
+   - 大きくて SQL Editor で流しにくいときは、同じ内容を教科ごとに分けた `supabase/seed-parts/*.sql` を 1 ファイルずつ流してよい（Step 3-0。どれも単独で流せ、順番も自由）。
    - Phase 6-C で追加した問題は、投入前に各教科の先生に内容を確認してもらう（README「問題データの追加・修正」）。
    - AI 下書き（7-D・7-E）は「確認待ち」で入り、教科担当が「問題管理 › 確認」で公開するまで生徒には出ない。
    - 2 回目以降の実行では、教科担当が確認した問題は上書きしない。内容が同じ問題は、先生が決めた状態（公開・差し戻し・停止）を残す。
@@ -33,6 +34,7 @@
      Step 2-B（出席番号＋ニックネームの名簿）も migration（`20261225000000_step2b_attendance_roster.sql`）とコードのどちらが先でも画面は開ける。出席番号の表示・並び順・担任による変更は migration の後から（前は番号なし・ログインID順、参加は参加コードだけで受け付ける）。
      Step 2-C（生徒の移動・参加コードの停止と再発行）も migration（`20261226000000_step2c_roster_maintenance.sql`）とコードのどちらが先でも画面は開ける。移動と参加コードの操作は migration の後から。
      Step 2-D（期間を指定した集計）も migration（`20261227000000_step2d_period_summary.sql`）とコードのどちらが先でも画面は開ける。集計ページは migration の後から使える。
+     Step 3-0（大量追加への備え）も migration（`20261228000000_step3_0_scale.sql`）とコードのどちらが先でも動く。今日の復習・苦手練習の速さが問題数に左右されなくなるのは migration の後（前は以前の選び方のまま）。
      8-C（評価テストの出題の固定）は migration（`20261223000000_phase8c_fixed_exam.sql`）とコードのどちらが先でも動く。出題が固定されるのは migration の後に作った実施回と、migration の時点で受験期間が終わっていない実施回。
 4. **Authentication → Sign In / Providers**: **Allow new users to sign up を OFF**。
    - **Project Settings → JWT Keys** が「JWT Signing Keys」（ES256 など）になっていることを確かめる。旧方式（Legacy JWT Secret）のままだと、ページを開くたびにサーバーが認証サーバーへ何度も問い合わせて遅くなる（Phase 8-A）。

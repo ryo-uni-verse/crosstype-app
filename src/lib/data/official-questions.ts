@@ -9,6 +9,7 @@ import type { QuestionKind, QuestionOrigin, QuestionStatus } from "@/lib/questio
 import { SUBJECTS, type SubjectCode } from "@/lib/subjects";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
+import { fetchAllPages } from "@/lib/supabase/paging";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurriculumUnit = { id: string; name: string; parentId: string | null; sortOrder: number };
@@ -132,6 +133,10 @@ export type ReviewItem = ExistingQuestion & {
 export async function listReviewItems(opts: {
   subjects: readonly SubjectCode[];
   courseId?: string | null;
+  /** 単元で絞る（大単元を選んだときは小単元も含めて渡す。Step 3-0） */
+  unitIds?: readonly string[] | null;
+  /** 作り手で絞る（AI 下書きだけ、など。Step 3-0） */
+  origin?: QuestionOrigin | null;
   scope: "review" | "unreviewed" | "draft";
   limit?: number;
 }): Promise<{ items: ReviewItem[]; total: number }> {
@@ -147,6 +152,8 @@ export async function listReviewItems(opts: {
   else if (opts.scope === "draft") q = q.eq("status", "draft");
   else q = q.eq("status", "published").is("reviewed_by", null);
   if (opts.courseId) q = q.eq("course_id", opts.courseId);
+  if (opts.unitIds?.length) q = q.in("unit_id", [...opts.unitIds]);
+  if (opts.origin) q = q.eq("origin", opts.origin);
   const { data, error, count } = await q
     .order("course_id", { ascending: true, nullsFirst: false })
     .order("unit_id", { ascending: true, nullsFirst: false })
@@ -196,17 +203,23 @@ const chunks = <T,>(xs: readonly T[], n: number) => Array.from({ length: Math.ce
 /** 科目の公式問題（書き出し・停止の候補） */
 export async function listCourseQuestions(courseId: string): Promise<ExistingQuestion[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("questions")
-    .select(EXISTING_COLUMNS)
-    .eq("course_id", courseId)
-    .eq("question_sets.is_official", true)
-    .eq("question_sets.is_official_test_pool", false)
-    .order("unit_id")
-    .order("sort_order")
-    .limit(5000);
-  if (error) throw new Error(`問題の取得に失敗しました: ${error.message}`);
-  return (data as unknown as Row[]).map(stripSet);
+  // 1 科目が 1,000 問を超えても途中で切れないよう、続きを読む（Step 3-0）。
+  // 切れると CSV の書き出しが欠け、取り込みで「CSV にない問題」の判定も誤る
+  const rows = await fetchAllPages((from, to) =>
+    supabase
+      .from("questions")
+      .select(EXISTING_COLUMNS)
+      .eq("course_id", courseId)
+      .eq("question_sets.is_official", true)
+      .eq("question_sets.is_official_test_pool", false)
+      .order("unit_id")
+      .order("sort_order")
+      .order("id")
+      .range(from, to),
+  ).catch((e: unknown) => {
+    throw new Error(`問題の取得に失敗しました: ${e instanceof Error ? e.message : String(e)}`);
+  });
+  return (rows as unknown as Row[]).map(stripSet);
 }
 
 /** CSV のキー・表示に当たる既存の問題（差分・重複の確認用。見える範囲だけ） */
@@ -238,14 +251,20 @@ export async function findExistingForImport(
     }
   }
   for (const part of chunks(displays, 100)) {
-    const { data, error } = await supabase
-      .from("questions")
-      .select(EXISTING_COLUMNS)
-      .in("display_text", [...part])
-      .eq("question_sets.is_official", true)
-      .eq("question_sets.is_official_test_pool", false)
-      .eq("question_sets.subject", subject);
-    if (error) throw new Error(`問題の取得に失敗しました: ${error.message}`);
+    // 同じ表示の問題が多い（穴埋めの "to" など）と 1,000 行を超えうるので、続きを読む
+    const data = await fetchAllPages((from, to) =>
+      supabase
+        .from("questions")
+        .select(EXISTING_COLUMNS)
+        .in("display_text", [...part])
+        .eq("question_sets.is_official", true)
+        .eq("question_sets.is_official_test_pool", false)
+        .eq("question_sets.subject", subject)
+        .order("id")
+        .range(from, to),
+    ).catch((e: unknown) => {
+      throw new Error(`問題の取得に失敗しました: ${e instanceof Error ? e.message : String(e)}`);
+    });
     for (const r of data as unknown as Row[]) sameDisplay.push(withName(stripSet(r)));
   }
   return { byKey, sameDisplay };
