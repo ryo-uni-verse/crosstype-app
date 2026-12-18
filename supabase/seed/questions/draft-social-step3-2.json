@@ -1,0 +1,389 @@
+{
+  "key": "draft-social-step3-2",
+  "subject": "social",
+  "inputType": "romaji",
+  "title": "地歴公民 用語・年代 追加 第2弾（AI 下書き）",
+  "description": "Step 3-1 第 2 弾。公共・歴史総合・政治経済・世界史探究の用語と年代。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/civ-kokyo/door-11",
+      "display": "義務論",
+      "reading": "ぎむろん",
+      "hint": "行為の結果よりも、行為の動機や、なすべきことに従うことを重視する倫理の考え方",
+      "explanation": "カントが代表的な思想家。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/door-12",
+      "display": "公正",
+      "reading": "こうせい",
+      "hint": "すべての人を偏りなく扱い、正当な手続きで物事を決めること",
+      "explanation": "効率とともに、合意形成で大切にされる考え方。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/door-13",
+      "display": "心理的離乳",
+      "reading": "しんりてきりにゅう",
+      "hint": "青年期に、親への精神的な依存から離れて自立していくこと",
+      "explanation": "ホリングワースが名づけた。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/door-14",
+      "display": "通過儀礼",
+      "reading": "つうかぎれい",
+      "hint": "成人式など、人生の節目ごとに行われる儀式",
+      "explanation": "イニシエーションともいう。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/door-15",
+      "display": "モラトリアム",
+      "reading": "もらとりあむ",
+      "hint": "社会的な責任を一時的に猶予されている、大人になるための準備期間",
+      "explanation": "エリクソンが青年期の特徴として示した。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/door-16",
+      "display": "欲求階層説",
+      "reading": "よっきゅうかいそうせつ",
+      "hint": "マズローが唱えた、人間の欲求を下から順に積み重なる段階としてとらえる説",
+      "explanation": "生理的欲求から始まり、最上位に自己実現の欲求を置く。",
+      "unit": "civ-kokyo.door"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-09",
+      "display": "持続可能な開発目標",
+      "reading": "じぞくかのうなかいはつもくひょう",
+      "hint": "2015 年に国連で採択された、2030 年までに達成をめざす 17 の目標",
+      "explanation": "略称は SDGs。「誰一人取り残さない」を理念とする。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-10",
+      "display": "フェアトレード",
+      "reading": "ふぇあとれーど",
+      "hint": "発展途上国の生産者に公正な価格を支払い、生活の改善を支える取り引き",
+      "explanation": "コーヒーやチョコレートなどで広がっている。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-11",
+      "display": "エシカル消費",
+      "reading": "えしかるしょうひ",
+      "hint": "人や社会、環境に配慮した商品やサービスを選んで買うこと",
+      "explanation": "倫理的な消費ともいう。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-12",
+      "display": "インクルージョン",
+      "reading": "いんくるーじょん",
+      "hint": "多様な人がそれぞれ認められ、ともに社会に参加できるようにすること",
+      "explanation": "包摂ともいう。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-13",
+      "display": "カーボンニュートラル",
+      "reading": "かーぼんにゅーとらる",
+      "hint": "温室効果ガスの排出量と吸収量を差し引きゼロにすること",
+      "explanation": "日本は 2050 年までの実現をめざしている。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-14",
+      "display": "ボランティア",
+      "reading": "ぼらんてぃあ",
+      "hint": "自分の意思で、報酬を目的とせずに社会や他者のために行う活動",
+      "explanation": "災害時の支援などで大きな役割を果たしている。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-15",
+      "display": "ジェンダー平等",
+      "reading": "じぇんだーびょうどう",
+      "hint": "性別にかかわらず、権利や機会、責任を等しく分かち合うこと",
+      "explanation": "持続可能な開発目標の一つにも掲げられている。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/civ-kokyo/sustain-16",
+      "display": "将来世代",
+      "reading": "しょうらいせだい",
+      "hint": "まだ生まれていない人々も含め、これから社会を担っていく人々",
+      "explanation": "今の世代の選択が、この人々に負担を残さないよう考える。",
+      "unit": "civ-kokyo.sustain"
+    },
+    {
+      "key": "ai/hist-sogo/door-10",
+      "display": "史料批判",
+      "reading": "しりょうひはん",
+      "hint": "史料が書かれた目的や書き手の立場を考え、その信頼性を確かめること",
+      "explanation": "複数の史料を比べることも大切。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/hist-sogo/door-11",
+      "display": "文献史料",
+      "reading": "ぶんけんしりょう",
+      "hint": "日記や公文書など、文字で書かれた史料",
+      "explanation": "文字のない時代は、遺物や遺跡から調べる。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/hist-sogo/door-12",
+      "display": "遺物",
+      "reading": "いぶつ",
+      "hint": "昔の人々が残した道具や器などの物",
+      "explanation": "土器や石器など、持ち運びのできるもの。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/hist-sogo/door-13",
+      "display": "遺跡",
+      "reading": "いせき",
+      "hint": "昔の人々の生活や活動の跡が残っている場所",
+      "explanation": "住居跡や古墳など、動かせないもの。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/hist-sogo/door-14",
+      "display": "紀元前",
+      "reading": "きげんぜん",
+      "hint": "西暦で、キリストが生まれたとされる年より前",
+      "explanation": "B.C. と書くこともある。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/hist-sogo/door-15",
+      "display": "アーカイブ",
+      "reading": "あーかいぶ",
+      "hint": "公文書や記録を、後の時代に残すために整理・保存したもの",
+      "explanation": "文書館のこともこう呼ぶ。",
+      "unit": "hist-sogo.door"
+    },
+    {
+      "key": "ai/civ-seikei/politics-01",
+      "display": "大統領制",
+      "reading": "だいとうりょうせい",
+      "hint": "国民が選挙で選んだ行政の長が、議会から独立した立場で政治を行うしくみ",
+      "explanation": "アメリカが代表例。大統領は議会の解散権をもたない。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/politics-02",
+      "display": "二院制",
+      "reading": "にいんせい",
+      "hint": "議会が 2 つの議院から構成されるしくみ",
+      "explanation": "日本では衆議院と参議院。慎重な審議をめざす。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/politics-03",
+      "display": "弾劾裁判所",
+      "reading": "だんがいさいばんしょ",
+      "hint": "罷免の訴えを受けた裁判官を裁くために、国会に設けられる裁判所",
+      "explanation": "国会議員が裁判員となる。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/politics-04",
+      "display": "法の支配",
+      "reading": "ほうのしはい",
+      "hint": "権力をもつ者も、法に従わなければならないという考え方",
+      "explanation": "人の支配に対する考え方として、イギリスで発達した。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/politics-05",
+      "display": "国政調査権",
+      "reading": "こくせいちょうさけん",
+      "hint": "国会の各議院が政治について調査し、証人の出頭や記録の提出を求めることのできる権限",
+      "explanation": "行政を監視するための重要な権限。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/politics-06",
+      "display": "国民審査",
+      "reading": "こくみんしんさ",
+      "hint": "最高裁判所の裁判官が適任かどうかを、国民が投票で判断する制度",
+      "explanation": "衆議院議員総選挙のときに行われる。",
+      "unit": "civ-seikei.politics"
+    },
+    {
+      "key": "ai/civ-seikei/economy-01",
+      "display": "市場経済",
+      "reading": "しじょうけいざい",
+      "hint": "商品の価格や生産量が、自由な取り引きによって決まる経済のしくみ",
+      "explanation": "価格の上下が、需要と供給を調整する。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-02",
+      "display": "中央銀行",
+      "reading": "ちゅうおうぎんこう",
+      "hint": "国の通貨を発行し、「銀行の銀行」「政府の銀行」としての役割をもつ銀行",
+      "explanation": "日本では日本銀行。金融政策を行う。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-03",
+      "display": "デフレーション",
+      "reading": "でふれーしょん",
+      "hint": "物価が継続的に下がり、お金の価値が上がること",
+      "explanation": "企業の利益が減り、不況が長引くことがある。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-04",
+      "display": "公開市場操作",
+      "reading": "こうかいしじょうそうさ",
+      "hint": "中央銀行が国債などを売り買いして、世の中に出回るお金の量を調整すること",
+      "explanation": "日本銀行の金融政策の中心的な手段。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-05",
+      "display": "公共財",
+      "reading": "こうきょうざい",
+      "hint": "道路や灯台のように、多くの人が同時に利用でき、料金を払わない人を除くことが難しいもの",
+      "explanation": "民間企業では十分に供給されにくいため、政府が提供する。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-06",
+      "display": "寡占",
+      "reading": "かせん",
+      "hint": "少数の企業が、ある商品の市場の大部分を占めている状態",
+      "explanation": "価格が下がりにくくなることがある。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-07",
+      "display": "間接税",
+      "reading": "かんせつぜい",
+      "hint": "税を納める人と、実際に負担する人が異なる税",
+      "explanation": "消費税や酒税など。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-08",
+      "display": "直接税",
+      "reading": "ちょくせつぜい",
+      "hint": "税を納める人と、実際に負担する人が同じ税",
+      "explanation": "所得税や法人税など。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-09",
+      "display": "株式会社",
+      "reading": "かぶしきがいしゃ",
+      "hint": "株式を発行して多くの人から資金を集め、出資者が有限責任を負う会社",
+      "explanation": "出資者は利益の一部を配当として受け取る。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/civ-seikei/economy-10",
+      "display": "市場の失敗",
+      "reading": "しじょうのしっぱい",
+      "hint": "公害や公共財のように、自由な取り引きだけではうまく資源が配分されないこと",
+      "explanation": "政府が規制や公共サービスで補う。",
+      "unit": "civ-seikei.economy"
+    },
+    {
+      "key": "ai/whist/view-07",
+      "display": "ホモ・サピエンス",
+      "reading": "ほも・さぴえんす",
+      "hint": "約 20 万年前にアフリカで誕生したとされる、現在の人類",
+      "explanation": "やがて世界各地に広がった。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/view-08",
+      "display": "暦",
+      "reading": "こよみ",
+      "hint": "天体の動きなどをもとに、年・月・日の数え方を定めたもの",
+      "explanation": "農業や宗教の行事と深く結びついて発達した。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/view-09",
+      "display": "太陰暦",
+      "reading": "たいいんれき",
+      "hint": "月の満ち欠けの周期をもとにした暦",
+      "explanation": "1 年が約 354 日で、季節とずれていく。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/view-10",
+      "display": "太陽暦",
+      "reading": "たいようれき",
+      "hint": "地球が太陽のまわりを 1 周する周期をもとにした暦",
+      "explanation": "古代エジプトで使われ、現在のグレゴリオ暦につながる。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/view-11",
+      "display": "感染症",
+      "reading": "かんせんしょう",
+      "hint": "ペストや天然痘など、病原体がうつって広がる病気",
+      "explanation": "人やものの移動とともに広がり、歴史を大きく動かしてきた。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/view-12",
+      "display": "気候変動",
+      "reading": "きこうへんどう",
+      "hint": "寒冷化や温暖化など、長い期間にわたる気候の変化",
+      "explanation": "農業や人々の移動、国家の盛衰に影響を与えてきた。",
+      "unit": "whist.view"
+    },
+    {
+      "key": "ai/whist/global-10",
+      "kind": "year",
+      "display": "1989年 ベルリンの壁崩壊",
+      "reading": "1989ねん べるりんのかべほうかい",
+      "hint": "東西に分断されていたドイツの都市で、市民が境界の構造物を打ち壊し、冷戦終結の象徴となった",
+      "explanation": "翌年、東西ドイツが統一された。",
+      "unit": "whist.global"
+    },
+    {
+      "key": "ai/whist/global-11",
+      "kind": "year",
+      "display": "1991年 ソ連の解体",
+      "reading": "1991ねん それんのかいたい",
+      "hint": "社会主義の超大国を構成していた共和国が次々に独立し、連邦が消滅した",
+      "explanation": "ロシアなどは独立国家共同体（CIS）をつくった。",
+      "unit": "whist.global"
+    },
+    {
+      "key": "ai/whist/global-12",
+      "kind": "year",
+      "display": "1993年 ヨーロッパ連合の発足",
+      "reading": "1993ねん よーろっぱれんごうのほっそく",
+      "hint": "マーストリヒト条約が発効し、政治・経済の統合をさらに進める新しい組織が生まれた",
+      "explanation": "略称は EU。のちに共通通貨ユーロが導入された。",
+      "unit": "whist.global"
+    },
+    {
+      "key": "ai/whist/global-13",
+      "display": "デタント",
+      "reading": "でたんと",
+      "hint": "1970 年代を中心に見られた、アメリカとソ連の緊張緩和",
+      "explanation": "戦略兵器制限交渉などが進められた。",
+      "unit": "whist.global"
+    },
+    {
+      "key": "ai/whist/global-14",
+      "display": "平和維持活動",
+      "reading": "へいわいじかつどう",
+      "hint": "紛争地域で、国際連合が停戦の監視などを行う活動",
+      "explanation": "略称は PKO。日本の自衛隊も参加している。",
+      "unit": "whist.global"
+    }
+  ]
+}

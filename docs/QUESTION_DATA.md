@@ -244,6 +244,11 @@
 | 3-1 第 1 弾 | `draft-info-1-step3-1.json` | `step3-1-info.sql` | 情報I 96 問（10 小単元。用語 80・コード 16）。どの小単元も 26〜33 問に |
 | | `draft-english-grammar-step3-1.json` | `step3-1-english.sql` | 英文法 96 問（12 単元 × 穴埋め 4・並べ替え 2・例文 2）。どの単元も 12〜15 問に |
 | | `draft-math-step3-1.json` | `step3-1-math.sql` | 数学I 40 問・数学A 20 問（用語・定義・定理の名前）。どの単元も 16〜23 問に |
+| 3-1 第 2 弾 | `draft-math-step3-2.json` | `step3-2-math.sql` | 数学II 44・数学B 21・数学C 23 問（用語）。数学II と数学B・C の主な単元は 16 問に |
+| | `draft-science-step3-2.json` | `step3-2-science.sql` | 物理基礎 28・化学基礎 5・生物基礎 6・地学基礎 24・科学と人間生活 20 問（用語） |
+| | `draft-social-step3-2.json` | `step3-2-social.sql` | 公共 14・歴史総合 6・政治・経済 16・世界史探究 11 問（用語 44・年代 3） |
+| | `draft-japanese-step3-2.json` | `step3-2-japanese.sql` | 言語文化 16・現代の国語 17 問（漢文の句法・古典文法・和歌・実用文・語句・漢字） |
 
 - 単体テスト（`tests/unit/scale.test.ts`）が、`draft-*-step3-*.json` に seed の重複検査と先生の CSV 取り込みと同じ検査をかける（警告も 0 であること）。
 - NotebookLM などで下書きを作るときは、`key` を書かせず、単元 ID と形式を依頼文で指定する。既存の問題と重ならないよう、単元ごとの既存の `display` の一覧をソースに入れる。
+- 第 3 弾の候補（第 2 弾では見送り）: 数学III、物理・化学・生物・地学、情報II「問題発見・解決の探究」。地学基礎の親単元「変動する地球」に直接ある 2 問は、既存データに触れない方針のため移さない。

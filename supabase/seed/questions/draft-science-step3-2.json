@@ -1,0 +1,674 @@
+{
+  "key": "draft-science-step3-2",
+  "subject": "science",
+  "inputType": "romaji",
+  "title": "理科 基礎科目・科学と人間生活 用語 追加 第2弾（AI 下書き）",
+  "description": "Step 3-1 第 2 弾。物理基礎・化学基礎・生物基礎・地学基礎・科学と人間生活の用語。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/phys-basic/phenomena-01",
+      "display": "セルシウス温度",
+      "reading": "せるしうすおんど",
+      "hint": "1 気圧で水の凝固点を 0、沸点を 100 として目盛りをつけた温度の表し方",
+      "explanation": "単位は ℃。絶対温度との差は約 273。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/phenomena-02",
+      "display": "音速",
+      "reading": "おんそく",
+      "hint": "音が空気中を伝わる速さ。気温 15 ℃ で約 340 m/s",
+      "explanation": "気温が高いほど速くなる。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/phenomena-03",
+      "display": "電圧",
+      "reading": "でんあつ",
+      "hint": "電流を流そうとするはたらきの大きさ。単位はボルト",
+      "explanation": "抵抗に流れる電流は、これに比例する。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/phenomena-04",
+      "display": "ワット",
+      "reading": "わっと",
+      "hint": "1 秒あたりに使われる電気エネルギー（仕事率）の単位",
+      "explanation": "1 秒間に 1 J の仕事をする仕事率が 1 W。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/phenomena-05",
+      "display": "ジュール",
+      "reading": "じゅーる",
+      "hint": "仕事・熱量・エネルギーの単位",
+      "explanation": "1 N の力で物体を力の向きに 1 m 動かすときの仕事が 1 J。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/phenomena-06",
+      "display": "ケルビン",
+      "reading": "けるびん",
+      "hint": "絶対温度の単位",
+      "explanation": "0 K は約 −273 ℃。目盛りの間隔はセルシウス温度と同じ。",
+      "unit": "phys-basic.phenomena"
+    },
+    {
+      "key": "ai/phys-basic/heat-10",
+      "display": "熱膨張",
+      "reading": "ねつぼうちょう",
+      "hint": "温度が上がると、物体の長さや体積が増える現象",
+      "explanation": "線路のつなぎ目にすき間をあけるのはこのため。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/heat-11",
+      "display": "融解熱",
+      "reading": "ゆうかいねつ",
+      "hint": "固体がとけて液体になるときに吸収する熱",
+      "explanation": "この間、温度は一定に保たれる。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/heat-12",
+      "display": "蒸発熱",
+      "reading": "じょうはつねつ",
+      "hint": "液体が気体になるときに吸収する熱",
+      "explanation": "汗が乾くと体が冷えるのは、この熱が奪われるため。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/heat-13",
+      "display": "状態変化",
+      "reading": "じょうたいへんか",
+      "hint": "物質が、固体・液体・気体の間で姿を変えること",
+      "explanation": "粒子の運動のようすと並び方が変わる。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/heat-14",
+      "display": "熱機関",
+      "reading": "ねつきかん",
+      "hint": "熱を受け取って、その一部を仕事に変える装置",
+      "explanation": "ガソリンエンジンや蒸気機関など。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/heat-15",
+      "display": "絶対零度",
+      "reading": "ぜったいれいど",
+      "hint": "温度の下限で、約 −273 ℃",
+      "explanation": "粒子の熱運動が最も小さくなる温度。",
+      "unit": "phys-basic.heat"
+    },
+    {
+      "key": "ai/phys-basic/energy-08",
+      "display": "ベクレル",
+      "reading": "べくれる",
+      "hint": "放射性物質が 1 秒間に崩壊する原子核の数を表す単位",
+      "explanation": "放射能の強さを表す。人体への影響はシーベルトで表す。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-09",
+      "display": "アルファ線",
+      "reading": "あるふぁせん",
+      "hint": "ヘリウムの原子核の流れからなる放射線",
+      "explanation": "紙 1 枚でさえぎることができる。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-10",
+      "display": "ガンマ線",
+      "reading": "がんません",
+      "hint": "波長の非常に短い電磁波である放射線",
+      "explanation": "透過力が強く、さえぎるには厚い鉛などが必要。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-11",
+      "display": "原子核",
+      "reading": "げんしかく",
+      "hint": "原子の中心にあり、陽子と中性子からなる部分",
+      "explanation": "まわりを電子が取り巻いている。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-12",
+      "display": "同位体",
+      "reading": "どういたい",
+      "hint": "陽子の数が同じで、中性子の数が異なる原子どうし",
+      "explanation": "化学的な性質はほぼ同じ。放射線を出すものもある。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-13",
+      "display": "再生可能エネルギー",
+      "reading": "さいせいかのうえねるぎー",
+      "hint": "太陽光や風力など、自然の中でくり返し補われるエネルギー資源",
+      "explanation": "使っても枯渇せず、二酸化炭素の排出も少ない。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/energy-14",
+      "display": "化石燃料",
+      "reading": "かせきねんりょう",
+      "hint": "石油・石炭・天然ガスなど、大昔の生物の遺骸からできた燃料",
+      "explanation": "燃やすと二酸化炭素が出る。埋蔵量に限りがある。",
+      "unit": "phys-basic.energy"
+    },
+    {
+      "key": "ai/phys-basic/wave-11",
+      "display": "腹",
+      "reading": "はら",
+      "hint": "定常波で、最も大きく振動する位置",
+      "explanation": "隣り合う 2 つの間隔は半波長。",
+      "unit": "phys-basic.wave"
+    },
+    {
+      "key": "ai/phys-basic/wave-12",
+      "display": "節",
+      "reading": "ふし",
+      "hint": "定常波で、まったく振動しない位置",
+      "explanation": "弦の両端のような固定された点はここになる。",
+      "unit": "phys-basic.wave"
+    },
+    {
+      "key": "ai/phys-basic/wave-13",
+      "display": "固有振動",
+      "reading": "こゆうしんどう",
+      "hint": "物体がそれぞれもっている、振動しやすい特定の振動のしかた",
+      "explanation": "外から同じ振動数でゆすると共振が起こる。",
+      "unit": "phys-basic.wave"
+    },
+    {
+      "key": "ai/phys-basic/wave-14",
+      "display": "反射",
+      "reading": "はんしゃ",
+      "hint": "波が媒質の端や境界面に当たって、はね返ること",
+      "explanation": "固定端と自由端で、はね返る波の形が異なる。",
+      "unit": "phys-basic.wave"
+    },
+    {
+      "key": "ai/phys-basic/wave-15",
+      "display": "波の独立性",
+      "reading": "なみのどくりつせい",
+      "hint": "2 つの波が出会ってすれ違ったあと、それぞれもとの形のまま進む性質",
+      "explanation": "出会っている間は、重ね合わせの原理で合成波になる。",
+      "unit": "phys-basic.wave"
+    },
+    {
+      "key": "ai/phys-basic/electric-11",
+      "display": "自由電子",
+      "reading": "じゆうでんし",
+      "hint": "金属の中を自由に動き回ることのできる電子",
+      "explanation": "金属が電気や熱をよく伝えるのはこのため。",
+      "unit": "phys-basic.electric"
+    },
+    {
+      "key": "ai/phys-basic/electric-12",
+      "display": "導体",
+      "reading": "どうたい",
+      "hint": "電気をよく通す物質",
+      "explanation": "銅やアルミニウムなどの金属。",
+      "unit": "phys-basic.electric"
+    },
+    {
+      "key": "ai/phys-basic/electric-13",
+      "display": "不導体",
+      "reading": "ふどうたい",
+      "hint": "電気をほとんど通さない物質",
+      "explanation": "ガラスやゴムなど。絶縁体ともいう。",
+      "unit": "phys-basic.electric"
+    },
+    {
+      "key": "ai/phys-basic/electric-14",
+      "display": "周波数",
+      "reading": "しゅうはすう",
+      "hint": "交流で、電圧や電流の向きが 1 秒間に変わるくり返しの回数",
+      "explanation": "東日本では 50 Hz、西日本では 60 Hz。",
+      "unit": "phys-basic.electric"
+    },
+    {
+      "key": "ai/chem-basic/life-12",
+      "display": "リービッヒ冷却器",
+      "reading": "りーびっひれいきゃくき",
+      "hint": "蒸留で、出てきた蒸気を冷やして液体に戻すためのガラス器具",
+      "explanation": "冷却水は下から入れて上から出す。",
+      "unit": "chem-basic.life"
+    },
+    {
+      "key": "ai/chem-basic/life-13",
+      "display": "沸騰石",
+      "reading": "ふっとうせき",
+      "hint": "液体を加熱するとき、急に激しく沸騰するのを防ぐために入れるもの",
+      "explanation": "突沸を防ぐ。加熱の前に入れておく。",
+      "unit": "chem-basic.life"
+    },
+    {
+      "key": "ai/chem-basic/life-14",
+      "display": "ろ液",
+      "reading": "ろえき",
+      "hint": "ろ過で、ろ紙を通り抜けた液体",
+      "explanation": "ろ紙の上に残った固体と分けられる。",
+      "unit": "chem-basic.life"
+    },
+    {
+      "key": "ai/chem-basic/life-15",
+      "display": "石灰水",
+      "reading": "せっかいすい",
+      "hint": "二酸化炭素を通すと白くにごる水溶液",
+      "explanation": "物質に炭素が含まれているかを調べるのに使う。",
+      "unit": "chem-basic.life"
+    },
+    {
+      "key": "ai/chem-basic/life-16",
+      "display": "塩化コバルト紙",
+      "reading": "えんかこばるとし",
+      "hint": "水にふれると、青色から赤色（桃色）に変わる試験紙",
+      "explanation": "物質に水素が含まれているか（水ができるか）を調べるのに使う。",
+      "unit": "chem-basic.life"
+    },
+    {
+      "key": "ai/bio-basic/gene-08",
+      "display": "デオキシリボース",
+      "reading": "でおきしりぼーす",
+      "hint": "DNA のヌクレオチドを構成する糖",
+      "explanation": "RNA では、この糖の代わりにリボースが使われる。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/bio-basic/gene-09",
+      "display": "複製",
+      "reading": "ふくせい",
+      "hint": "細胞分裂の前に、DNA が自分と同じものをもう一組つくること",
+      "explanation": "もとの DNA の 1 本ずつを鋳型にして新しい鎖がつくられる。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/bio-basic/gene-10",
+      "display": "間期",
+      "reading": "かんき",
+      "hint": "細胞周期のうち、分裂期以外の時期",
+      "explanation": "この時期に DNA が複製される。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/bio-basic/gene-11",
+      "display": "分裂期",
+      "reading": "ぶんれつき",
+      "hint": "細胞周期のうち、核と細胞質が二つに分かれる時期",
+      "explanation": "前期・中期・後期・終期に分けられる。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/bio-basic/gene-12",
+      "display": "コドン",
+      "reading": "こどん",
+      "hint": "mRNA の塩基 3 つの並びで、1 つのアミノ酸を指定するもの",
+      "explanation": "この 3 つの並びの順に、アミノ酸がつながっていく。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/bio-basic/gene-13",
+      "display": "アミノ酸",
+      "reading": "あみのさん",
+      "hint": "タンパク質をつくる単位となる物質。約 20 種類ある",
+      "explanation": "この並び方の違いで、さまざまなタンパク質ができる。",
+      "unit": "bio-basic.gene"
+    },
+    {
+      "key": "ai/earth-basic/planet-07",
+      "display": "太陽系",
+      "reading": "たいようけい",
+      "hint": "太陽と、そのまわりを公転する天体の集まり",
+      "explanation": "8 つの惑星のほか、小惑星や彗星などが含まれる。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-08",
+      "display": "原始惑星",
+      "reading": "げんしわくせい",
+      "hint": "微惑星が衝突・合体をくり返してできた、惑星のもとになる天体",
+      "explanation": "さらに衝突・合体して惑星になった。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-09",
+      "display": "マグマオーシャン",
+      "reading": "まぐまおーしゃん",
+      "hint": "誕生まもない地球の表面をおおっていた、どろどろにとけた岩石の海",
+      "explanation": "微惑星の衝突のエネルギーで地表がとけた。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-10",
+      "display": "偏平率",
+      "reading": "へんぺいりつ",
+      "hint": "楕円体のつぶれ具合を表す値",
+      "explanation": "地球では約 300 分の 1 と小さい。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-11",
+      "display": "小惑星",
+      "reading": "しょうわくせい",
+      "hint": "主に火星と木星の軌道の間にある、多数の小さな天体",
+      "explanation": "探査機「はやぶさ」が試料を持ち帰ったものもある。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-12",
+      "display": "衛星",
+      "reading": "えいせい",
+      "hint": "惑星のまわりを公転する天体",
+      "explanation": "地球のものは月。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-13",
+      "display": "緯度",
+      "reading": "いど",
+      "hint": "赤道を 0° として、南北にどれだけ離れているかを表す角度",
+      "explanation": "経度とあわせて、地球上の位置を表す。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/planet-14",
+      "display": "エラトステネス",
+      "reading": "えらとすてねす",
+      "hint": "2 つの地点での太陽の高度の差から、初めて地球の大きさを求めた古代ギリシャの学者",
+      "explanation": "地球が球形であることを前提にして計算した。",
+      "unit": "earth-basic.planet"
+    },
+    {
+      "key": "ai/earth-basic/atmos-09",
+      "display": "中間圏",
+      "reading": "ちゅうかんけん",
+      "hint": "成層圏の上にあり、高さとともに気温が下がる大気の層",
+      "explanation": "高さ約 50〜80 km。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/atmos-10",
+      "display": "熱圏",
+      "reading": "ねつけん",
+      "hint": "中間圏の上にあり、オーロラが見られる大気の層",
+      "explanation": "高さとともに気温が上がる。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/atmos-11",
+      "display": "放射冷却",
+      "reading": "ほうしゃれいきゃく",
+      "hint": "よく晴れた風の弱い夜に、地表の熱が宇宙へ逃げて気温が大きく下がる現象",
+      "explanation": "冬の朝に霜が降りやすいのはこのため。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/atmos-12",
+      "display": "表層混合層",
+      "reading": "ひょうそうこんごうそう",
+      "hint": "海の表面近くで、風や波にかき混ぜられて水温がほぼ一様な層",
+      "explanation": "厚さは数十〜数百 m。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/atmos-13",
+      "display": "水温躍層",
+      "reading": "すいおんやくそう",
+      "hint": "表層混合層の下にある、深さとともに水温が急に下がる層",
+      "explanation": "その下は水温の低い深層になる。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/atmos-14",
+      "display": "海流",
+      "reading": "かいりゅう",
+      "hint": "海水の、ほぼ一定の向きの大きな流れ",
+      "explanation": "主に海上を吹く風によって生じる。",
+      "unit": "earth-basic.atmos"
+    },
+    {
+      "key": "ai/earth-basic/environment-08",
+      "display": "ハザードマップ",
+      "reading": "はざーどまっぷ",
+      "hint": "災害が起きたときの被害の範囲や、避難場所などを示した地図",
+      "explanation": "自分の住む地域の危険を知るために使う。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-09",
+      "display": "液状化現象",
+      "reading": "えきじょうかげんしょう",
+      "hint": "地震のゆれによって、水を含んだ砂の地盤が液体のようになる現象",
+      "explanation": "建物が傾いたり、地中の管が浮き上がったりする。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-10",
+      "display": "津波",
+      "reading": "つなみ",
+      "hint": "海底の地震などで海水が持ち上げられて生じる、非常に波長の長い波",
+      "explanation": "陸に近づくと高くなり、内陸まで押し寄せる。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-11",
+      "display": "高潮",
+      "reading": "たかしお",
+      "hint": "台風などで気圧が下がり、強い風で海水が吹き寄せられて海面が高くなる現象",
+      "explanation": "満潮と重なると被害が大きくなる。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-12",
+      "display": "フロン",
+      "reading": "ふろん",
+      "hint": "かつて冷蔵庫やスプレーに使われ、オゾン層を破壊する原因となった物質",
+      "explanation": "現在は国際的な取り決めで生産が規制されている。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-13",
+      "display": "オゾンホール",
+      "reading": "おぞんほーる",
+      "hint": "南極の上空などで、オゾンの量が極端に少なくなった部分",
+      "explanation": "地上に届く紫外線が増えるおそれがある。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/environment-14",
+      "display": "砂漠化",
+      "reading": "さばくか",
+      "hint": "気候の変化や人間の活動によって、植物の育たない乾いた土地が広がること",
+      "explanation": "過放牧や森林の伐採が原因になる。",
+      "unit": "earth-basic.environment"
+    },
+    {
+      "key": "ai/earth-basic/history-12",
+      "display": "カンブリア爆発",
+      "reading": "かんぶりあばくはつ",
+      "hint": "古生代の初めに、多様な動物が一気に現れたできごと",
+      "explanation": "かたい殻や骨格をもつ動物が出現した。",
+      "unit": "earth-basic.history"
+    },
+    {
+      "key": "ai/earth-basic/history-13",
+      "display": "大量絶滅",
+      "reading": "たいりょうぜつめつ",
+      "hint": "地球の歴史の中で、多くの種類の生物が短い期間に絶滅したできごと",
+      "explanation": "中生代の終わりには恐竜などが絶滅した。",
+      "unit": "earth-basic.history"
+    },
+    {
+      "key": "ai/earth-basic/history-14",
+      "display": "放射年代",
+      "reading": "ほうしゃねんだい",
+      "hint": "放射性同位体が一定の割合で崩壊することを利用して求めた、岩石などの年代",
+      "explanation": "数値で年代を表せるので、絶対年代ともいう。",
+      "unit": "earth-basic.history"
+    },
+    {
+      "key": "ai/sci-life/tech-06",
+      "display": "発光ダイオード",
+      "reading": "はっこうだいおーど",
+      "hint": "電流を流すと光を出す半導体の素子",
+      "explanation": "LED。少ない電力で明るく光り、長持ちする。",
+      "unit": "sci-life.tech"
+    },
+    {
+      "key": "ai/sci-life/tech-07",
+      "display": "リチウムイオン電池",
+      "reading": "りちうむいおんでんち",
+      "hint": "スマートフォンなどに使われる、くり返し充電できる電池",
+      "explanation": "小型・軽量で、多くの電気をたくわえられる。",
+      "unit": "sci-life.tech"
+    },
+    {
+      "key": "ai/sci-life/tech-08",
+      "display": "人工衛星",
+      "reading": "じんこうえいせい",
+      "hint": "ロケットで打ち上げられ、地球のまわりを回る人工の天体",
+      "explanation": "天気予報や GPS、通信などに利用されている。",
+      "unit": "sci-life.tech"
+    },
+    {
+      "key": "ai/sci-life/tech-09",
+      "display": "燃料電池",
+      "reading": "ねんりょうでんち",
+      "hint": "水素と酸素の反応から、電気エネルギーを取り出す装置",
+      "explanation": "反応してできるのは水だけで、環境への負担が小さい。",
+      "unit": "sci-life.tech"
+    },
+    {
+      "key": "ai/sci-life/matter-07",
+      "display": "プラスチック",
+      "reading": "ぷらすちっく",
+      "hint": "主に石油からつくられ、加熱すると形を変えられる高分子の物質",
+      "explanation": "軽くてさびず、加工しやすい。",
+      "unit": "sci-life.matter"
+    },
+    {
+      "key": "ai/sci-life/matter-08",
+      "display": "金属光沢",
+      "reading": "きんぞくこうたく",
+      "hint": "金属の表面に見られる、特有のつや",
+      "explanation": "金属に共通する性質の一つ。",
+      "unit": "sci-life.matter"
+    },
+    {
+      "key": "ai/sci-life/matter-09",
+      "display": "リサイクル",
+      "reading": "りさいくる",
+      "hint": "使い終わった製品を回収し、資源として再び原料に利用すること",
+      "explanation": "アルミ缶はくり返し利用しやすい。",
+      "unit": "sci-life.matter"
+    },
+    {
+      "key": "ai/sci-life/matter-10",
+      "display": "さび",
+      "reading": "さび",
+      "hint": "金属が空気中の酸素や水と反応してできる物質",
+      "explanation": "めっきや塗装をして防ぐ。",
+      "unit": "sci-life.matter"
+    },
+    {
+      "key": "ai/sci-life/life-07",
+      "display": "微生物",
+      "reading": "びせいぶつ",
+      "hint": "細菌や酵母など、肉眼では見えないほど小さな生物",
+      "explanation": "食品づくりや分解に役立つものも、病気を起こすものもある。",
+      "unit": "sci-life.life"
+    },
+    {
+      "key": "ai/sci-life/life-08",
+      "display": "酵母",
+      "reading": "こうぼ",
+      "hint": "パンや酒づくりに使われる、アルコール発酵を行う菌類",
+      "explanation": "糖を分解して、アルコールと二酸化炭素をつくる。",
+      "unit": "sci-life.life"
+    },
+    {
+      "key": "ai/sci-life/life-09",
+      "display": "視細胞",
+      "reading": "しさいぼう",
+      "hint": "網膜にあり、光の刺激を受け取る細胞",
+      "explanation": "明るさを感じるものと、色を感じるものがある。",
+      "unit": "sci-life.life"
+    },
+    {
+      "key": "ai/sci-life/life-10",
+      "display": "ワクチン",
+      "reading": "わくちん",
+      "hint": "病原体の毒性を弱めたものなどで、あらかじめ免疫をつけるために接種するもの",
+      "explanation": "病気にかかりにくくしたり、重症化を防いだりする。",
+      "unit": "sci-life.life"
+    },
+    {
+      "key": "ai/sci-life/light-heat-08",
+      "display": "屈折",
+      "reading": "くっせつ",
+      "hint": "光が異なる物質の境界を通るとき、進む向きが変わる現象",
+      "explanation": "水に入れた棒が折れ曲がって見えるのはこのため。",
+      "unit": "sci-life.light-heat"
+    },
+    {
+      "key": "ai/sci-life/light-heat-09",
+      "display": "可視光線",
+      "reading": "かしこうせん",
+      "hint": "人の目に見える範囲の波長の光",
+      "explanation": "波長の長いほうから、赤・橙・黄・緑・青・藍・紫。",
+      "unit": "sci-life.light-heat"
+    },
+    {
+      "key": "ai/sci-life/light-heat-10",
+      "display": "スペクトル",
+      "reading": "すぺくとる",
+      "hint": "光をプリズムなどで分けたときに見られる、波長ごとの光の帯",
+      "explanation": "太陽の光は、虹のように連続した色の帯になる。",
+      "unit": "sci-life.light-heat"
+    },
+    {
+      "key": "ai/sci-life/light-heat-11",
+      "display": "断熱材",
+      "reading": "だんねつざい",
+      "hint": "熱を伝えにくくして、建物などの保温に使う材料",
+      "explanation": "空気を多く含むものほど熱を伝えにくい。",
+      "unit": "sci-life.light-heat"
+    },
+    {
+      "key": "ai/sci-life/space-07",
+      "display": "惑星",
+      "reading": "わくせい",
+      "hint": "恒星のまわりを公転し、自らは光を出さない比較的大きな天体",
+      "explanation": "太陽系には 8 つある。",
+      "unit": "sci-life.space"
+    },
+    {
+      "key": "ai/sci-life/space-08",
+      "display": "月食",
+      "reading": "げっしょく",
+      "hint": "地球の影に月が入り、月が欠けて見える現象",
+      "explanation": "太陽・地球・月の順に一直線に並んだ満月のときに起こる。",
+      "unit": "sci-life.space"
+    },
+    {
+      "key": "ai/sci-life/space-09",
+      "display": "日食",
+      "reading": "にっしょく",
+      "hint": "月が太陽の前を通り、太陽が欠けて見える現象",
+      "explanation": "新月のときに起こる。",
+      "unit": "sci-life.space"
+    },
+    {
+      "key": "ai/sci-life/space-10",
+      "display": "星座",
+      "reading": "せいざ",
+      "hint": "夜空の恒星をいくつか結び、動物や神話の人物などに見立てたもの",
+      "explanation": "現在は全天が 88 に分けられている。",
+      "unit": "sci-life.space"
+    }
+  ]
+}

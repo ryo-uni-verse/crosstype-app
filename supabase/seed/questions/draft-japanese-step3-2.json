@@ -1,0 +1,274 @@
+{
+  "key": "draft-japanese-step3-2",
+  "subject": "japanese",
+  "inputType": "romaji",
+  "title": "現代の国語・言語文化 用語 追加 第2弾（AI 下書き）",
+  "description": "Step 3-1 第 2 弾。漢文の句法・古典文法・和歌・実用的な文章・語句・漢字。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/jp-gengo/kanbun-11",
+      "display": "否定形",
+      "reading": "ひていけい",
+      "hint": "「不・無・非」などを用いて「〜ず」「〜なし」と打ち消す句形",
+      "explanation": "「不〜」は「〜ず」、「無〜」は「〜なし」と読む。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kanbun-12",
+      "display": "疑問形",
+      "reading": "ぎもんけい",
+      "hint": "「何・誰・安」などを用いて「〜か」「〜や」とたずねる句形",
+      "explanation": "反語形と同じ字を使うことが多く、文脈で区別する。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kanbun-13",
+      "display": "限定形",
+      "reading": "げんていけい",
+      "hint": "「唯・但・独」などを用いて「ただ〜のみ」と範囲を限る句形",
+      "explanation": "文末の「耳・已・爾」も「のみ」と読む。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kanbun-14",
+      "display": "比較形",
+      "reading": "ひかくけい",
+      "hint": "「〜於…」「莫如〜」などを用いて、ほかと比べる句形",
+      "explanation": "「莫如〜」は「〜にしくはなし（〜に及ぶものはない）」と読む。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kanbun-15",
+      "display": "仮定形",
+      "reading": "かていけい",
+      "hint": "「如・若・苟」などを用いて「もし〜ば」と仮の条件を示す句形",
+      "explanation": "「苟」は「いやしくも」と読む。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kanbun-16",
+      "display": "上下点",
+      "reading": "じょうげてん",
+      "hint": "一二点をはさんで、さらに上の字に返って読むことを示す符号",
+      "explanation": "上・中・下の順に使う。",
+      "unit": "jp-gengo.kanbun"
+    },
+    {
+      "key": "ai/jp-gengo/kobun-grammar-12",
+      "display": "連用形",
+      "reading": "れんようけい",
+      "hint": "用言の活用形の一つで、「けり」「て」などに続く形",
+      "explanation": "文を途中で止める中止法にも使う。",
+      "unit": "jp-gengo.kobun-grammar"
+    },
+    {
+      "key": "ai/jp-gengo/kobun-grammar-13",
+      "display": "終止形",
+      "reading": "しゅうしけい",
+      "hint": "言い切りの形で、文を終えるときに使う活用形",
+      "explanation": "辞書の見出しにはこの形が載っている。",
+      "unit": "jp-gengo.kobun-grammar"
+    },
+    {
+      "key": "ai/jp-gengo/kobun-grammar-14",
+      "display": "命令形",
+      "reading": "めいれいけい",
+      "hint": "命令して言い切るときの活用形",
+      "explanation": "四段活用の動詞では、已然形と同じ形になる。",
+      "unit": "jp-gengo.kobun-grammar"
+    },
+    {
+      "key": "ai/jp-gengo/kobun-grammar-15",
+      "display": "係助詞",
+      "reading": "かかりじょし",
+      "hint": "「ぞ・なむ・や・か・こそ」など、文末の活用形に影響を与える助詞",
+      "explanation": "「こそ」は已然形、ほかは連体形で結ぶ。",
+      "unit": "jp-gengo.kobun-grammar"
+    },
+    {
+      "key": "ai/jp-gengo/kobun-grammar-16",
+      "display": "四段活用",
+      "reading": "よだんかつよう",
+      "hint": "活用語尾がア・イ・ウ・エの四つの段にわたって変化する動詞の活用",
+      "explanation": "「書く」は、書か・書き・書く・書く・書け・書け と変化する。",
+      "unit": "jp-gengo.kobun-grammar"
+    },
+    {
+      "key": "ai/jp-gengo/waka-12",
+      "display": "短歌",
+      "reading": "たんか",
+      "hint": "五・七・五・七・七の三十一音からなる和歌",
+      "explanation": "和歌の中で最も多くつくられてきた形。",
+      "unit": "jp-gengo.waka"
+    },
+    {
+      "key": "ai/jp-gengo/waka-13",
+      "display": "長歌",
+      "reading": "ちょうか",
+      "hint": "五音と七音をくり返し、最後を七・七で結ぶ和歌",
+      "explanation": "『万葉集』に多く見られる。あとに反歌を添えることが多い。",
+      "unit": "jp-gengo.waka"
+    },
+    {
+      "key": "ai/jp-gengo/waka-14",
+      "display": "上の句",
+      "reading": "かみのく",
+      "hint": "短歌の初めの五・七・五の部分",
+      "explanation": "百人一首のかるたでは、読み手がこの部分から読む。",
+      "unit": "jp-gengo.waka"
+    },
+    {
+      "key": "ai/jp-gengo/waka-15",
+      "display": "下の句",
+      "reading": "しものく",
+      "hint": "短歌の終わりの七・七の部分",
+      "explanation": "百人一首のかるたの取り札には、この部分が書かれている。",
+      "unit": "jp-gengo.waka"
+    },
+    {
+      "key": "ai/jp-gengo/waka-16",
+      "display": "勅撰和歌集",
+      "reading": "ちょくせんわかしゅう",
+      "hint": "天皇や上皇の命令によってつくられた和歌集",
+      "explanation": "最初のものは『古今和歌集』。",
+      "unit": "jp-gengo.waka"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-11",
+      "display": "前略",
+      "reading": "ぜんりゃく",
+      "hint": "時候の挨拶などの前文を省くときに、手紙の初めに書く語",
+      "explanation": "結びには「草々」を使う。目上の人への手紙には使わない。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-12",
+      "display": "草々",
+      "reading": "そうそう",
+      "hint": "前文を省いて始めた手紙の、終わりに書く結びの語",
+      "explanation": "「急いで走り書きした」という意味を含む。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-13",
+      "display": "謹啓",
+      "reading": "きんけい",
+      "hint": "「拝啓」よりもあらたまった手紙の初めに書く語",
+      "explanation": "結びには「謹白」や「敬白」を使う。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-14",
+      "display": "添付",
+      "reading": "てんぷ",
+      "hint": "書類やメールに、ほかの資料を付け加えること",
+      "explanation": "メールでは、ファイルを付けたことを本文にも書いておく。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-15",
+      "display": "報告書",
+      "reading": "ほうこくしょ",
+      "hint": "調査や業務の経過・結果を、関係者に知らせるためにまとめた文書",
+      "explanation": "結論を先に書き、根拠となる事実を示す。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/jitsuyo-16",
+      "display": "宛名",
+      "reading": "あてな",
+      "hint": "手紙や書類を受け取る相手の名前や住所",
+      "explanation": "個人には「様」、会社や団体には「御中」を付ける。",
+      "unit": "jp-gendai.jitsuyo"
+    },
+    {
+      "key": "ai/jp-gendai/goku-13",
+      "display": "肝に銘じる",
+      "reading": "きもにめいじる",
+      "hint": "心に深く刻みつけて、決して忘れないようにする",
+      "explanation": "「銘」は金属や石に刻むこと。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/goku-14",
+      "display": "二の足を踏む",
+      "reading": "にのあしをふむ",
+      "hint": "思い切れずに、ためらう",
+      "explanation": "一歩目は出たのに、二歩目で足踏みすることから。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/goku-15",
+      "display": "筆舌に尽くしがたい",
+      "reading": "ひつぜつにつくしがたい",
+      "hint": "文章でも言葉でも、表しきれない",
+      "explanation": "「筆」は書くこと、「舌」は話すこと。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/goku-16",
+      "display": "一目置く",
+      "reading": "いちもくおく",
+      "hint": "相手の力を認めて、敬意を払う",
+      "explanation": "囲碁で、弱いほうが先に石を一つ置くことから。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/goku-17",
+      "display": "敷居が高い",
+      "reading": "しきいがたかい",
+      "hint": "不義理や失礼をしたことがあって、その人の家に行きにくい",
+      "explanation": "「高級で入りにくい」は本来の意味ではない。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/goku-18",
+      "display": "青天の霹靂",
+      "reading": "せいてんのへきれき",
+      "hint": "突然起こる、思いがけない出来事",
+      "explanation": "晴れた空に突然雷が鳴ることから。",
+      "unit": "jp-gendai.goku"
+    },
+    {
+      "key": "ai/jp-gendai/kanji-16",
+      "display": "汎用",
+      "reading": "はんよう",
+      "hint": "一つのものを、いろいろな用途に広く使うこと",
+      "explanation": "「汎」は「広く行きわたる」の意味。",
+      "unit": "jp-gendai.kanji"
+    },
+    {
+      "key": "ai/jp-gendai/kanji-17",
+      "display": "払拭",
+      "reading": "ふっしょく",
+      "hint": "不信感や疑いなどを、すっかり取り除くこと",
+      "explanation": "「払う」と「拭う」を合わせた語。",
+      "unit": "jp-gendai.kanji"
+    },
+    {
+      "key": "ai/jp-gendai/kanji-18",
+      "display": "齟齬",
+      "reading": "そご",
+      "hint": "意見や計画などがうまくかみ合わず、食い違うこと（論理の「矛盾」ではなく、物事の食い違いをいう）",
+      "explanation": "上下の歯がかみ合わないことが元の意味。",
+      "unit": "jp-gendai.kanji"
+    },
+    {
+      "key": "ai/jp-gendai/kanji-19",
+      "display": "踏襲",
+      "reading": "とうしゅう",
+      "hint": "前の人のやり方などを、変えずにそのまま受け継ぐこと（「継承」よりも、やり方をそのまま守る意味が強い）",
+      "explanation": "「とうしゅう」を「ふしゅう」と読み誤りやすい。",
+      "unit": "jp-gendai.kanji"
+    },
+    {
+      "key": "ai/jp-gendai/kanji-20",
+      "display": "看過",
+      "reading": "かんか",
+      "hint": "よくないことに気づいていながら、見逃してそのままにしておくこと",
+      "explanation": "多く「看過できない」の形で使う。",
+      "unit": "jp-gendai.kanji"
+    }
+  ]
+}
