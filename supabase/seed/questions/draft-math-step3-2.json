@@ -1,0 +1,714 @@
+{
+  "key": "draft-math-step3-2",
+  "subject": "math",
+  "inputType": "romaji",
+  "title": "数学II・B・C 用語 追加 第2弾（AI 下書き）",
+  "description": "Step 3-1 第 2 弾。数学II・B・C の定義・定理・用語。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/math-2/expr-09",
+      "display": "パスカルの三角形",
+      "reading": "ぱすかるのさんかくけい",
+      "hint": "二項展開の係数を、上の段の隣り合う 2 数の和として三角形の形に並べたもの",
+      "explanation": "各段の両端は 1 で、n 段目の数は二項係数 nCr に一致する。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-10",
+      "display": "組立除法",
+      "reading": "くみたてじょほう",
+      "hint": "多項式を 1 次式 x − a で割るとき、係数だけを使って商と余りを求める計算方法",
+      "explanation": "因数定理で因数を見つけたあと、高次式を因数分解するのに使う。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-11",
+      "display": "相加平均",
+      "reading": "そうかへいきん",
+      "hint": "2 つの正の数 a, b について (a + b) ÷ 2 で表される平均",
+      "explanation": "相乗平均以上になる（等号は a = b のとき）。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-12",
+      "display": "相乗平均",
+      "reading": "そうじょうへいきん",
+      "hint": "2 つの正の数 a, b について √(ab) で表される平均",
+      "explanation": "相加平均との大小関係は、不等式の証明や最小値の問題に使う。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-13",
+      "display": "純虚数",
+      "reading": "じゅんきょすう",
+      "hint": "実部が 0 で、虚部が 0 でない複素数",
+      "explanation": "3i や −2i など。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-14",
+      "display": "虚数解",
+      "reading": "きょすうかい",
+      "hint": "二次方程式の解のうち、実数でない解",
+      "explanation": "判別式が負のときに 2 つの虚数解をもつ。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-15",
+      "display": "高次方程式",
+      "reading": "こうじほうていしき",
+      "hint": "3 次以上の方程式",
+      "explanation": "因数定理を使って因数分解し、次数を下げて解く。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/expr-16",
+      "display": "実部",
+      "reading": "じつぶ",
+      "hint": "複素数 a + bi（a, b は実数）における a のこと",
+      "explanation": "b のほうは虚部という。",
+      "unit": "math-2.expr"
+    },
+    {
+      "key": "ai/math-2/figure-07",
+      "display": "傾き",
+      "reading": "かたむき",
+      "hint": "直線 y = mx + n における m。x が 1 増えたときの y の増え方を表す",
+      "explanation": "2 直線が平行なら等しく、垂直なら積が −1 になる。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-08",
+      "display": "切片",
+      "reading": "せっぺん",
+      "hint": "直線や曲線が座標軸と交わる点の座標",
+      "explanation": "y = mx + n では、y 軸と交わる点の y 座標が n。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-09",
+      "display": "2点間の距離",
+      "reading": "2てんかんのきょり",
+      "hint": "座標平面上の 2 点を結ぶ線分の長さ",
+      "explanation": "三平方の定理を使って √((x₂ − x₁)² + (y₂ − y₁)²) で求める。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-10",
+      "display": "中点",
+      "reading": "ちゅうてん",
+      "hint": "線分を 1 : 1 に内分する点",
+      "explanation": "両端の座標をそれぞれ足して 2 で割ると求められる。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-11",
+      "display": "垂直",
+      "reading": "すいちょく",
+      "hint": "2 直線の傾きの積が −1 になるときの、2 直線の関係",
+      "explanation": "互いに直角に交わる。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-12",
+      "display": "平行",
+      "reading": "へいこう",
+      "hint": "2 直線の傾きが等しく、y 切片が異なるときの関係",
+      "explanation": "平行な 2 直線は交わらない。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-13",
+      "display": "円の方程式",
+      "reading": "えんのほうていしき",
+      "hint": "(x − a)² + (y − b)² = r² のように、中心と半径から表される式",
+      "explanation": "中心 (a, b)、半径 r の円を表す。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-14",
+      "display": "アポロニウスの円",
+      "reading": "あぽろにうすのえん",
+      "hint": "2 定点からの距離の比が m : n（m ≠ n）で一定である点の軌跡",
+      "explanation": "2 定点を結ぶ線分を m : n に内分する点と外分する点を直径の両端とする円になる。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-15",
+      "display": "境界線",
+      "reading": "きょうかいせん",
+      "hint": "不等式の表す領域で、その領域とそうでない部分との境目となる線",
+      "explanation": "等号を含む不等式では、この線も領域に含まれる。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/figure-16",
+      "display": "象限",
+      "reading": "しょうげん",
+      "hint": "座標平面を x 軸と y 軸で 4 つに分けたそれぞれの部分",
+      "explanation": "右上を第 1 として、反時計回りに第 2・第 3・第 4 と呼ぶ。",
+      "unit": "math-2.figure"
+    },
+    {
+      "key": "ai/math-2/explog-07",
+      "display": "対数関数",
+      "reading": "たいすうかんすう",
+      "hint": "y = log_a x の形で表される関数",
+      "explanation": "指数関数 y = a^x と、直線 y = x に関して対称なグラフになる。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-08",
+      "display": "指数方程式",
+      "reading": "しすうほうていしき",
+      "hint": "指数の部分に未知数を含む方程式",
+      "explanation": "両辺の底をそろえて、指数どうしを比べて解く。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-09",
+      "display": "対数方程式",
+      "reading": "たいすうほうていしき",
+      "hint": "log の真数などに未知数を含む方程式",
+      "explanation": "真数が正である条件を必ず確かめる。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-10",
+      "display": "底の変換公式",
+      "reading": "ていのへんかんこうしき",
+      "hint": "対数の底を、別の数に取りかえるための公式",
+      "explanation": "log_a b = log_c b ÷ log_c a。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-11",
+      "display": "指数",
+      "reading": "しすう",
+      "hint": "a³ の 3 のように、同じ数をかける回数を表す数",
+      "explanation": "0 や負の数、分数にも広げて考える。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-12",
+      "display": "桁数",
+      "reading": "けたすう",
+      "hint": "常用対数を使って 2³⁰ のような大きな数を調べるとき、それが何けたの整数かを表す数",
+      "explanation": "log₁₀ N の整数部分に 1 を足すと求められる。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-13",
+      "display": "漸近線",
+      "reading": "ぜんきんせん",
+      "hint": "グラフが限りなく近づいていくが、交わらない直線",
+      "explanation": "y = 2^x のグラフでは x 軸がこれにあたる。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-14",
+      "display": "単調増加",
+      "reading": "たんちょうぞうか",
+      "hint": "x の値が増えると、y の値も必ず増えるという関数の性質",
+      "explanation": "底が 1 より大きい指数関数・対数関数はこの性質をもつ。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/explog-15",
+      "display": "累乗",
+      "reading": "るいじょう",
+      "hint": "同じ数を何回かかけ合わせたもの",
+      "explanation": "a を n 個かけたものを a^n と書く。",
+      "unit": "math-2.explog"
+    },
+    {
+      "key": "ai/math-2/trig-06",
+      "display": "ラジアン",
+      "reading": "らじあん",
+      "hint": "弧度法で使う角の単位。半径と等しい長さの弧に対する中心角が 1",
+      "explanation": "180° はこの単位で π にあたる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-07",
+      "display": "一般角",
+      "reading": "いっぱんかく",
+      "hint": "360° より大きい角や負の角も含めて考えた角",
+      "explanation": "動径の回転の向きと回数で表す。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-08",
+      "display": "動径",
+      "reading": "どうけい",
+      "hint": "原点を中心に回転する半直線で、その回転で角の大きさを表すもの",
+      "explanation": "始線から反時計回りに回る向きを正とする。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-09",
+      "display": "始線",
+      "reading": "しせん",
+      "hint": "動径の回転を測る基準となる半直線",
+      "explanation": "ふつうは x 軸の正の部分をとる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-10",
+      "display": "周期",
+      "reading": "しゅうき",
+      "hint": "関数の値が同じ変化をくり返すときの、くり返しの最小の幅",
+      "explanation": "y = sin θ では 2π。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-11",
+      "display": "半角の公式",
+      "reading": "はんかくのこうしき",
+      "hint": "角 θ/2 の三角関数を、cos θ を使って表す公式",
+      "explanation": "2 倍角の公式から導かれる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-12",
+      "display": "正弦曲線",
+      "reading": "せいげんきょくせん",
+      "hint": "y = sin θ のグラフの形をした曲線",
+      "explanation": "波の形をしていて、山と谷がくり返し現れる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-13",
+      "display": "振幅",
+      "reading": "しんぷく",
+      "hint": "y = a sin θ の |a| のように、グラフの山の高さを表す値",
+      "explanation": "グラフは y 軸方向に |a| 倍に拡大・縮小される。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-14",
+      "display": "奇関数",
+      "reading": "きかんすう",
+      "hint": "f(−x) = −f(x) を満たす関数。グラフは原点に関して対称",
+      "explanation": "sin θ や tan θ がこれにあたる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-15",
+      "display": "偶関数",
+      "reading": "ぐうかんすう",
+      "hint": "f(−x) = f(x) を満たす関数。グラフは y 軸に関して対称",
+      "explanation": "cos θ がこれにあたる。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/trig-16",
+      "display": "三角方程式",
+      "reading": "さんかくほうていしき",
+      "hint": "未知の角 θ の三角関数を含む方程式",
+      "explanation": "単位円を使って、条件を満たす角をすべて求める。",
+      "unit": "math-2.trig"
+    },
+    {
+      "key": "ai/math-2/calculus-08",
+      "display": "極大値",
+      "reading": "きょくだいち",
+      "hint": "関数の値が増加から減少に変わる点での値",
+      "explanation": "その点の前後で導関数の符号が正から負に変わる。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-2/calculus-09",
+      "display": "極小値",
+      "reading": "きょくしょうち",
+      "hint": "関数の値が減少から増加に変わる点での値",
+      "explanation": "その点の前後で導関数の符号が負から正に変わる。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-2/calculus-10",
+      "display": "積分定数",
+      "reading": "せきぶんていすう",
+      "hint": "不定積分で、任意の定数として付け加える C",
+      "explanation": "定数を微分すると 0 になるため必要になる。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-2/calculus-11",
+      "display": "原始関数",
+      "reading": "げんしかんすう",
+      "hint": "微分すると f(x) になる関数",
+      "explanation": "そのすべてをまとめて表したものが不定積分。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-2/calculus-12",
+      "display": "極限値",
+      "reading": "きょくげんち",
+      "hint": "x を a に限りなく近づけたとき、f(x) が限りなく近づく一定の値",
+      "explanation": "lim の記号を使って表し、微分係数の定義に使う。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-2/calculus-13",
+      "display": "上端",
+      "reading": "じょうたん",
+      "hint": "定積分 ∫[a→b] f(x) dx における b",
+      "explanation": "a のほうは下端という。",
+      "unit": "math-2.calculus"
+    },
+    {
+      "key": "ai/math-b/seq-07",
+      "display": "数列",
+      "reading": "すうれつ",
+      "hint": "数を一列に並べたもの",
+      "explanation": "並んでいる一つ一つの数を項という。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-08",
+      "display": "項",
+      "reading": "こう",
+      "hint": "数列をつくっている一つ一つの数",
+      "explanation": "最初のものを初項、n 番目のものを第 n 項という。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-09",
+      "display": "初項",
+      "reading": "しょこう",
+      "hint": "数列の最初の項",
+      "explanation": "等差数列では、これと公差が決まれば数列が決まる。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-10",
+      "display": "末項",
+      "reading": "まっこう",
+      "hint": "項の数が有限である数列の、最後の項",
+      "explanation": "等差数列の和は（初項 + これ）× 項数 ÷ 2。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-11",
+      "display": "シグマ",
+      "reading": "しぐま",
+      "hint": "数列の和を表すときに使う、ギリシャ文字の記号 Σ の名前",
+      "explanation": "Σ[k=1→n] a_k は a₁ から a_n までの和を表す。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-12",
+      "display": "等差中項",
+      "reading": "とうさちゅうこう",
+      "hint": "3 つの数 a, b, c がこの順に等差数列をなすときの b",
+      "explanation": "2b = a + c が成り立つ。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/seq-13",
+      "display": "項数",
+      "reading": "こうすう",
+      "hint": "有限の数列に含まれる項の個数",
+      "explanation": "和の公式を使うときは、まずこれを正しく数える。",
+      "unit": "math-b.seq"
+    },
+    {
+      "key": "ai/math-b/stat-08",
+      "display": "標本",
+      "reading": "ひょうほん",
+      "hint": "母集団から、調査のために取り出した一部の資料",
+      "explanation": "かたよりがないように、無作為に取り出す。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-09",
+      "display": "全数調査",
+      "reading": "ぜんすうちょうさ",
+      "hint": "調査の対象となる集団の、すべてを調べる方法",
+      "explanation": "国勢調査がその例。費用や時間がかかる。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-10",
+      "display": "母平均",
+      "reading": "ぼへいきん",
+      "hint": "母集団における変量の平均値",
+      "explanation": "標本の平均値から推定する。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-11",
+      "display": "標本平均",
+      "reading": "ひょうほんへいきん",
+      "hint": "母集団から取り出した標本の平均値",
+      "explanation": "標本の大きさが大きいと、その分布は正規分布に近づく。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-12",
+      "display": "信頼区間",
+      "reading": "しんらいくかん",
+      "hint": "区間推定で、母平均などを一定の確率で含むと考えられる区間",
+      "explanation": "95% のものがよく使われる。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-13",
+      "display": "帰無仮説",
+      "reading": "きむかせつ",
+      "hint": "仮説検定で、正しくないことを示したいときに立てる「差がない」などの仮説",
+      "explanation": "これが棄却されると、対立仮説が正しいと判断する。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-14",
+      "display": "有意水準",
+      "reading": "ゆういすいじゅん",
+      "hint": "仮説検定で、仮説を棄却するかどうかの基準となる確率",
+      "explanation": "5% や 1% がよく使われる。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/stat-15",
+      "display": "標準正規分布",
+      "reading": "ひょうじゅんせいきぶんぷ",
+      "hint": "平均が 0、標準偏差が 1 の正規分布",
+      "explanation": "正規分布表を使って確率を求められる。",
+      "unit": "math-b.stat"
+    },
+    {
+      "key": "ai/math-b/society-05",
+      "display": "ドント方式",
+      "reading": "どんとほうしき",
+      "hint": "比例代表制で、各政党の得票数を 1, 2, 3, … で割り、商の大きい順に議席を配る方法",
+      "explanation": "日本の比例代表選挙で使われている。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-b/society-06",
+      "display": "最短経路",
+      "reading": "さいたんけいろ",
+      "hint": "道路などのネットワーク上で 2 点を結ぶ道のりのうち、長さが最も短いもの",
+      "explanation": "カーナビの道案内などに使われる。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-b/society-07",
+      "display": "黄金比",
+      "reading": "おうごんひ",
+      "hint": "約 1 : 1.618 の比。美しい比率として建築や美術に使われてきた",
+      "explanation": "正五角形の対角線と辺の比にも現れる。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-b/society-08",
+      "display": "複利",
+      "reading": "ふくり",
+      "hint": "元金だけでなく、ついた利息にも次の利息がつく計算方法",
+      "explanation": "等比数列を使って元利合計を求められる。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-b/society-09",
+      "display": "単利",
+      "reading": "たんり",
+      "hint": "元金に対してだけ利息がつく計算方法",
+      "explanation": "元利合計は等差数列のように増える。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-b/society-10",
+      "display": "目的関数",
+      "reading": "もくてきかんすう",
+      "hint": "最適化の問題で、最大または最小にしたい量を表す関数",
+      "explanation": "制約条件のもとで、この値が最もよくなる点を探す。",
+      "unit": "math-b.society"
+    },
+    {
+      "key": "ai/math-c/vector-08",
+      "display": "逆ベクトル",
+      "reading": "ぎゃくべくとる",
+      "hint": "あるベクトルと大きさが等しく、向きが反対のベクトル",
+      "explanation": "a に対して −a と表す。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-09",
+      "display": "成分表示",
+      "reading": "せいぶんひょうじ",
+      "hint": "ベクトルを (a₁, a₂) のように、座標を使って表すこと",
+      "explanation": "和や実数倍を、それぞれの成分の計算で求められる。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-10",
+      "display": "法線ベクトル",
+      "reading": "ほうせんべくとる",
+      "hint": "直線や平面に垂直なベクトル",
+      "explanation": "直線 ax + by + c = 0 では (a, b) がこれにあたる。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-11",
+      "display": "空間ベクトル",
+      "reading": "くうかんべくとる",
+      "hint": "空間における、向きと大きさをもつ量",
+      "explanation": "成分は (x, y, z) の 3 つで表す。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-12",
+      "display": "なす角",
+      "reading": "なすかく",
+      "hint": "2 つのベクトルの始点をそろえたときにできる角",
+      "explanation": "0° 以上 180° 以下の範囲で考え、内積を使って求める。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-13",
+      "display": "実数倍",
+      "reading": "じっすうばい",
+      "hint": "ベクトルを k 倍し、大きさを |k| 倍にして、向きを k の正負で決めること",
+      "explanation": "k が負なら向きが反対になる。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-14",
+      "display": "始点",
+      "reading": "してん",
+      "hint": "ベクトルを矢印で表したときの出発点",
+      "explanation": "矢印の先のほうは終点という。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/vector-15",
+      "display": "終点",
+      "reading": "しゅうてん",
+      "hint": "ベクトルを矢印で表したときの、矢の先の点",
+      "explanation": "位置ベクトルは原点を出発点としたときのこの点で考える。",
+      "unit": "math-c.vector"
+    },
+    {
+      "key": "ai/math-c/curve-08",
+      "display": "準線",
+      "reading": "じゅんせん",
+      "hint": "放物線上の各点から焦点までの距離と、等しい距離にある基準の直線",
+      "explanation": "放物線は、焦点とこの直線から等距離にある点の軌跡。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-09",
+      "display": "二次曲線",
+      "reading": "にじきょくせん",
+      "hint": "放物線・楕円・双曲線をまとめた呼び方",
+      "explanation": "円すいを平面で切った切り口として現れる。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-10",
+      "display": "長軸",
+      "reading": "ちょうじく",
+      "hint": "楕円の 2 つの軸のうち、長いほうの軸",
+      "explanation": "焦点はこの軸の上にある。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-11",
+      "display": "短軸",
+      "reading": "たんじく",
+      "hint": "楕円の 2 つの軸のうち、短いほうの軸",
+      "explanation": "楕円の中心でもう一方の軸と垂直に交わる。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-12",
+      "display": "複素数平面",
+      "reading": "ふくそすうへいめん",
+      "hint": "複素数 a + bi を、座標 (a, b) の点として表した平面",
+      "explanation": "複素数の計算を、点の移動や回転として図で考えられる。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-13",
+      "display": "実軸",
+      "reading": "じつじく",
+      "hint": "複素数を点で表す平面の横軸",
+      "explanation": "実数はすべてこの軸の上にある。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-14",
+      "display": "虚軸",
+      "reading": "きょじく",
+      "hint": "複素数を点で表す平面の縦軸",
+      "explanation": "純虚数はこの軸の上にある（原点を除く）。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-15",
+      "display": "極形式",
+      "reading": "きょくけいしき",
+      "hint": "複素数を r(cos θ + i sin θ) の形で表したもの",
+      "explanation": "かけ算は絶対値の積と偏角の和で計算できる。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/curve-16",
+      "display": "サイクロイド",
+      "reading": "さいくろいど",
+      "hint": "円が直線上をすべらずに転がるとき、円周上の定点が描く曲線",
+      "explanation": "媒介変数を使って表す代表的な曲線。",
+      "unit": "math-c.curve"
+    },
+    {
+      "key": "ai/math-c/expression-05",
+      "display": "逆行列",
+      "reading": "ぎゃくぎょうれつ",
+      "hint": "正方行列 A に対して、かけると単位行列になる行列",
+      "explanation": "A^(−1) と書く。存在しない場合もある。",
+      "unit": "math-c.expression"
+    },
+    {
+      "key": "ai/math-c/expression-06",
+      "display": "零行列",
+      "reading": "れいぎょうれつ",
+      "hint": "すべての成分が 0 である行列",
+      "explanation": "数の 0 と同じように、足しても行列が変わらない。",
+      "unit": "math-c.expression"
+    },
+    {
+      "key": "ai/math-c/expression-07",
+      "display": "隣接行列",
+      "reading": "りんせつぎょうれつ",
+      "hint": "グラフの頂点どうしが辺で結ばれているかどうかを、1 と 0 で表した行列",
+      "explanation": "鉄道路線や人のつながりを、行列として扱える。",
+      "unit": "math-c.expression"
+    },
+    {
+      "key": "ai/math-c/expression-08",
+      "display": "対角成分",
+      "reading": "たいかくせいぶん",
+      "hint": "正方行列の、左上から右下への対角線上に並ぶ成分",
+      "explanation": "単位行列はここがすべて 1 で、ほかが 0。",
+      "unit": "math-c.expression"
+    },
+    {
+      "key": "ai/math-c/expression-09",
+      "display": "有向グラフ",
+      "reading": "ゆうこうぐらふ",
+      "hint": "頂点を結ぶ辺に、向きがついているグラフ",
+      "explanation": "一方通行の道路や、情報の流れを表すのに使う。",
+      "unit": "math-c.expression"
+    },
+    {
+      "key": "ai/math-c/expression-10",
+      "display": "行列の積",
+      "reading": "ぎょうれつのせき",
+      "hint": "行列 A の行と行列 B の列の成分を、順にかけて足し合わせる計算",
+      "explanation": "一般に AB と BA は等しくならない。",
+      "unit": "math-c.expression"
+    }
+  ]
+}
