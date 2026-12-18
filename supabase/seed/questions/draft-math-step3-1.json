@@ -1,0 +1,550 @@
+{
+  "key": "draft-math-step3-1",
+  "subject": "math",
+  "inputType": "romaji",
+  "title": "数学I・A 用語 追加 第1弾（AI 下書き）",
+  "description": "Step 3-1。数学I・A の定義・定理・用語。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/math-1/number-07",
+      "kind": "term",
+      "display": "単項式",
+      "reading": "たんこうしき",
+      "hint": "数や文字をかけ合わせただけでできている式",
+      "explanation": "3x²y のような式。数だけ・文字だけのものも含む。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-08",
+      "kind": "term",
+      "display": "多項式",
+      "reading": "たこうしき",
+      "hint": "いくつかの単項式の和として表される式",
+      "explanation": "一つ一つの単項式を、その式の項という。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-09",
+      "kind": "term",
+      "display": "係数",
+      "reading": "けいすう",
+      "hint": "単項式で、文字以外の数の部分",
+      "explanation": "−5ab² では −5 にあたる。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-10",
+      "kind": "term",
+      "display": "定数項",
+      "reading": "ていすうこう",
+      "hint": "多項式で、着目した文字を含まない項",
+      "explanation": "x に着目すると、x² + 3x + 2 では 2 にあたる。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-11",
+      "kind": "term",
+      "display": "自然数",
+      "reading": "しぜんすう",
+      "hint": "1, 2, 3, … のように、ものを数えるときに使う正の整数",
+      "explanation": "0 や負の整数は含まない。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-12",
+      "kind": "term",
+      "display": "数直線",
+      "reading": "すうちょくせん",
+      "hint": "直線上に基準となる点 0 を定め、実数を一つずつ点として対応させたもの",
+      "explanation": "絶対値は、この上での原点からの距離として表せる。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-13",
+      "kind": "term",
+      "display": "連立不等式",
+      "reading": "れんりつふとうしき",
+      "hint": "2 つ以上の不等式を組み合わせたもので、それらを同時に満たす値の範囲を求めるもの",
+      "explanation": "それぞれの解の共通の範囲が答えになる。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/number-14",
+      "kind": "term",
+      "display": "たすき掛け",
+      "reading": "たすきがけ",
+      "hint": "2 次式を因数分解するとき、係数を斜めにかけ合わせて組み合わせを探す方法",
+      "explanation": "6x² + 7x + 2 = (2x + 1)(3x + 2) のような因数分解に使う。",
+      "unit": "math-1.number"
+    },
+    {
+      "key": "ai/math-1/set-06",
+      "kind": "term",
+      "display": "要素",
+      "reading": "ようそ",
+      "hint": "集合をつくっている一つ一つのもの",
+      "explanation": "a が集合 A に属することを a ∈ A と書く。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-07",
+      "kind": "term",
+      "display": "部分集合",
+      "reading": "ぶぶんしゅうごう",
+      "hint": "集合 A のどの要素も集合 B に含まれるときの、A のこと",
+      "explanation": "A ⊂ B と表す。A と B が等しい場合も含む。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-08",
+      "kind": "term",
+      "display": "全体集合",
+      "reading": "ぜんたいしゅうごう",
+      "hint": "考える対象全体の集まりで、補集合を考えるときの基準となる集合",
+      "explanation": "記号 U で表すことが多い。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-09",
+      "kind": "term",
+      "display": "命題",
+      "reading": "めいだい",
+      "hint": "正しいか正しくないかがはっきり決まる文や式",
+      "explanation": "正しいときは真、正しくないときは偽という。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-10",
+      "kind": "term",
+      "display": "仮定",
+      "reading": "かてい",
+      "hint": "命題「p ならば q」の p の部分",
+      "explanation": "q の部分は結論という。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-11",
+      "kind": "term",
+      "display": "結論",
+      "reading": "けつろん",
+      "hint": "命題「p ならば q」の q の部分",
+      "explanation": "p の部分は仮定という。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-12",
+      "kind": "term",
+      "display": "必要条件",
+      "reading": "ひつようじょうけん",
+      "hint": "「p ならば q」が真のとき、q は p であるための何という条件か",
+      "explanation": "このとき p は q であるための十分条件である。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/set-13",
+      "kind": "term",
+      "display": "十分条件",
+      "reading": "じゅうぶんじょうけん",
+      "hint": "「p ならば q」が真のとき、p は q であるための何という条件か",
+      "explanation": "このとき q は p であるための必要条件である。",
+      "unit": "math-1.set"
+    },
+    {
+      "key": "ai/math-1/trig-03",
+      "kind": "term",
+      "display": "鋭角",
+      "reading": "えいかく",
+      "hint": "0° より大きく 90° より小さい角",
+      "explanation": "90° より大きく 180° より小さい角は鈍角という。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-04",
+      "kind": "term",
+      "display": "仰角",
+      "reading": "ぎょうかく",
+      "hint": "水平な方向から、上の物を見上げた方向までの角",
+      "explanation": "木の高さなどを、正接を使って求めるときに使う。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-05",
+      "kind": "term",
+      "display": "俯角",
+      "reading": "ふかく",
+      "hint": "水平な方向から、下の物を見下ろした方向までの角",
+      "explanation": "見上げる場合の角は仰角という。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-06",
+      "kind": "term",
+      "display": "内接円",
+      "reading": "ないせつえん",
+      "hint": "三角形の 3 つの辺すべてに接する円",
+      "explanation": "中心は 3 つの角の二等分線の交点（内心）。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-07",
+      "kind": "term",
+      "display": "単位円",
+      "reading": "たんいえん",
+      "hint": "原点を中心とする半径 1 の円",
+      "explanation": "円周上の点の座標を使って、鈍角の三角比を定める。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-08",
+      "kind": "term",
+      "display": "ヘロンの公式",
+      "reading": "へろんのこうしき",
+      "hint": "3 辺の長さだけから三角形の面積を求める公式",
+      "explanation": "3 辺の長さの和の半分を s として、面積は √(s(s−a)(s−b)(s−c))。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-09",
+      "kind": "term",
+      "display": "三角比の相互関係",
+      "reading": "さんかくひのそうごかんけい",
+      "hint": "sin²θ + cos²θ = 1 のように、同じ角の正弦・余弦・正接の間に成り立つ関係",
+      "explanation": "一つの三角比の値から、ほかの三角比の値を求めるのに使う。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/trig-10",
+      "kind": "term",
+      "display": "対辺",
+      "reading": "たいへん",
+      "hint": "三角形で、ある角と向かい合う辺",
+      "explanation": "正弦定理は、各辺とその向かい合う角の正弦の比が等しいことを表す。",
+      "unit": "math-1.trig"
+    },
+    {
+      "key": "ai/math-1/quad-05",
+      "kind": "term",
+      "display": "最大値",
+      "reading": "さいだいち",
+      "hint": "関数がとる値のうち、最も大きいもの",
+      "explanation": "上に凸の放物線では、頂点の y 座標になる。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-06",
+      "kind": "term",
+      "display": "最小値",
+      "reading": "さいしょうち",
+      "hint": "関数がとる値のうち、最も小さいもの",
+      "explanation": "定義域に制限があるときは、軸と定義域の位置関係で場合分けする。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-07",
+      "kind": "term",
+      "display": "定義域",
+      "reading": "ていぎいき",
+      "hint": "関数で、変数 x のとりうる値の範囲",
+      "explanation": "特に断りがなければ、式が意味をもつ実数全体とする。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-08",
+      "kind": "term",
+      "display": "値域",
+      "reading": "ちいき",
+      "hint": "x が決められた範囲を動くとき、関数の値 y がとる値の範囲",
+      "explanation": "グラフをかいて、y の範囲を読み取る。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-09",
+      "kind": "term",
+      "display": "二次不等式",
+      "reading": "にじふとうしき",
+      "hint": "移項して整理すると、一方の辺が x の 2 次式になる不等式",
+      "explanation": "グラフが x 軸より上または下にある x の範囲として解く。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-10",
+      "kind": "term",
+      "display": "共有点",
+      "reading": "きょうゆうてん",
+      "hint": "放物線と x 軸のように、2 つのグラフがともにもつ点",
+      "explanation": "放物線と x 軸では、その個数は二次方程式の実数解の個数と一致する。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-11",
+      "kind": "term",
+      "display": "重解",
+      "reading": "じゅうかい",
+      "hint": "二次方程式の 2 つの解が一致したもの",
+      "explanation": "判別式が 0 のときに起こり、放物線は x 軸に接する。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/quad-12",
+      "kind": "term",
+      "display": "上に凸",
+      "reading": "うえにとつ",
+      "hint": "x² の係数が負の放物線のような、山の形をしたグラフのようす",
+      "explanation": "係数が正のときは谷の形になり、下に凸という。",
+      "unit": "math-1.quad"
+    },
+    {
+      "key": "ai/math-1/data-07",
+      "kind": "term",
+      "display": "平均値",
+      "reading": "へいきんち",
+      "hint": "データの値をすべて足し、データの個数で割った値",
+      "explanation": "外れ値があると、その影響を受けやすい。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-08",
+      "kind": "term",
+      "display": "最頻値",
+      "reading": "さいひんち",
+      "hint": "データの中で、最も多く現れる値",
+      "explanation": "度数分布表では、度数が最も大きい階級の階級値とする。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-09",
+      "kind": "term",
+      "display": "度数分布表",
+      "reading": "どすうぶんぷひょう",
+      "hint": "データをいくつかの区間に分け、それぞれの区間に入る個数を示した表",
+      "explanation": "これを柱状のグラフにしたものがヒストグラム。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-10",
+      "kind": "term",
+      "display": "階級",
+      "reading": "かいきゅう",
+      "hint": "度数分布表で、データを分けたそれぞれの区間",
+      "explanation": "区間の幅を階級の幅、真ん中の値を階級値という。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-11",
+      "kind": "term",
+      "display": "度数",
+      "reading": "どすう",
+      "hint": "データをいくつかの区間に分けて整理したとき、それぞれの区間に入るデータの個数",
+      "explanation": "全体に対する割合で表したものを相対度数という。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-12",
+      "kind": "term",
+      "display": "箱ひげ図",
+      "reading": "はこひげず",
+      "hint": "最小値・四分位数・最大値を使って、データの散らばりを箱と線で表した図",
+      "explanation": "複数のデータの分布を並べて比べるのに向いている。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-13",
+      "kind": "term",
+      "display": "第1四分位数",
+      "reading": "だい1しぶんいすう",
+      "hint": "データを小さい順に並べて半分に分けたとき、下側の半分の中央値",
+      "explanation": "上側の半分の中央値は第 3 四分位数という。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-1/data-14",
+      "kind": "term",
+      "display": "散布図",
+      "reading": "さんぷず",
+      "hint": "2 つの変量の値の組を座標とする点を、平面上にとった図",
+      "explanation": "点の並び方から、相関の正負や強さを読み取る。",
+      "unit": "math-1.data"
+    },
+    {
+      "key": "ai/math-a/figure-08",
+      "kind": "term",
+      "display": "角の二等分線",
+      "reading": "かくのにとうぶんせん",
+      "hint": "三角形で、この線は向かい合う辺を、その角をはさむ 2 辺の比に内分する",
+      "explanation": "3 本の交点が内心になる。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-09",
+      "kind": "term",
+      "display": "中線",
+      "reading": "ちゅうせん",
+      "hint": "三角形の頂点と、向かい合う辺の中点を結ぶ線分",
+      "explanation": "3 本の交点が重心で、重心は各線分を 2:1 に内分する。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-10",
+      "kind": "term",
+      "display": "内分",
+      "reading": "ないぶん",
+      "hint": "線分上の点で、その線分を m:n の比に分けること",
+      "explanation": "線分の延長上の点で分ける場合は外分という。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-11",
+      "kind": "term",
+      "display": "外分",
+      "reading": "がいぶん",
+      "hint": "線分の延長上の点で、その線分を m:n の比に分けること",
+      "explanation": "m と n が等しいときは、このような点は存在しない。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-12",
+      "kind": "term",
+      "display": "中点連結定理",
+      "reading": "ちゅうてんれんけつていり",
+      "hint": "三角形の 2 辺の中点を結ぶ線分は、残りの辺に平行で、長さはその半分になるという定理",
+      "explanation": "平行線と線分の比の性質の特別な場合。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-13",
+      "kind": "term",
+      "display": "接線",
+      "reading": "せっせん",
+      "hint": "円と 1 点だけを共有する直線",
+      "explanation": "円の中心から引いた半径は、この直線と垂直に交わる。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/figure-14",
+      "kind": "term",
+      "display": "共通接線",
+      "reading": "きょうつうせっせん",
+      "hint": "2 つの円の両方に接する直線",
+      "explanation": "2 つの円の位置関係によって、本数が 0〜4 本に変わる。",
+      "unit": "math-a.figure"
+    },
+    {
+      "key": "ai/math-a/prob-07",
+      "kind": "term",
+      "display": "試行",
+      "reading": "しこう",
+      "hint": "同じ条件のもとでくり返すことができ、その結果が偶然によって決まる実験や観測",
+      "explanation": "さいころを投げる、カードを引く などが例。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/prob-08",
+      "kind": "term",
+      "display": "事象",
+      "reading": "じしょう",
+      "hint": "実験や観測の結果として起こる事柄",
+      "explanation": "「偶数の目が出る」などを集合として表す。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/prob-09",
+      "kind": "term",
+      "display": "根元事象",
+      "reading": "こんげんじしょう",
+      "hint": "それ以上分けることのできない、ただ 1 つの結果からなる事象",
+      "explanation": "どれも同じ程度に起こりやすいとき、確率を場合の数の比で求められる。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/prob-10",
+      "kind": "term",
+      "display": "全事象",
+      "reading": "ぜんじしょう",
+      "hint": "起こりうる結果全体からなる事象",
+      "explanation": "確率はこの場合の数を分母にして求める。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/prob-11",
+      "kind": "term",
+      "display": "和の法則",
+      "reading": "わのほうそく",
+      "hint": "2 つの事柄が同時には起こらないとき、起こり方の総数をそれぞれの数を足して求める法則",
+      "explanation": "大小 2 個のさいころの目の和が 3 または 4 になる場合の数などに使う。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/prob-12",
+      "kind": "term",
+      "display": "積の法則",
+      "reading": "せきのほうそく",
+      "hint": "事柄 A の起こり方それぞれに対して B の起こり方があるとき、総数をかけ算で求める法則",
+      "explanation": "樹形図をかかなくても、場合の数を計算で求められる。",
+      "unit": "math-a.prob"
+    },
+    {
+      "key": "ai/math-a/human-08",
+      "kind": "term",
+      "display": "約数",
+      "reading": "やくすう",
+      "hint": "ある整数を割り切ることのできる整数",
+      "explanation": "12 の正のものは 1, 2, 3, 4, 6, 12 の 6 個。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-09",
+      "kind": "term",
+      "display": "倍数",
+      "reading": "ばいすう",
+      "hint": "ある整数に整数をかけてできる数",
+      "explanation": "3 のものは、各位の数の和が 3 で割り切れる。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-10",
+      "kind": "term",
+      "display": "合同式",
+      "reading": "ごうどうしき",
+      "hint": "2 つの整数を m で割った余りが等しいことを、記号 ≡ を使って表した式",
+      "explanation": "a ≡ b (mod m) と書き、余りの計算を簡単にできる。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-11",
+      "kind": "term",
+      "display": "商",
+      "reading": "しょう",
+      "hint": "整数 a を正の整数 b で割ったとき、a = bq + r と表したときの q",
+      "explanation": "r は余りで、0 ≦ r < b を満たす。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-12",
+      "kind": "term",
+      "display": "素因数",
+      "reading": "そいんすう",
+      "hint": "整数を素数だけの積で表したときの、それぞれの素数",
+      "explanation": "12 = 2² × 3 なので、12 のものは 2 と 3。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-13",
+      "kind": "term",
+      "display": "完全数",
+      "reading": "かんぜんすう",
+      "hint": "自分自身を除く正の約数の和が、自分自身と等しくなる自然数",
+      "explanation": "6 = 1 + 2 + 3 や 28 が例。",
+      "unit": "math-a.human"
+    },
+    {
+      "key": "ai/math-a/human-14",
+      "kind": "term",
+      "display": "魔方陣",
+      "reading": "まほうじん",
+      "hint": "縦・横・斜めのどの列の数の和も等しくなるように、数を正方形に並べたもの",
+      "explanation": "古くから世界各地で、数の遊びとして研究されてきた。",
+      "unit": "math-a.human"
+    }
+  ]
+}
