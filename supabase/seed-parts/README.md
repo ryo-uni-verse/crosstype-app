@@ -13,5 +13,5 @@
 | `03-english.sql` | 275 | 146 KB | draft-english-expression<br>draft-english-grammar-2<br>draft-english-grammar<br>draft-english-vocab<br>official-english-phrases<br>official-english-sentences-2<br>official-english-sentences<br>official-english-words-2<br>official-english-words<br>test-pool-english |
 | `04-science.sql` | 473 | 240 KB | draft-chem-formulas-2<br>draft-chem-formulas-3<br>draft-chem-formulas<br>draft-science-common<br>draft-science-elective<br>official-science-terms-2<br>official-science-terms<br>test-pool-science |
 | `05-social.sql` | 493 | 273 KB | draft-history-sogo<br>draft-social-common<br>draft-social-elective<br>official-geography<br>official-history-sogo<br>official-social-civics<br>official-social-history<br>test-pool-social |
-| `06-info.sql` | 271 | 160 KB | draft-info-1<br>draft-info-2<br>official-info-python<br>official-info-terms-2<br>official-info-terms<br>test-pool-info |
+| `06-info.sql` | 301 | 177 KB | draft-info-1-step3-1<br>draft-info-1<br>draft-info-2<br>official-info-python<br>official-info-terms-2<br>official-info-terms<br>test-pool-info |
 | `07-cross.sql` | 61 | 55 KB | draft-cross-explain<br>draft-cross-vocab |

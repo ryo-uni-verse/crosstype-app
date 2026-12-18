@@ -1,0 +1,280 @@
+{
+  "key": "draft-info-1-step3-1",
+  "subject": "info",
+  "inputType": "romaji",
+  "title": "情報I 用語・コード 追加 第1弾（AI 下書き）",
+  "description": "Step 3-1。手薄な小単元の用語と Python のコード。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/info-1/society-15",
+      "kind": "term",
+      "display": "マインドマップ",
+      "reading": "まいんどまっぷ",
+      "hint": "中心に置いたテーマから放射状に関連する言葉を書き広げ、発想を整理する図",
+      "explanation": "枝分かれでつなげて書くことで、考えのつながりを一目で見渡せる。",
+      "unit": "info-1.society"
+    },
+    {
+      "key": "ai/info-1/society-16",
+      "kind": "term",
+      "display": "フェイクニュース",
+      "reading": "ふぇいくにゅーす",
+      "hint": "事実ではない内容を、本当のことのように広める報道や投稿",
+      "explanation": "発信元や根拠を確かめ、複数の情報源と照らし合わせて判断する。",
+      "unit": "info-1.society"
+    },
+    {
+      "key": "ai/info-1/law-07",
+      "kind": "term",
+      "display": "要配慮個人情報",
+      "reading": "ようはいりょこじんじょうほう",
+      "hint": "人種・信条・病歴・犯罪の経歴など、取り扱いに特に注意が必要な個人に関する情報",
+      "explanation": "不当な差別や偏見が生じないよう、取得には原則として本人の同意が必要とされる。",
+      "unit": "info-1.law"
+    },
+    {
+      "key": "ai/info-1/security-07",
+      "kind": "term",
+      "display": "ワンタイムパスワード",
+      "reading": "わんたいむぱすわーど",
+      "hint": "一度だけ有効で、ログインのたびに新しく発行される認証用の文字列",
+      "explanation": "盗み見られても再利用できないため、不正ログインを防ぎやすい。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/security-08",
+      "kind": "term",
+      "display": "認証",
+      "reading": "にんしょう",
+      "hint": "通信相手や利用者が本人であることを確かめること",
+      "explanation": "知識（暗証番号など）・所持（スマートフォンなど）・生体の特徴を手がかりにする。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/security-09",
+      "kind": "term",
+      "display": "ポート番号",
+      "reading": "ぽーとばんごう",
+      "hint": "1 台のコンピュータの中で、通信相手となるアプリケーションを区別するための番号",
+      "explanation": "IP アドレスがコンピュータを、これがその中のアプリケーションを指し示す。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/security-10",
+      "kind": "term",
+      "display": "秘密鍵",
+      "reading": "ひみつかぎ",
+      "hint": "公開鍵暗号方式で、持ち主だけが保管し、ほかの人には渡さない鍵",
+      "explanation": "公開鍵で暗号化したデータは、対になるこの鍵でしか復号できない。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/security-11",
+      "kind": "term",
+      "display": "サーバ",
+      "reading": "さーば",
+      "hint": "ネットワーク上で、ほかのコンピュータの要求に応じてデータやサービスを提供するコンピュータ",
+      "explanation": "要求を出す側のコンピュータはクライアントと呼ばれる。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/security-12",
+      "kind": "term",
+      "display": "復号",
+      "reading": "ふくごう",
+      "hint": "暗号化されたデータを、鍵を使って元のデータに戻すこと",
+      "explanation": "正しい鍵を持たない第三者には内容を読み取れないようにするのが暗号化のねらい。",
+      "unit": "info-1.security"
+    },
+    {
+      "key": "ai/info-1/python-01",
+      "kind": "code",
+      "inputType": "code",
+      "display": "age = int(input(\"Age: \"))",
+      "hint": "入力された文字列を整数に変換して age に代入する",
+      "explanation": "input() の戻り値は文字列なので、計算に使うときは int() で整数にする。",
+      "unit": "info-1.python"
+    },
+    {
+      "key": "ai/info-1/python-02",
+      "kind": "code",
+      "inputType": "code",
+      "display": "print(10 // 3)",
+      "hint": "10 を 3 で割った商（整数部分）を表示する",
+      "explanation": "// は切り捨ての割り算で、結果は 3。余りは % で求める。",
+      "unit": "info-1.python"
+    },
+    {
+      "key": "ai/info-1/python-03",
+      "kind": "code",
+      "inputType": "code",
+      "display": "binary_data = bin(25)",
+      "hint": "10 進数の 25 を 2 進数の文字列に変換して binary_data に入れる",
+      "explanation": "結果は \"0b11001\"。先頭の 0b は 2 進数であることを表す。",
+      "unit": "info-1.python"
+    },
+    {
+      "key": "ai/info-1/python-04",
+      "kind": "code",
+      "inputType": "code",
+      "display": "for i in range(1, 11):\n    total = total + i",
+      "hint": "1 から 10 までの整数を順に total に足していく",
+      "explanation": "range(1, 11) は 1 から 10 まで。終わりの値 11 は含まれない。",
+      "unit": "info-1.python"
+    },
+    {
+      "key": "ai/info-1/python-05",
+      "kind": "code",
+      "inputType": "code",
+      "display": "print(len(password) >= 8)",
+      "hint": "文字列 password が 8 文字以上かどうかを表示する",
+      "explanation": "比較の結果は True か False になる。パスワードの長さの確認などに使う。",
+      "unit": "info-1.python"
+    },
+    {
+      "key": "ai/info-1/infodesign-08",
+      "kind": "term",
+      "display": "バリアフリー",
+      "reading": "ばりあふりー",
+      "hint": "高齢者や障害のある人が生活するうえでの障壁を取り除くこと",
+      "explanation": "はじめからだれもが使いやすく設計するユニバーサルデザインとあわせて理解する。",
+      "unit": "info-1.infodesign"
+    },
+    {
+      "key": "ai/info-1/infodesign-09",
+      "kind": "term",
+      "display": "代替テキスト",
+      "reading": "だいたいてきすと",
+      "hint": "画像が見えない利用者のために、画像の内容を文字で説明したもの（HTML の alt 属性）",
+      "explanation": "読み上げソフトが内容を伝えられるようにする、ウェブのアクセシビリティの基本。",
+      "unit": "info-1.infodesign"
+    },
+    {
+      "key": "ai/info-1/infodesign-10",
+      "kind": "term",
+      "display": "レイアウト",
+      "reading": "れいあうと",
+      "hint": "文字や図、写真などを紙面や画面の中に配置すること",
+      "explanation": "情報の重要度や読む順番がわかるように、位置・大きさ・余白を工夫する。",
+      "unit": "info-1.infodesign"
+    },
+    {
+      "key": "ai/info-1/digital-06",
+      "kind": "term",
+      "display": "基数変換",
+      "reading": "きすうへんかん",
+      "hint": "10 進法の数を 2 進法や 16 進法の数に直すように、数の表し方を変えること",
+      "explanation": "10 進法から 2 進法へは、2 で割った余りを下から並べて求められる。",
+      "unit": "info-1.digital"
+    },
+    {
+      "key": "ai/info-1/digital-07",
+      "kind": "term",
+      "display": "文字化け",
+      "reading": "もじばけ",
+      "hint": "送り手と受け手で文字の符号化の方式が違うときなどに、文字が正しく表示されない現象",
+      "explanation": "同じビット列でも、対応づける文字コードが違うと別の文字として表示される。",
+      "unit": "info-1.digital"
+    },
+    {
+      "key": "ai/info-1/digital-08",
+      "kind": "term",
+      "display": "ラスタ形式",
+      "reading": "らすたけいしき",
+      "hint": "画像を画素の集まりとして、画素ごとの色の情報で記録する形式",
+      "explanation": "写真に向いているが、拡大すると輪郭がギザギザになる。",
+      "unit": "info-1.digital"
+    },
+    {
+      "key": "ai/info-1/digital-09",
+      "kind": "term",
+      "display": "ベクタ形式",
+      "reading": "べくたけいしき",
+      "hint": "画像を点の座標や線・曲線の式などの情報として記録する形式",
+      "explanation": "拡大・縮小しても画質が落ちないため、図形やロゴに向いている。",
+      "unit": "info-1.digital"
+    },
+    {
+      "key": "ai/info-1/algorithm-05",
+      "kind": "term",
+      "display": "アクティビティ図",
+      "reading": "あくてぃびてぃず",
+      "hint": "処理の流れや並行して進む作業を、開始から終了まで図で表したもの",
+      "explanation": "UML の図の一つ。分岐や並行処理もまとめて表せる。",
+      "unit": "info-1.algorithm"
+    },
+    {
+      "key": "ai/info-1/algorithm-06",
+      "kind": "term",
+      "display": "バグ",
+      "reading": "ばぐ",
+      "hint": "プログラムの中にある誤りや不具合",
+      "explanation": "見つけて取り除く作業をデバッグという。",
+      "unit": "info-1.algorithm"
+    },
+    {
+      "key": "ai/info-1/algorithm-07",
+      "kind": "term",
+      "display": "擬似コード",
+      "reading": "ぎじこーど",
+      "hint": "特定のプログラミング言語によらず、処理の手順を日常の言葉に近い形で書き表したもの",
+      "explanation": "アルゴリズムを考えるときに使い、あとで実際の言語に書き直す。",
+      "unit": "info-1.algorithm"
+    },
+    {
+      "key": "ai/info-1/algorithm-08",
+      "kind": "term",
+      "display": "引数",
+      "reading": "ひきすう",
+      "hint": "関数を呼び出すときに、関数へ渡す値",
+      "explanation": "関数が処理の結果として返す値は戻り値という。",
+      "unit": "info-1.algorithm"
+    },
+    {
+      "key": "ai/info-1/model-09",
+      "kind": "term",
+      "display": "状態遷移図",
+      "reading": "じょうたいせんいず",
+      "hint": "システムが取りうる状態と、出来事によって状態が移り変わるようすを表した図",
+      "explanation": "信号機や自動販売機の動きなどを表すのに使われる。",
+      "unit": "info-1.model"
+    },
+    {
+      "key": "ai/info-1/model-10",
+      "kind": "code",
+      "inputType": "code",
+      "display": "x = random.random()",
+      "hint": "0 以上 1 未満の乱数を x に代入する",
+      "explanation": "乱数を使うと、確率的な現象をシミュレーションできる（先に import random が必要）。",
+      "unit": "info-1.model"
+    },
+    {
+      "key": "ai/info-1/model-11",
+      "kind": "term",
+      "display": "表計算ソフトウェア",
+      "reading": "ひょうけいさんそふとうぇあ",
+      "hint": "行と列からなるセルに数値や式を入れて、計算やシミュレーションを行うソフトウェア",
+      "explanation": "式をコピーして条件を少しずつ変え、結果の変化を確かめられる。",
+      "unit": "info-1.model"
+    },
+    {
+      "key": "ai/info-1/data-05",
+      "kind": "term",
+      "display": "比例尺度",
+      "reading": "ひれいしゃくど",
+      "hint": "数値の差だけでなく比にも意味があり、0 が「何もない」ことを表す尺度",
+      "explanation": "長さや重さなど。「2 倍の重さ」のような比べ方ができる。",
+      "unit": "info-1.data"
+    },
+    {
+      "key": "ai/info-1/data-06",
+      "kind": "term",
+      "display": "データサイエンス",
+      "reading": "でーたさいえんす",
+      "hint": "統計学や情報技術を使って、大量のデータから価値のある知見を引き出す学問",
+      "explanation": "データの収集・整理・分析・可視化を通じて問題解決に役立てる。",
+      "unit": "info-1.data"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 -- このファイルは scripts/build-seed.mts が生成します。直接編集しないでください。
 -- 元データ: supabase/seed/curriculum.json, supabase/seed/questions/*.json
--- 問題集: draft-info-1, draft-info-2, official-info-python, official-info-terms-2, official-info-terms, test-pool-info
+-- 問題集: draft-info-1-step3-1, draft-info-1, draft-info-2, official-info-python, official-info-terms-2, official-info-terms, test-pool-info
 -- 単独で流せます（先頭で科目・単元のマスタも入れ直します）。何度流しても学習記録は消えません。
 begin;
 
@@ -216,6 +216,83 @@ insert into public.units (id, course_id, parent_id, name, sort_order, is_active)
 on conflict (id) do update set course_id = excluded.course_id, parent_id = excluded.parent_id,
   name = excluded.name, sort_order = excluded.sort_order, is_active = true;
 update public.units set is_active = false where id not in ('jp-gendai.kanji', 'jp-gendai.goku', 'jp-gendai.hyoron', 'jp-gendai.jitsuyo', 'jp-gengo.kobun-word', 'jp-gengo.kobun-grammar', 'jp-gengo.kanbun', 'jp-gengo.waka', 'jp-gengo.bungakushi', 'jp-ronri.keyword', 'jp-ronri.logic', 'jp-bungaku.term', 'jp-bungaku.history', 'jp-hyogen.rhetoric', 'jp-hyogen.honorific', 'jp-hyogen.writing', 'jp-koten.kobun-word', 'jp-koten.grammar', 'jp-koten.honorific', 'jp-koten.kanbun', 'jp-koten.bungakushi', 'math-1.number', 'math-1.set', 'math-1.trig', 'math-1.quad', 'math-1.data', 'math-2.expr', 'math-2.figure', 'math-2.explog', 'math-2.trig', 'math-2.calculus', 'math-3.limit', 'math-3.diff', 'math-3.integ', 'math-a.figure', 'math-a.prob', 'math-a.human', 'math-b.seq', 'math-b.stat', 'math-b.society', 'math-c.vector', 'math-c.curve', 'math-c.expression', 'en-vocab.basic', 'en-vocab.frequent', 'en-vocab.advanced', 'en-vocab.affix', 'en-idiom.phrase', 'en-idiom.conversation', 'en-grammar.tense', 'en-grammar.perfect', 'en-grammar.aux', 'en-grammar.passive', 'en-grammar.infinitive', 'en-grammar.gerund', 'en-grammar.participle', 'en-grammar.relative', 'en-grammar.comparison', 'en-grammar.subjunctive', 'en-grammar.emphasis', 'en-grammar.conjunction', 'en-sentence.basic', 'en-sentence.structure', 'en-sentence.opinion', 'sci-life.tech', 'sci-life.matter', 'sci-life.life', 'sci-life.light-heat', 'sci-life.space', 'phys-basic.motion', 'phys-basic.phenomena', 'phys-basic.wave', 'phys-basic.heat', 'phys-basic.electric', 'phys-basic.energy', 'phys.motion', 'phys.wave', 'phys.em', 'phys.atom', 'chem-basic.life', 'chem-basic.structure', 'chem-basic.change', 'chem.state', 'chem.change', 'chem.inorganic', 'chem.organic', 'chem.role', 'bio-basic.features', 'bio-basic.gene', 'bio-basic.body', 'bio-basic.eco', 'bio.evolution', 'bio.molecule', 'bio.gene', 'bio.response', 'bio.ecology', 'earth-basic.sphere', 'earth-basic.planet', 'earth-basic.active', 'earth-basic.atmos', 'earth-basic.change', 'earth-basic.history', 'earth-basic.environment', 'earth.overview', 'earth.activity', 'earth.atmos', 'earth.space', 'geo-sogo.map', 'geo-sogo.intl', 'geo-sogo.region', 'geo-tankyu.systematic', 'geo-tankyu.regional', 'geo-tankyu.japan', 'hist-sogo.door', 'hist-sogo.modern', 'hist-sogo.mass', 'hist-sogo.global', 'jhist.ancient', 'jhist.medieval', 'jhist.early-modern', 'jhist.modern', 'jhist.years', 'whist.view', 'whist.formation', 'whist.exchange', 'whist.connection', 'whist.global', 'civ-kokyo.door', 'civ-kokyo.society', 'civ-kokyo.sustain', 'civ-rinri.self', 'civ-rinri.issues', 'civ-seikei.japan', 'civ-seikei.politics', 'civ-seikei.economy', 'civ-seikei.global', 'info-1.society', 'info-1.law', 'info-1.design', 'info-1.digital', 'info-1.infodesign', 'info-1.programming', 'info-1.computer', 'info-1.algorithm', 'info-1.python', 'info-1.model', 'info-1.network', 'info-1.security', 'info-1.data', 'info-2.society', 'info-2.content', 'info-2.datasci', 'info-2.system', 'info-2.inquiry', 'cross-vocab.study', 'cross-vocab.connective', 'cross-vocab.loanword', 'cross-vocab.unit-symbol', 'cross-explain.define', 'cross-explain.compare', 'cross-explain.cause', 'cross-explain.procedure', 'cross-explain.evidence');
+
+-- 情報I 用語・コード 追加 第1弾（AI 下書き）（30問）
+insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)
+values ('fef685eb-bb9a-5296-8c4a-d297319b66dd', 'info', '情報I 用語・コード 追加 第1弾（AI 下書き）', 'Step 3-1。手薄な小単元の用語と Python のコード。教科担当の確認後に公開。', true, false, true, null)
+on conflict (id) do update set subject = excluded.subject, title = excluded.title, description = excluded.description,
+  is_public = excluded.is_public, is_official_test_pool = excluded.is_official_test_pool, is_official = true;
+insert into public.questions (id, key, set_id, display_text, reading_kana, prompt_hint, explanation, input_type, difficulty,
+  unit_id, unit, kind, status, origin, source, extra, sort_order) values
+  ('ecb9a23b-cec1-567e-9565-3b3580c1f227', 'ai/info-1/society-15', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'マインドマップ', 'まいんどまっぷ', '中心に置いたテーマから放射状に関連する言葉を書き広げ、発想を整理する図', '枝分かれでつなげて書くことで、考えのつながりを一目で見渡せる。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 0),
+  ('1fa8cc6c-f5bb-5260-8d2c-585cf7e402e9', 'ai/info-1/society-16', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'フェイクニュース', 'ふぇいくにゅーす', '事実ではない内容を、本当のことのように広める報道や投稿', '発信元や根拠を確かめ、複数の情報源と照らし合わせて判断する。', 'romaji', 2,
+   'info-1.society', '情報I > 情報社会の問題解決', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 1),
+  ('c8c9e9b2-7386-5d71-a6b7-71bf975e927a', 'ai/info-1/law-07', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '要配慮個人情報', 'ようはいりょこじんじょうほう', '人種・信条・病歴・犯罪の経歴など、取り扱いに特に注意が必要な個人に関する情報', '不当な差別や偏見が生じないよう、取得には原則として本人の同意が必要とされる。', 'romaji', 4,
+   'info-1.law', '情報I > 情報社会と法', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 2),
+  ('b2b80b86-d1a3-53ed-8f74-5ae71177d02a', 'ai/info-1/security-07', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'ワンタイムパスワード', 'わんたいむぱすわーど', '一度だけ有効で、ログインのたびに新しく発行される認証用の文字列', '盗み見られても再利用できないため、不正ログインを防ぎやすい。', 'romaji', 3,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 3),
+  ('7530e30f-f4f1-54b3-8506-1962bac0f26b', 'ai/info-1/security-08', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '認証', 'にんしょう', '通信相手や利用者が本人であることを確かめること', '知識（暗証番号など）・所持（スマートフォンなど）・生体の特徴を手がかりにする。', 'romaji', 2,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 4),
+  ('0fddca3c-2a06-576e-89e3-861f1f6903f1', 'ai/info-1/security-09', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'ポート番号', 'ぽーとばんごう', '1 台のコンピュータの中で、通信相手となるアプリケーションを区別するための番号', 'IP アドレスがコンピュータを、これがその中のアプリケーションを指し示す。', 'romaji', 2,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 5),
+  ('265fa2f1-83c9-5244-82bb-09bff421a075', 'ai/info-1/security-10', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '秘密鍵', 'ひみつかぎ', '公開鍵暗号方式で、持ち主だけが保管し、ほかの人には渡さない鍵', '公開鍵で暗号化したデータは、対になるこの鍵でしか復号できない。', 'romaji', 2,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 6),
+  ('e75d8950-4996-5102-abc2-320473c8bd6e', 'ai/info-1/security-11', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'サーバ', 'さーば', 'ネットワーク上で、ほかのコンピュータの要求に応じてデータやサービスを提供するコンピュータ', '要求を出す側のコンピュータはクライアントと呼ばれる。', 'romaji', 1,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 7),
+  ('f68fd2b3-527e-53e7-8cfd-040813cac7c2', 'ai/info-1/security-12', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '復号', 'ふくごう', '暗号化されたデータを、鍵を使って元のデータに戻すこと', '正しい鍵を持たない第三者には内容を読み取れないようにするのが暗号化のねらい。', 'romaji', 1,
+   'info-1.security', '情報I > ネットワークと情報セキュリティ', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 8),
+  ('ff1222bc-d0c0-5a96-bdc4-c7ee71b97eda', 'ai/info-1/python-01', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'age = int(input("Age: "))', null, '入力された文字列を整数に変換して age に代入する', 'input() の戻り値は文字列なので、計算に使うときは int() で整数にする。', 'code', 3,
+   'info-1.python', '情報I > プログラミング（Python）', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 9),
+  ('dbf44406-6f7e-51f6-ba62-597580f99087', 'ai/info-1/python-02', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'print(10 // 3)', null, '10 を 3 で割った商（整数部分）を表示する', '// は切り捨ての割り算で、結果は 3。余りは % で求める。', 'code', 2,
+   'info-1.python', '情報I > プログラミング（Python）', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 10),
+  ('cc5617ec-6fba-534c-8266-435b50c63b3e', 'ai/info-1/python-03', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'binary_data = bin(25)', null, '10 進数の 25 を 2 進数の文字列に変換して binary_data に入れる', '結果は "0b11001"。先頭の 0b は 2 進数であることを表す。', 'code', 3,
+   'info-1.python', '情報I > プログラミング（Python）', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 11),
+  ('7d2d3cc0-4844-58c0-8d3f-486eb10364b7', 'ai/info-1/python-04', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'for i in range(1, 11):
+    total = total + i', null, '1 から 10 までの整数を順に total に足していく', 'range(1, 11) は 1 から 10 まで。終わりの値 11 は含まれない。', 'code', 5,
+   'info-1.python', '情報I > プログラミング（Python）', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 12),
+  ('87be4213-d896-54f3-806e-09d35fe02b84', 'ai/info-1/python-05', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'print(len(password) >= 8)', null, '文字列 password が 8 文字以上かどうかを表示する', '比較の結果は True か False になる。パスワードの長さの確認などに使う。', 'code', 3,
+   'info-1.python', '情報I > プログラミング（Python）', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 13),
+  ('067630bd-d7ea-5945-8632-dd67a04ed0ac', 'ai/info-1/infodesign-08', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'バリアフリー', 'ばりあふりー', '高齢者や障害のある人が生活するうえでの障壁を取り除くこと', 'はじめからだれもが使いやすく設計するユニバーサルデザインとあわせて理解する。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 14),
+  ('df7ca72e-0ab9-5d25-bf23-fbf346db578a', 'ai/info-1/infodesign-09', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '代替テキスト', 'だいたいてきすと', '画像が見えない利用者のために、画像の内容を文字で説明したもの（HTML の alt 属性）', '読み上げソフトが内容を伝えられるようにする、ウェブのアクセシビリティの基本。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 15),
+  ('d3fa7c7d-6543-5b1e-a13d-9a67dce9a24f', 'ai/info-1/infodesign-10', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'レイアウト', 'れいあうと', '文字や図、写真などを紙面や画面の中に配置すること', '情報の重要度や読む順番がわかるように、位置・大きさ・余白を工夫する。', 'romaji', 2,
+   'info-1.infodesign', '情報I > 情報デザイン', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 16),
+  ('4f16a1ba-9d84-52c1-b640-60f67c69415d', 'ai/info-1/digital-06', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '基数変換', 'きすうへんかん', '10 進法の数を 2 進法や 16 進法の数に直すように、数の表し方を変えること', '10 進法から 2 進法へは、2 で割った余りを下から並べて求められる。', 'romaji', 2,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 17),
+  ('ae8df4ff-67f2-5e9a-960b-b7bfeb6cf10d', 'ai/info-1/digital-07', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '文字化け', 'もじばけ', '送り手と受け手で文字の符号化の方式が違うときなどに、文字が正しく表示されない現象', '同じビット列でも、対応づける文字コードが違うと別の文字として表示される。', 'romaji', 1,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 18),
+  ('7820b09f-5b16-58d4-9adc-6a99ac89c5ca', 'ai/info-1/digital-08', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'ラスタ形式', 'らすたけいしき', '画像を画素の集まりとして、画素ごとの色の情報で記録する形式', '写真に向いているが、拡大すると輪郭がギザギザになる。', 'romaji', 2,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 19),
+  ('7cf307c1-6a5c-5b39-8346-90abd48be256', 'ai/info-1/digital-09', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'ベクタ形式', 'べくたけいしき', '画像を点の座標や線・曲線の式などの情報として記録する形式', '拡大・縮小しても画質が落ちないため、図形やロゴに向いている。', 'romaji', 2,
+   'info-1.digital', '情報I > 情報のデジタル化', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 20),
+  ('dd4950e5-1edf-5393-803a-75697583069a', 'ai/info-1/algorithm-05', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'アクティビティ図', 'あくてぃびてぃず', '処理の流れや並行して進む作業を、開始から終了まで図で表したもの', 'UML の図の一つ。分岐や並行処理もまとめて表せる。', 'romaji', 2,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 21),
+  ('3d33df8c-442a-5afe-89b0-c8d2307b6704', 'ai/info-1/algorithm-06', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'バグ', 'ばぐ', 'プログラムの中にある誤りや不具合', '見つけて取り除く作業をデバッグという。', 'romaji', 1,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 22),
+  ('e1145b07-a82b-5a60-8fbd-3b647da8ba29', 'ai/info-1/algorithm-07', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '擬似コード', 'ぎじこーど', '特定のプログラミング言語によらず、処理の手順を日常の言葉に近い形で書き表したもの', 'アルゴリズムを考えるときに使い、あとで実際の言語に書き直す。', 'romaji', 2,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 23),
+  ('0525490f-2084-5864-ad47-f04c75ebc947', 'ai/info-1/algorithm-08', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '引数', 'ひきすう', '関数を呼び出すときに、関数へ渡す値', '関数が処理の結果として返す値は戻り値という。', 'romaji', 1,
+   'info-1.algorithm', '情報I > アルゴリズムとプログラミング', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 24),
+  ('adf00799-f0f0-5635-973d-76b2cf5e013f', 'ai/info-1/model-09', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '状態遷移図', 'じょうたいせんいず', 'システムが取りうる状態と、出来事によって状態が移り変わるようすを表した図', '信号機や自動販売機の動きなどを表すのに使われる。', 'romaji', 3,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 25),
+  ('fcc37031-b999-5584-a410-f04b965a94cb', 'ai/info-1/model-10', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'x = random.random()', null, '0 以上 1 未満の乱数を x に代入する', '乱数を使うと、確率的な現象をシミュレーションできる（先に import random が必要）。', 'code', 3,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'code', 'review', 'ai_draft', null, '{}'::jsonb, 26),
+  ('c55eef33-8fc0-5fe7-9a60-f191c659af9e', 'ai/info-1/model-11', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '表計算ソフトウェア', 'ひょうけいさんそふとうぇあ', '行と列からなるセルに数値や式を入れて、計算やシミュレーションを行うソフトウェア', '式をコピーして条件を少しずつ変え、結果の変化を確かめられる。', 'romaji', 3,
+   'info-1.model', '情報I > モデル化とシミュレーション', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 27),
+  ('15da33b6-07b0-5313-a1a5-02486c3864da', 'ai/info-1/data-05', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', '比例尺度', 'ひれいしゃくど', '数値の差だけでなく比にも意味があり、0 が「何もない」ことを表す尺度', '長さや重さなど。「2 倍の重さ」のような比べ方ができる。', 'romaji', 2,
+   'info-1.data', '情報I > データの活用', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 28),
+  ('66fd095a-5178-5b7d-a4f6-ef9fecfdf394', 'ai/info-1/data-06', 'fef685eb-bb9a-5296-8c4a-d297319b66dd', 'データサイエンス', 'でーたさいえんす', '統計学や情報技術を使って、大量のデータから価値のある知見を引き出す学問', 'データの収集・整理・分析・可視化を通じて問題解決に役立てる。', 'romaji', 2,
+   'info-1.data', '情報I > データの活用', 'term', 'review', 'ai_draft', null, '{}'::jsonb, 29)
+on conflict (id) do update set key = excluded.key, set_id = excluded.set_id, display_text = excluded.display_text,
+  reading_kana = excluded.reading_kana, prompt_hint = excluded.prompt_hint, explanation = excluded.explanation,
+  input_type = excluded.input_type, difficulty = excluded.difficulty, unit_id = excluded.unit_id, unit = excluded.unit,
+  kind = excluded.kind, origin = excluded.origin, source = excluded.source,
+  extra = excluded.extra, sort_order = excluded.sort_order,
+  status = case when (public.questions.display_text, public.questions.reading_kana, public.questions.prompt_hint, public.questions.explanation, public.questions.input_type, public.questions.unit_id, public.questions.kind, public.questions.extra) is not distinct from (excluded.display_text, excluded.reading_kana, excluded.prompt_hint, excluded.explanation, excluded.input_type, excluded.unit_id, excluded.kind, excluded.extra) then public.questions.status else excluded.status end
+where public.questions.reviewed_by is null;
+update public.questions set status = 'suspended' where set_id = 'fef685eb-bb9a-5296-8c4a-d297319b66dd' and status <> 'suspended' and id not in ('ecb9a23b-cec1-567e-9565-3b3580c1f227', '1fa8cc6c-f5bb-5260-8d2c-585cf7e402e9', 'c8c9e9b2-7386-5d71-a6b7-71bf975e927a', 'b2b80b86-d1a3-53ed-8f74-5ae71177d02a', '7530e30f-f4f1-54b3-8506-1962bac0f26b', '0fddca3c-2a06-576e-89e3-861f1f6903f1', '265fa2f1-83c9-5244-82bb-09bff421a075', 'e75d8950-4996-5102-abc2-320473c8bd6e', 'f68fd2b3-527e-53e7-8cfd-040813cac7c2', 'ff1222bc-d0c0-5a96-bdc4-c7ee71b97eda', 'dbf44406-6f7e-51f6-ba62-597580f99087', 'cc5617ec-6fba-534c-8266-435b50c63b3e', '7d2d3cc0-4844-58c0-8d3f-486eb10364b7', '87be4213-d896-54f3-806e-09d35fe02b84', '067630bd-d7ea-5945-8632-dd67a04ed0ac', 'df7ca72e-0ab9-5d25-bf23-fbf346db578a', 'd3fa7c7d-6543-5b1e-a13d-9a67dce9a24f', '4f16a1ba-9d84-52c1-b640-60f67c69415d', 'ae8df4ff-67f2-5e9a-960b-b7bfeb6cf10d', '7820b09f-5b16-58d4-9adc-6a99ac89c5ca', '7cf307c1-6a5c-5b39-8346-90abd48be256', 'dd4950e5-1edf-5393-803a-75697583069a', '3d33df8c-442a-5afe-89b0-c8d2307b6704', 'e1145b07-a82b-5a60-8fbd-3b647da8ba29', '0525490f-2084-5864-ad47-f04c75ebc947', 'adf00799-f0f0-5635-973d-76b2cf5e013f', 'fcc37031-b999-5584-a410-f04b965a94cb', 'c55eef33-8fc0-5fe7-9a60-f191c659af9e', '15da33b6-07b0-5313-a1a5-02486c3864da', '66fd095a-5178-5b7d-a4f6-ef9fecfdf394');
 
 -- 情報I 用語・説明文（AI 下書き）（62問）
 insert into public.question_sets (id, subject, title, description, is_public, is_official_test_pool, is_official, created_by)

@@ -242,38 +242,64 @@ describe("形式ごとの見本（docs/question-samples.json。Step 3 の問題�
   });
 
   it("先生の CSV 取り込みと同じ検査を通る（ヒントに答えが入っていない など）", () => {
-    const { byId } = indexCurriculum(curriculum);
-    for (const s of samples) {
-      const rows: ExistingQuestion[] = s.questions.map((q, i) => {
-        const unit = byId.get(q.unit!)!;
-        const inputType = q.inputType ?? s.inputType;
-        return {
-          id: deterministicUuid(questionKey(s, q, i)),
-          key: questionKey(s, q, i),
-          course_id: unit.courseId,
-          unit_id: unit.id,
-          kind: q.kind ?? "term",
-          display_text: q.display,
-          reading_kana: inputType === "romaji" ? katakanaToHiragana(q.reading ?? "") : null,
-          prompt_hint: q.hint ?? null,
-          explanation: q.explanation ?? null,
-          input_type: inputType,
-          difficulty: autoDifficulty([...(inputType === "romaji" ? q.reading! : q.display)].length, inputType),
-          origin: "ai_draft",
-          source: null,
-          extra: q.extra ?? {},
-          status: "review",
-        };
-      });
-      for (const courseId of new Set(rows.map((r) => r.course_id!))) {
-        const c = curriculum.courses.find((x) => x.id === courseId)!;
-        const course = { courseId, courseName: c.name, units: c.units.flatMap((u) => [u, ...(u.children ?? [])]).map((u) => ({ id: u.id, name: u.name })) };
-        const inCourse = rows.filter((r) => r.course_id === courseId);
-        const parsed = parseOfficialCsv(exportOfficialCsv(inCourse, course), course);
-        expect(parsed.errors, courseId).toEqual([]);
-        expect(parsed.warnings, courseId).toEqual([]);
-        expect(parsed.rows).toHaveLength(inCourse.length);
-      }
+    expectCsvImportClean(samples, curriculum);
+  });
+});
+
+/** 先生の CSV 取り込み（parseOfficialCsv）と同じ検査に、seed 形式の問題集をかける。 */
+function expectCsvImportClean(sets: SeedSet[], curriculum: ReturnType<typeof loadCurriculum>) {
+  const { byId } = indexCurriculum(curriculum);
+  for (const s of sets) {
+    const rows: ExistingQuestion[] = s.questions.map((q, i) => {
+      const unit = byId.get(q.unit!)!;
+      const inputType = q.inputType ?? s.inputType;
+      return {
+        id: deterministicUuid(questionKey(s, q, i)),
+        key: questionKey(s, q, i),
+        course_id: unit.courseId,
+        unit_id: unit.id,
+        kind: q.kind ?? "term",
+        display_text: q.display,
+        reading_kana: inputType === "romaji" ? katakanaToHiragana(q.reading ?? "") : null,
+        prompt_hint: q.hint ?? null,
+        explanation: q.explanation ?? null,
+        input_type: inputType,
+        difficulty: autoDifficulty([...(inputType === "romaji" ? q.reading! : q.display)].length, inputType),
+        origin: "ai_draft",
+        source: null,
+        extra: q.extra ?? {},
+        status: "review",
+      };
+    });
+    for (const courseId of new Set(rows.map((r) => r.course_id!))) {
+      const c = curriculum.courses.find((x) => x.id === courseId)!;
+      const course = { courseId, courseName: c.name, units: c.units.flatMap((u) => [u, ...(u.children ?? [])]).map((u) => ({ id: u.id, name: u.name })) };
+      const inCourse = rows.filter((r) => r.course_id === courseId);
+      const parsed = parseOfficialCsv(exportOfficialCsv(inCourse, course), course);
+      expect(parsed.errors, courseId).toEqual([]);
+      expect(parsed.warnings, courseId).toEqual([]);
+      expect(parsed.rows).toHaveLength(inCourse.length);
     }
+  }
+}
+
+describe("Step 3 で追加した問題（supabase/seed/questions/draft-*-step3-*.json）", () => {
+  const curriculum = loadCurriculum();
+  const step3 = loadSeedSets().filter((s) => /-step3-/.test(s.key));
+
+  it("ファイルがある", () => {
+    expect(step3.length).toBeGreaterThan(0);
+  });
+
+  it("seed の検査で警告が出ない", () => {
+    const warnings: SeedWarning[] = [];
+    buildSeedSql(loadSeedSets(), curriculum, warnings);
+    const keys = new Set(step3.flatMap((s) => s.questions.map((q) => q.key)));
+    expect(warnings.filter((w) => keys.has(w.key))).toEqual([]);
+  });
+
+  it("AI 下書きで、先生の CSV 取り込みと同じ検査を通る", () => {
+    for (const s of step3) expect(s.origin, s.key).toBe("ai_draft");
+    expectCsvImportClean(step3, curriculum);
   });
 });
