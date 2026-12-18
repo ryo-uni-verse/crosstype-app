@@ -1,0 +1,796 @@
+{
+  "key": "draft-english-grammar-step3-1",
+  "subject": "english",
+  "inputType": "english",
+  "title": "英文法 単元別 追加 第1弾（AI 下書き）",
+  "description": "Step 3-1。文法の 12 単元に穴埋め・並べ替え・例文を 8 問ずつ。教科担当の確認後に公開。",
+  "origin": "ai_draft",
+  "questions": [
+    {
+      "key": "ai/en-grammar/tense-05",
+      "kind": "cloze",
+      "display": "boils",
+      "hint": "Water ( ) at 100 degrees Celsius. (boil)",
+      "explanation": "変わらない事実・真理は現在形で表す。主語が 3 人称単数なので -s が付く。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-06",
+      "kind": "cloze",
+      "display": "left",
+      "hint": "My father ( ) home at seven this morning. (leave)",
+      "explanation": "this morning は過去の時点なので過去形。leave の過去形は left。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-07",
+      "kind": "cloze",
+      "display": "going",
+      "hint": "Look at those dark clouds. It is ( ) to rain.",
+      "explanation": "目の前の兆候から「〜しそうだ」と言うときは be going to。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-08",
+      "kind": "cloze",
+      "display": "comes",
+      "hint": "Let's start the meeting when he ( ). (come)",
+      "explanation": "時を表す副詞節（when 〜）の中では、未来のことも現在形で表す。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-09",
+      "kind": "reorder",
+      "display": "We are going to visit our grandparents next week",
+      "hint": "私たちは来週、祖父母を訪ねる予定だ",
+      "explanation": "be going to + 動詞の原形で、前から決めている予定を表す。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-10",
+      "kind": "reorder",
+      "display": "The train leaves at nine tomorrow morning",
+      "hint": "その電車は明日の朝 9 時に出発する",
+      "explanation": "時刻表などで確定している予定は、未来のことでも現在形で表せる。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-11",
+      "kind": "sentence",
+      "display": "My brother is always losing his keys.",
+      "hint": "兄はいつも鍵をなくしてばかりいる。",
+      "explanation": "always + 進行形で「いつも〜してばかりいる」という話し手の不満を表す。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/tense-12",
+      "kind": "sentence",
+      "display": "I was reading a book when the lights went out.",
+      "hint": "明かりが消えたとき、私は本を読んでいた。",
+      "explanation": "過去のある時点で進行中だった動作は過去進行形で表す。",
+      "unit": "en-grammar.tense"
+    },
+    {
+      "key": "ai/en-grammar/perfect-04",
+      "kind": "cloze",
+      "display": "for",
+      "hint": "We have lived in this city ( ) ten years.",
+      "explanation": "期間の長さ（ten years）には for、始まった時点には since を使う。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-05",
+      "kind": "cloze",
+      "display": "yet",
+      "hint": "Have you finished your homework ( )?",
+      "explanation": "疑問文・否定文で「もう・まだ」を表すときは yet を文の終わりに置く。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-06",
+      "kind": "cloze",
+      "display": "gone",
+      "hint": "She has ( ) to London, so she isn't here now. (go)",
+      "explanation": "have gone to は「〜へ行ってしまった（今ここにいない）」。have been to は「〜へ行ったことがある」。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-07",
+      "kind": "cloze",
+      "display": "seen",
+      "hint": "I had never ( ) such a beautiful sunset before that day. (see)",
+      "explanation": "過去のある時点までの経験は過去完了（had + 過去分詞）で表す。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-08",
+      "kind": "reorder",
+      "display": "It has been raining since this morning",
+      "hint": "今朝からずっと雨が降り続いている",
+      "explanation": "現在完了進行形（have been + 〜ing）で、今まで続いている動作を表す。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-09",
+      "kind": "reorder",
+      "display": "The game had already started when we arrived",
+      "hint": "私たちが着いたとき、試合はすでに始まっていた",
+      "explanation": "過去の時点（arrived）よりも前に完了していたことは過去完了で表す。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-10",
+      "kind": "sentence",
+      "display": "I will have finished the report by tomorrow evening.",
+      "hint": "明日の夕方までにはレポートを書き終えているだろう。",
+      "explanation": "未来完了（will have + 過去分詞）で、未来のある時点までに完了していることを表す。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/perfect-11",
+      "kind": "sentence",
+      "display": "How long have you been waiting for the bus?",
+      "hint": "どのくらいバスを待っているのですか。",
+      "explanation": "How long で始まる現在完了進行形の疑問文で、続いている期間をたずねる。",
+      "unit": "en-grammar.perfect"
+    },
+    {
+      "key": "ai/en-grammar/aux-05",
+      "kind": "cloze",
+      "display": "ought",
+      "hint": "You ( ) to see a doctor.",
+      "explanation": "ought to + 動詞の原形で「〜すべきだ」。should とほぼ同じ意味。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-06",
+      "kind": "cloze",
+      "display": "Would",
+      "hint": "( ) you like some more tea?",
+      "explanation": "Would you like 〜? は「〜はいかがですか」とていねいにすすめる表現。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-07",
+      "kind": "cloze",
+      "display": "able",
+      "hint": "I will be ( ) to swim next summer.",
+      "explanation": "助動詞を 2 つ重ねられないので、will can ではなく will be able to を使う。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-08",
+      "kind": "cloze",
+      "display": "Shall",
+      "hint": "( ) we go shopping this afternoon? — Yes, let's.",
+      "explanation": "Shall we 〜? は「（いっしょに）〜しましょうか」と誘う表現。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-09",
+      "kind": "reorder",
+      "display": "You should have told me the truth",
+      "hint": "あなたは私に本当のことを言うべきだった",
+      "explanation": "should have + 過去分詞で「〜すべきだったのに（しなかった）」。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-10",
+      "kind": "reorder",
+      "display": "She may have left her bag on the train",
+      "hint": "彼女は電車にかばんを置き忘れたのかもしれない",
+      "explanation": "may have + 過去分詞で、過去のことについての推量「〜したかもしれない」。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-11",
+      "kind": "sentence",
+      "display": "He cannot have said such a thing.",
+      "hint": "彼がそんなことを言ったはずがない。",
+      "explanation": "cannot have + 過去分詞で「〜したはずがない」。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/aux-12",
+      "kind": "sentence",
+      "display": "You must not use your phone during the test.",
+      "hint": "テスト中に携帯電話を使ってはいけない。",
+      "explanation": "must not は強い禁止「〜してはいけない」。don't have to（〜しなくてよい）との違いに注意。",
+      "unit": "en-grammar.aux"
+    },
+    {
+      "key": "ai/en-grammar/passive-04",
+      "kind": "cloze",
+      "display": "built",
+      "hint": "This temple was ( ) about 400 years ago. (build)",
+      "explanation": "受動態は be 動詞 + 過去分詞。build の過去分詞は built。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-05",
+      "kind": "cloze",
+      "display": "known",
+      "hint": "The singer is ( ) to everyone in Japan. (know)",
+      "explanation": "be known to 〜で「〜に知られている」。by ではなく to を使う。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-06",
+      "kind": "cloze",
+      "display": "being",
+      "hint": "The bridge is ( ) repaired now.",
+      "explanation": "進行形の受動態は be 動詞 + being + 過去分詞「〜されているところだ」。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-07",
+      "kind": "cloze",
+      "display": "been",
+      "hint": "The work has already ( ) done.",
+      "explanation": "完了形の受動態は have [has] been + 過去分詞。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-08",
+      "kind": "reorder",
+      "display": "The meeting will be held next Monday",
+      "hint": "会議は次の月曜日に開かれる予定だ",
+      "explanation": "助動詞のあとの受動態は 助動詞 + be + 過去分詞。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-09",
+      "kind": "reorder",
+      "display": "I was spoken to by a stranger",
+      "hint": "私は見知らぬ人に話しかけられた",
+      "explanation": "speak to のような句動詞を受動態にするときは、to を残して by を続ける。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-10",
+      "kind": "sentence",
+      "display": "Many people were injured in the accident.",
+      "hint": "その事故で多くの人がけがをした。",
+      "explanation": "「けがをする」は be injured のように受動態で表す。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/passive-11",
+      "kind": "sentence",
+      "display": "Smartphones are used by people all over the world.",
+      "hint": "スマートフォンは世界中の人々に使われている。",
+      "explanation": "受動態で、動作をする人は by 〜で表す。",
+      "unit": "en-grammar.passive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-04",
+      "kind": "cloze",
+      "display": "to",
+      "hint": "I went to the library ( ) borrow some books.",
+      "explanation": "to + 動詞の原形で「〜するために」と目的を表す（副詞的用法）。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-05",
+      "kind": "cloze",
+      "display": "how",
+      "hint": "Could you show me ( ) to use this machine?",
+      "explanation": "how to + 動詞の原形で「〜のしかた」。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-06",
+      "kind": "cloze",
+      "display": "too",
+      "hint": "This tea is ( ) hot to drink.",
+      "explanation": "too 〜 to …で「〜すぎて…できない」。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-07",
+      "kind": "cloze",
+      "display": "not",
+      "hint": "My mother told me ( ) to stay up late.",
+      "explanation": "不定詞を否定するときは to の直前に not を置く。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-08",
+      "kind": "reorder",
+      "display": "I have a lot of homework to do today",
+      "hint": "今日はやるべき宿題がたくさんある",
+      "explanation": "to do が直前の名詞 homework を説明する（形容詞的用法）。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-09",
+      "kind": "reorder",
+      "display": "She seems to be happy with her new job",
+      "hint": "彼女は新しい仕事に満足しているようだ",
+      "explanation": "seem to + 動詞の原形で「〜のようだ」。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-10",
+      "kind": "sentence",
+      "display": "We were surprised to hear the news.",
+      "hint": "私たちはその知らせを聞いて驚いた。",
+      "explanation": "感情を表す語のあとの不定詞は「〜して」と感情の原因を表す。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/infinitive-11",
+      "kind": "sentence",
+      "display": "He grew up to be a famous scientist.",
+      "hint": "彼は成長して有名な科学者になった。",
+      "explanation": "grow up to be 〜で「成長して〜になる」と結果を表す。",
+      "unit": "en-grammar.infinitive"
+    },
+    {
+      "key": "ai/en-grammar/gerund-05",
+      "kind": "cloze",
+      "display": "Reading",
+      "hint": "( ) books is my favorite way to relax. (read)",
+      "explanation": "動名詞は文の主語になる。主語の動名詞は 3 人称単数として扱う。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-06",
+      "kind": "cloze",
+      "display": "smoking",
+      "hint": "My father gave up ( ) last year. (smoke)",
+      "explanation": "give up のあとは動名詞。不定詞は使わない。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-07",
+      "kind": "cloze",
+      "display": "without",
+      "hint": "He left the room ( ) saying a word.",
+      "explanation": "without + 動名詞で「〜しないで」。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-08",
+      "kind": "cloze",
+      "display": "to",
+      "hint": "I'm looking forward ( ) hearing from you.",
+      "explanation": "look forward to の to は前置詞なので、あとは動名詞になる。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-09",
+      "kind": "reorder",
+      "display": "It is no use crying over spilt milk",
+      "hint": "覆水盆に返らず（こぼれたミルクを嘆いても仕方がない）",
+      "explanation": "It is no use + 動名詞で「〜しても無駄だ」。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-10",
+      "kind": "reorder",
+      "display": "I am sorry for being late",
+      "hint": "遅れてすみません",
+      "explanation": "前置詞 for のあとは動名詞。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-11",
+      "kind": "sentence",
+      "display": "She is proud of being a member of the team.",
+      "hint": "彼女はそのチームの一員であることを誇りに思っている。",
+      "explanation": "be proud of + 動名詞で「〜であることを誇りに思う」。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/gerund-12",
+      "kind": "sentence",
+      "display": "I feel like going out for a walk.",
+      "hint": "散歩に出かけたい気分だ。",
+      "explanation": "feel like + 動名詞で「〜したい気分だ」。",
+      "unit": "en-grammar.gerund"
+    },
+    {
+      "key": "ai/en-grammar/participle-04",
+      "kind": "cloze",
+      "display": "written",
+      "hint": "I read a novel ( ) by a famous writer. (write)",
+      "explanation": "過去分詞が名詞のあとに置かれて「〜された」と説明する。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-05",
+      "kind": "cloze",
+      "display": "surprised",
+      "hint": "We were ( ) at the news. (surprise)",
+      "explanation": "人が「驚いた」ときは過去分詞 surprised。驚かせるものは surprising。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-06",
+      "kind": "cloze",
+      "display": "exciting",
+      "hint": "The soccer game was very ( ). (excite)",
+      "explanation": "人をわくわくさせるものは現在分詞 exciting。わくわくした人は excited。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-07",
+      "kind": "cloze",
+      "display": "Walking",
+      "hint": "( ) along the street, I met an old friend. (walk)",
+      "explanation": "分詞構文。「〜していると」と、同時に起きていることを表す。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-08",
+      "kind": "reorder",
+      "display": "Look at the dog running in the park",
+      "hint": "公園を走っている犬を見て",
+      "explanation": "現在分詞が語句を伴うときは名詞のあとに置く。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-09",
+      "kind": "reorder",
+      "display": "I had my hair cut yesterday",
+      "hint": "私は昨日髪を切ってもらった",
+      "explanation": "have + 物 + 過去分詞で「〜を…してもらう」。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-10",
+      "kind": "sentence",
+      "display": "Seen from the plane, the island looked like a heart.",
+      "hint": "飛行機から見ると、その島はハートの形に見えた。",
+      "explanation": "過去分詞で始まる分詞構文。島が「見られる」ので過去分詞 Seen。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/participle-11",
+      "kind": "sentence",
+      "display": "He sat on the bench with his eyes closed.",
+      "hint": "彼は目を閉じてベンチに座っていた。",
+      "explanation": "with + 名詞 + 過去分詞で「〜を…した状態で」。",
+      "unit": "en-grammar.participle"
+    },
+    {
+      "key": "ai/en-grammar/relative-04",
+      "kind": "cloze",
+      "display": "who",
+      "hint": "My uncle, ( ) lives in Osaka, is a teacher.",
+      "explanation": "コンマのあとの関係代名詞（非制限用法）には that を使えない。人なので who。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-05",
+      "kind": "cloze",
+      "display": "which",
+      "hint": "He said nothing, ( ) made her angry.",
+      "explanation": "コンマ + which で、前の文の内容全体を受けることができる。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-06",
+      "kind": "cloze",
+      "display": "when",
+      "hint": "I remember the day ( ) we first met.",
+      "explanation": "時を表す名詞（the day）を説明するときは関係副詞 when。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-07",
+      "kind": "cloze",
+      "display": "how",
+      "hint": "This is ( ) I solved the problem.",
+      "explanation": "関係副詞 how で「〜のしかた」。the way と how は並べて使わない。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-08",
+      "kind": "reorder",
+      "display": "The book that I borrowed from you was interesting",
+      "hint": "あなたに借りた本はおもしろかった",
+      "explanation": "that I borrowed from you が主語 The book を説明している。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-09",
+      "kind": "reorder",
+      "display": "Tell me everything you know about him",
+      "hint": "彼について知っていることを全部教えて",
+      "explanation": "目的格の関係代名詞は省略できる（everything (that) you know）。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-10",
+      "kind": "sentence",
+      "display": "This is the girl whose mother is a famous pianist.",
+      "hint": "こちらは、お母さんが有名なピアニストである女の子だ。",
+      "explanation": "whose + 名詞で「その〜が」と所有を表す。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/relative-11",
+      "kind": "sentence",
+      "display": "Kyoto, which I visited last year, is a beautiful city.",
+      "hint": "去年私が訪れた京都は、美しい都市だ。",
+      "explanation": "固有名詞を説明するときは、コンマを付けた非制限用法にする。",
+      "unit": "en-grammar.relative"
+    },
+    {
+      "key": "ai/en-grammar/comparison-04",
+      "kind": "cloze",
+      "display": "best",
+      "hint": "This is the ( ) movie I have ever seen. (good)",
+      "explanation": "the + 最上級 + I have ever 〜で「今まで〜した中で最も…」。good の最上級は best。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-05",
+      "kind": "cloze",
+      "display": "times",
+      "hint": "My room is three ( ) as large as yours.",
+      "explanation": "〜 times as … as で「〜倍…」。2 倍は twice を使う。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-06",
+      "kind": "cloze",
+      "display": "possible",
+      "hint": "Please answer as soon as ( ).",
+      "explanation": "as 〜 as possible で「できるだけ〜」。as soon as you can とも言える。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-07",
+      "kind": "cloze",
+      "display": "of",
+      "hint": "He is the tallest ( ) the five boys.",
+      "explanation": "最上級で「〜の中で」は、複数を表す語には of、範囲・場所には in を使う。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-08",
+      "kind": "reorder",
+      "display": "Nothing is more important than health",
+      "hint": "健康ほど大切なものはない",
+      "explanation": "Nothing is + 比較級 + than 〜で、最上級の意味を表す。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-09",
+      "kind": "reorder",
+      "display": "She is not as tall as her sister",
+      "hint": "彼女は姉ほど背が高くない",
+      "explanation": "not as 〜 as …で「…ほど〜ではない」。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-10",
+      "kind": "sentence",
+      "display": "The older we grow, the wiser we become.",
+      "hint": "年をとればとるほど、私たちは賢くなる。",
+      "explanation": "the + 比較級 〜, the + 比較級 …で「〜すればするほど…」。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/comparison-11",
+      "kind": "sentence",
+      "display": "This is by far the most difficult question.",
+      "hint": "これは群を抜いて最も難しい問題だ。",
+      "explanation": "by far は最上級を強めて「群を抜いて」。",
+      "unit": "en-grammar.comparison"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-04",
+      "kind": "cloze",
+      "display": "Without",
+      "hint": "( ) your help, I could not have finished the work.",
+      "explanation": "Without 〜で「〜がなければ（なかったら）」。If it had not been for 〜と同じ意味。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-05",
+      "kind": "cloze",
+      "display": "time",
+      "hint": "It's ( ) you went to bed.",
+      "explanation": "It is time + 過去形で「もう〜する時間だ（まだしていない）」。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-06",
+      "kind": "cloze",
+      "display": "as",
+      "hint": "He talks ( ) if he were a famous actor.",
+      "explanation": "as if + 仮定法過去で「まるで〜であるかのように」。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-07",
+      "kind": "cloze",
+      "display": "only",
+      "hint": "If ( ) I could see her again!",
+      "explanation": "If only + 仮定法で「〜でさえあればなあ」と強い願望を表す。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-08",
+      "kind": "reorder",
+      "display": "If I had left earlier, I could have caught the train",
+      "hint": "もっと早く出ていたら、電車に間に合ったのに",
+      "explanation": "仮定法過去完了: If + had + 過去分詞, 助動詞の過去形 + have + 過去分詞。",
+      "extra": {
+        "chunks": [
+          "If",
+          "I had left",
+          "earlier,",
+          "I could have",
+          "caught",
+          "the train"
+        ]
+      },
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-09",
+      "kind": "reorder",
+      "display": "I wish I could fly like a bird",
+      "hint": "鳥のように飛べたらいいのに",
+      "explanation": "I wish + 仮定法過去で、現在の事実と違う願望を表す。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-10",
+      "kind": "sentence",
+      "display": "If it were not for water, no living things could survive.",
+      "hint": "もし水がなければ、どんな生き物も生きられないだろう。",
+      "explanation": "If it were not for 〜で「（今）〜がなければ」。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/subjunctive-11",
+      "kind": "sentence",
+      "display": "I would have helped you if you had asked me.",
+      "hint": "頼んでくれていたら、あなたを手伝っただろうに。",
+      "explanation": "if の節が後ろにある仮定法過去完了。過去の事実と反対のことを表す。",
+      "unit": "en-grammar.subjunctive"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-04",
+      "kind": "cloze",
+      "display": "do",
+      "hint": "I ( ) love this song.",
+      "explanation": "動詞の前に do [does, did] を置くと「本当に〜する」と強調できる。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-05",
+      "kind": "cloze",
+      "display": "had",
+      "hint": "Hardly ( ) I gone to bed when the phone rang.",
+      "explanation": "Hardly で始まると倒置が起き、had + 主語 + 過去分詞の語順になる。「〜するとすぐに」。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-06",
+      "kind": "cloze",
+      "display": "does",
+      "hint": "Not only ( ) she speak English, but she also speaks Chinese.",
+      "explanation": "否定の語句（Not only）が文頭に出ると、疑問文と同じ語順に倒置する。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-07",
+      "kind": "cloze",
+      "display": "Here",
+      "hint": "( ) comes the bus!",
+      "explanation": "Here comes 〜で「ほら〜が来た」。主語が名詞のときは倒置される。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-08",
+      "kind": "reorder",
+      "display": "It was this book that changed my life",
+      "hint": "私の人生を変えたのはこの本だった",
+      "explanation": "It is [was] 〜 that …の強調構文で、〜の部分を強める。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-09",
+      "kind": "reorder",
+      "display": "Never have I seen such a beautiful view",
+      "hint": "こんなに美しい景色は一度も見たことがない",
+      "explanation": "否定語 Never が文頭に出ると、have + 主語 + 過去分詞の語順に倒置する。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-10",
+      "kind": "sentence",
+      "display": "Only after the test did I realize my mistake.",
+      "hint": "テストが終わってから初めて、私は自分の間違いに気づいた。",
+      "explanation": "Only + 副詞句が文頭に出ると倒置が起きる。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/emphasis-11",
+      "kind": "sentence",
+      "display": "What I need now is a good rest.",
+      "hint": "今私に必要なのは十分な休息だ。",
+      "explanation": "What で始まる節を主語にして、伝えたい語（a good rest）を後ろに置いて強調する。",
+      "unit": "en-grammar.emphasis"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-05",
+      "kind": "cloze",
+      "display": "despite",
+      "hint": "We enjoyed the trip ( ) the bad weather.",
+      "explanation": "despite は前置詞で「〜にもかかわらず」。あとには名詞が来る（in spite of と同じ意味）。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-06",
+      "kind": "cloze",
+      "display": "or",
+      "hint": "Hurry up, ( ) you will miss the train.",
+      "explanation": "命令文 + or …で「〜しなさい、さもないと…」。命令文 + and は「そうすれば」。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-07",
+      "kind": "cloze",
+      "display": "Both",
+      "hint": "( ) Tom and Mary like music.",
+      "explanation": "both A and B で「A も B も両方」。主語のときは複数扱い。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-08",
+      "kind": "cloze",
+      "display": "by",
+      "hint": "Please finish this work ( ) Friday.",
+      "explanation": "by は「〜までに（期限）」、until は「〜まで（ずっと）」。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-09",
+      "kind": "reorder",
+      "display": "As soon as I got home, it began to rain",
+      "hint": "私が家に着くとすぐに雨が降り始めた",
+      "explanation": "as soon as 〜で「〜するとすぐに」。",
+      "extra": {
+        "chunks": [
+          "As soon as",
+          "I got home,",
+          "it began",
+          "to rain"
+        ]
+      },
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-10",
+      "kind": "reorder",
+      "display": "Not only you but also he is wrong",
+      "hint": "あなただけでなく彼もまちがっている",
+      "explanation": "not only A but also B が主語のとき、動詞は B に合わせる。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-11",
+      "kind": "sentence",
+      "display": "Take an umbrella in case it rains.",
+      "hint": "雨が降るといけないので、傘を持っていきなさい。",
+      "explanation": "in case 〜で「〜するといけないから、〜の場合に備えて」。",
+      "unit": "en-grammar.conjunction"
+    },
+    {
+      "key": "ai/en-grammar/conjunction-12",
+      "kind": "sentence",
+      "display": "She was absent from school because of a cold.",
+      "hint": "彼女はかぜのために学校を休んだ。",
+      "explanation": "because of のあとは名詞。because のあとは主語と動詞のある文が来る。",
+      "unit": "en-grammar.conjunction"
+    }
+  ]
+}
